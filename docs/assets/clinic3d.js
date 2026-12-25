@@ -80,22 +80,22 @@ export function createClinic(host, names, { calm = false } = {}) {
 
   function furnish(g, floor, room, x, z) {
     const name = `${floor}-${room}`;
-    if (["0-1", "1-0", "1-1", "2-0", "2-1", "2-3"].includes(name)) {
+    if (["0-1", "0-3", "1-0"].includes(name)) {
       bed(g, x - 1.5, z - 0.3); desk(g, x + 1.3, z - 1); plant(g, x + 2.4, z + 1.4, 0.8);
     } else if (name === "0-0") {
       box(g, 3, 1.05, 0.55, mat(0x0b6bcb), x, 0, z); box(g, 3.1, 0.07, 0.65, mat(0xffffff), x, 1.05, z);
       chair(g, x - 0.7, z - 0.8); chair(g, x + 0.7, z - 0.8); plant(g, x - 2.3, z - 1.4);
-    } else if (room === 2 && floor < 3) {
+    } else if (name === "0-2") {
       for (let i = 0; i < 4; i++) chair(g, x - 1.65 + i * 1.1, z + 0.6);
       plant(g, x - 2.4, z - 1.4); box(g, 1.4, 0.8, 0.08, mat(0x10222f, { emissive: 0x2a6f97, emissiveIntensity: 0.6 }), x, 1, z - 1.85);
-    } else if (name === "0-3" || name === "1-3") {
+    } else if (false) {
       [-1.6, 0, 1.6].forEach((dx) => { box(g, 1.3, 1.5, 0.45, mat(0xffffff), x + dx, 0, z - 1.55);
         [0.3, 0.75, 1.2].forEach((y) => [-0.4, 0, 0.4].forEach((k) => cyl(g, 0.11, 0.26, mat([0x2f7fc1, 0x5ab4ac, 0xe5735a][(k + 0.4) * 2.5]), x + dx + k, y, z - 1.28))); });
       desk(g, x, z + 0.3);
     } else if (name === "3-1") {
       box(g, 3, 0.1, 1.3, mat(0xc9a47a), x, 0.74, z); cyl(g, 0.15, 0.74, mat(0x8b9aaa), x, 0, z);
       [-1, 0, 1].forEach((dx) => { chair(g, x + dx, z + 1); chair(g, x + dx, z - 1); });
-    } else if (name === "3-3") {
+    } else if (name === "1-3") {
       box(g, 2.4, 0.45, 0.85, mat(0x7a5ea8), x, 0, z - 0.9); box(g, 2.4, 0.55, 0.2, mat(0x7a5ea8), x, 0.45, z - 1.22);
       cyl(g, 0.5, 0.4, mat(0xc9a47a), x, 0, z + 0.3); plant(g, x + 2.3, z - 1.3, 1.2);
     } else {
@@ -159,7 +159,7 @@ export function createClinic(host, names, { calm = false } = {}) {
       for (let i = -1; i <= 1; i++) box(facade, 1.55, 1.9, 0.08, glass[r], x + i * 1.85, 0.45, front);
       for (let i = -1; i <= 1; i += 2) box(facade, 0.08, 1.9, 1.55, glass[r], Math.sign(x) * 6.06, 0.45, z + i * 0.9);
     });
-    [[0, -4, 12.2, 0.1], [0, 4, 12.2, 0.1], [-6, 0, 0.1, 8], [6, 0, 0.1, 8]].forEach(([x, z, w, d]) => box(facade, w, 2.95, d, mat(0xf7f9fc), x, 0, z));
+    [[0, -4, 12.2, 0.1], [0, 4, 12.2, 0.1], [-6, 0, 0.1, 8], [6, 0, 0.1, 8]].forEach(([x, z, w, d]) => box(facade, w, 2.95, d, mat(0xf3e9da), x, 0, z));
     return { group, glow, interior, facade, doctors, patients, glass };
   });
 
@@ -167,14 +167,14 @@ export function createClinic(host, names, { calm = false } = {}) {
   const roof = new THREE.Group();
   roof.position.y = floors.length * H;
   world.add(roof);
-  box(roof, 12.6, 0.3, 8.6, mat(0x0b6bcb), 0, -0.25, 0);
-  box(roof, 0.6, 1.9, 0.25, mat(0xe5484d), 0, 0.15, 2.6); box(roof, 1.9, 0.6, 0.25, mat(0xe5484d), 0, 0.8, 2.6);
-  box(roof, 2.4, 0.7, 1.8, mat(0xdfe6ee), -3.5, 0.05, -1.5); box(roof, 1.4, 0.5, 1.4, mat(0xdfe6ee), 3.5, 0.05, -2);
+  box(roof, 12.8, 0.35, 8.8, mat(0xb98a60), 0, -0.25, 0);
+  box(roof, 9, 0.25, 5.4, mat(0x8fbf8a), 0, 0.1, -0.6); [-3.4, -1.2, 1.2, 3.4].forEach((x) => plant(roof, x, 1, 1.3));
+  
   const door = box(floors[0].group, 1.9, 2.3, 0.14, mat(0x123c63, { roughness: 0.2 }), 0, 0, 4.14);
-  box(floors[0].group, 3.2, 0.14, 1.2, mat(0x0b6bcb), 0, 2.5, 4.6);
+  box(floors[0].group, 3.2, 0.14, 1.2, mat(0xb98a60), 0, 2.5, 4.6);
 
   // Kamera ve gorunum
-  let selected = -1, yaw = 0.6, targetY = 6, distance = 42, frame = 0;
+  let selected = -1, yaw = 0.6, targetY = 3, distance = 32, frame = 0;
   const view = { yaw, targetY, distance };
   const render = () => {
     const pitch = selected < 0 ? 0.36 : 0.85;
@@ -208,8 +208,8 @@ export function createClinic(host, names, { calm = false } = {}) {
         floor.glow.forEach((g) => { g.sprite.visible = open; g.inside.visible = open; g.lamp.visible = open; });
       });
       roof.visible = index < 0;
-      targetY = index < 0 ? 5.6 : index * H;
-      distance = index < 0 ? 46 : 24;
+      targetY = index < 0 ? 2.6 : index * H;
+      distance = index < 0 ? 35 : 24;
       animate();
     },
     setLights(lights) {
@@ -227,7 +227,7 @@ export function createClinic(host, names, { calm = false } = {}) {
       floors.forEach((floor) => { floor.doctors.clear(); floor.patients.clear(); });
       doctors.forEach(([f, r]) => person(floors[f].doctors, SPOTS[r][0] - 0.3, SPOTS[r][1] + 0.5, 0xffffff));
       busy.forEach(([f, r]) => person(floors[f].patients, SPOTS[r][0] - 0.6, SPOTS[r][1] - 0.2, 0xe5735a, true));
-      for (let i = 0; i < Math.min(waiting, 12); i++) person(floors[i % 3].patients, SPOTS[2][0] - 1.65 + Math.floor(i / 3) * 1.1, SPOTS[2][1] + 0.6, [0x7a5ea8, 0x2f9e8f, 0xd98b2b][i % 3], true);
+      for (let i = 0; i < Math.min(waiting, 8); i++) person(floors[0].patients, SPOTS[2][0] - 1.65 + Math.floor(i / 3) * 1.1, SPOTS[2][1] + 0.6, [0x7a5ea8, 0x2f9e8f, 0xd98b2b][i % 3], true);
       animate();
     },
     setDoor(open) { door.position.x = open ? 1.75 : 0; animate(); },
