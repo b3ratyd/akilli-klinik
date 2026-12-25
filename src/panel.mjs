@@ -2,10 +2,12 @@
 import { stage } from "./plan.mjs";
 import { smart } from "./smart.mjs";
 import { portrait } from "./portraits.mjs";
-import { FLOORS, DOCTORS, PATIENTS, VISITS } from "../docs/assets/data.js";
+import { FLOORS, ROOMS, DOCTORS, PATIENTS, VISITS } from "../docs/assets/data.js";
 
 const text = {
   tr: {
+    rooms: "Odalar", roomLight: "Oda ışığı", level: "Parlaklık", target: "Hedef sıcaklık", now: "Ölçülen", humidity: "Nem", co2: "CO₂", vent: "Havalandır", venting: "Havalandırılıyor…", airGood: "Hava iyi", airMid: "Orta", airBad: "Havalandırın", devices: "Bağlı cihazlar", empty2: "Boş", inUse: "Dolu",
+    modes: ["Işık", "Sıcaklık", "Hava kalitesi"], modeLabel: "Harita görünümü", legend: [["karanlık", "aydınlık"], ["17 °C", "28 °C"], ["temiz", "havasız"]], building: "Bina geneli", photoAlt: "odasının görseli",
     tabs: ["Klinik", "Doktorlar", "Hastalar", "Muayeneler", "Finans", "Akıllı Sistemler"], ids: ["klinik", "doktorlar", "hastalar", "muayeneler", "finans", "sistemler"], tabsLabel: "Panel bölümleri",
     stats: ["Açık oda", "Bekleyen", "Muayenede", "Bugünkü randevu"], scenes: ["Sabah açılışı", "Öğle arası", "Kapanış"], sceneTitle: "Akıllı senaryolar", play: "▶ Günü canlandır", stop: "■ Durdur",
     lights: "Oda ışıkları", on: "Açık", off: "Kapalı", door: "Giriş kapısı", locked: "Kilitli", unlocked: "Açık", climate: "Klima", cooler: "Sıcaklığı azalt", warmer: "Sıcaklığı artır",
@@ -16,6 +18,8 @@ const text = {
     payroll: "Aylık doktor maaşı toplamı", income: "Aylık gelir (temsili)", rest: "Maaş sonrası kalan", byDoctor: "Maaş dağılımı", sample: "Kişiler, maaşlar ve sağlık bilgileri tamamen uydurmadır.",
   },
   en: {
+    rooms: "Rooms", roomLight: "Room light", level: "Brightness", target: "Target temperature", now: "Measured", humidity: "Humidity", co2: "CO₂", vent: "Ventilate", venting: "Ventilating…", airGood: "Good air", airMid: "Fair", airBad: "Ventilate now", devices: "Connected devices", empty2: "Empty", inUse: "Occupied",
+    modes: ["Light", "Temperature", "Air quality"], modeLabel: "Map view", legend: [["dark", "bright"], ["17 °C", "28 °C"], ["fresh", "stuffy"]], building: "Whole building", photoAlt: "room image",
     tabs: ["Clinic", "Doctors", "Patients", "Examinations", "Finance", "Smart Systems"], ids: ["clinic", "doctors", "patients", "exams", "finance", "systems"], tabsLabel: "Panel sections",
     stats: ["Rooms lit", "Waiting", "In exam", "Appointments today"], scenes: ["Morning opening", "Lunch break", "Closing"], sceneTitle: "Smart scenes", play: "▶ Play a clinic day", stop: "■ Stop",
     lights: "Room lights", on: "On", off: "Off", door: "Entrance door", locked: "Locked", unlocked: "Open", climate: "Climate", cooler: "Lower temperature", warmer: "Raise temperature",
@@ -31,7 +35,6 @@ export function panel(lang, root) {
   const t = text[lang];
   const i = lang === "tr" ? 0 : 1;
   const money = (n) => new Intl.NumberFormat(i ? "en-GB" : "tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 0 }).format(n);
-  const initials = (name) => name.replace("Dr. ", "").split(" ").map((p) => p[0]).join("");
   const info = (pairs) => `<dl>${pairs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
   const where = (f, r) => `${FLOORS[f].short[i]} · ${FLOORS[f].rooms[r][i]}`;
   const sw = (label, on, off, attr) =>
@@ -41,24 +44,33 @@ export function panel(lang, root) {
   const income = 1150000;
 
   const views = [
-    `<div class="grid grid--12"><div class="col-8">${stage(lang, root)}</div>
-<div class="col-4 switches"><h2>${t.lights}</h2><p id="floor-name" class="muted">${FLOORS[0][lang]}</p>
-${[0, 1, 2, 3].map((r) => sw(FLOORS[0].rooms[r][i], t.on, t.off, `data-room="${r}"`)).join("")}
-${sw(t.door, t.unlocked, t.locked, "data-door")}
-<div class="card temp"><button class="btn btn--ghost" type="button" data-temp="-1" aria-label="${t.cooler}">−</button>
-<span>${t.climate} <output id="temp" data-value="22" data-label="${t.climate}">22 °C</output></span><button class="btn btn--ghost" type="button" data-temp="1" aria-label="${t.warmer}">+</button></div>
-<div class="card"><p>${t.energy}: <strong id="kw">0,3 kW</strong></p><meter min="0" max="10" low="4" high="7" optimum="0" value="0.3" aria-label="${t.energy}"></meter></div></div></div>
-<div class="card logbox"><h2 class="h3">${t.log}</h2><ul id="log" class="log" aria-live="polite"><li data-empty class="muted">${t.empty}</li></ul></div>`,
+    `<div class="grid grid--12"><div class="col-8 map"><div class="modes" role="group" aria-label="${t.modeLabel}">${["light", "temp", "air"].map((m, n) => `<button type="button" data-mode="${m}" data-from="${t.legend[n][0]}" data-to="${t.legend[n][1]}" aria-pressed="${n === 0}">${t.modes[n]}</button>`).join("")}</div>
+${stage(lang, root)}
+<p class="legend" id="legend" data-mode="light"><span>${t.legend[0][0]}</span><i></i><span>${t.legend[0][1]}</span></p></div>
+<div class="col-4 switches"><h2>${t.rooms}</h2><p id="floor-name" class="muted">${FLOORS[0][lang]}</p>
+<div class="roomlist" role="group" aria-label="${t.rooms}">${[0, 1, 2, 3].map((r) => `<button type="button" data-room="${r}" aria-pressed="${r === 0}"><strong>${FLOORS[0].rooms[r][i]}</strong><span></span></button>`).join("")}</div>
+<section class="card roomcard" aria-labelledby="room-name" data-good="${t.airGood}" data-mid="${t.airMid}" data-bad="${t.airBad}" data-empty="${t.empty2}" data-used="${t.inUse}" data-alt="${t.photoAlt}">
+<img id="room-img" src="${root}assets/rooms/0-0.webp" alt="${FLOORS[0].rooms[0][i]} ${t.photoAlt}" width="960" height="640" loading="lazy">
+<div class="roomhead"><h3 id="room-name">${FLOORS[0].rooms[0][i]}</h3><p class="badge" id="room-use">${t.empty2}</p></div>
+${sw(t.roomLight, t.on, t.off, "data-light")}
+<div class="range"><label for="level">${t.level}</label><output id="level-out" for="level"></output><input id="level" type="range" min="10" max="100" step="5" value="${ROOMS[0][0][1]}"></div>
+<div class="range"><label for="target">${t.target}</label><output id="target-out" for="target"></output><input id="target" type="range" min="17" max="28" step="0.5" value="22"></div>
+<dl class="sensors"><div><dt>${t.now}</dt><dd id="s-temp"></dd></div><div><dt>${t.humidity}</dt><dd id="s-hum"></dd></div><div><dt>${t.co2}</dt><dd id="s-co2"></dd></div></dl>
+<div class="air"><p class="badge" id="s-air"></p><button class="btn btn--ghost" type="button" data-vent-room data-idle="${t.vent}" data-run="${t.venting}">${t.vent}</button></div>
+<h4>${t.devices}</h4><ul class="devices" id="room-devices"></ul></section></div></div>
+<div class="grid building"><div class="card"><h2 class="h3">${t.building}</h2>${sw(t.door, t.unlocked, t.locked, "data-door")}
+<p class="usage">${t.energy}: <strong id="kw">${i ? "0.3" : "0,3"} kW</strong></p><meter min="0" max="7" low="3" high="5" optimum="0" value="0.3" aria-label="${t.energy}"></meter></div>
+<div class="card"><h2 class="h3">${t.log}</h2><ul id="log" class="log" aria-live="polite"><li data-empty class="muted">${t.empty}</li></ul></div></div>`,
 
-    `<h2>${t.tabs[1]}</h2><ul class="grid people">${DOCTORS.map(([name, spec, f, r, salary, shift, years], n) => `<li class="card lift">${portrait(root, "d", n, "", "face")}<h3>${name}</h3><p class="muted">${spec[i]}</p><p class="badge" data-doctor="${n}">${t.free}</p>
+    `<h2>${t.tabs[1]}</h2><ul class="grid people">${DOCTORS.map(([name, spec, f, r, salary, shift, years], n) => `<li class="card lift">${portrait(root, "d", n, name, "face")}<h3>${name}</h3><p class="muted">${spec[i]}</p><p class="badge" data-doctor="${n}">${t.free}</p>
 ${info([[t.salary, money(salary)], [t.shift, shift], [t.exp, `${years} ${t.years}`], [t.room, where(f, r)]])}</li>`).join("")}</ul>`,
 
     `<h2>${t.tabs[2]}</h2><div class="field"><label for="search">${t.search}</label><input id="search" type="search" autocomplete="off"></div>
-<ul class="grid people">${PATIENTS.map(([name, age, blood, complaint, last, d, ins, pulse, pressure]) => `<li class="card" data-patient>${portrait(root, "p", PATIENTS.findIndex((p) => p[0] === name), "", "face")}<h3>${name}</h3><p class="muted">${age} ${t.age} · ${complaint[i]}</p>
+<ul class="grid people">${PATIENTS.map(([name, age, blood, complaint, last, d, ins, pulse, pressure]) => `<li class="card" data-patient>${portrait(root, "p", PATIENTS.findIndex((p) => p[0] === name), name, "face")}<h3>${name}</h3><p class="muted">${age} ${t.age} · ${complaint[i]}</p>
 <details><summary>${t.file}</summary>${info([[t.blood, blood], [t.complaint, complaint[i]], [t.pulse, pulse], [t.pressure, pressure], [t.doctor, DOCTORS[d][0]], [t.insurance, ins[i]], [t.last, last]])}</details></li>`).join("")}</ul>
 <p id="none" role="status" hidden>${t.none}</p>`,
 
-    `<h2>${t.tabs[3]}</h2><ul class="rows">${VISITS.map(([time, p, d]) => `<li class="card row" data-visit data-doc="${d}" data-at="${DOCTORS[d][2]}-${DOCTORS[d][3]}" data-status="waiting"><span class="time">${time}</span>${portrait(root, "p", p, "", "face small")}<h3>${PATIENTS[p][0]}</h3><p class="muted">${PATIENTS[p][3][i]} · ${DOCTORS[d][0]} · ${where(DOCTORS[d][2], DOCTORS[d][3])}</p><p class="badge">${t.waiting}</p><button class="btn" type="button">${t.start}</button></li>`).join("")}</ul>`,
+    `<h2>${t.tabs[3]}</h2><ul class="rows">${VISITS.map(([time, p, d]) => `<li class="card row" data-visit data-doc="${d}" data-at="${DOCTORS[d][2]}-${DOCTORS[d][3]}" data-status="waiting"><span class="time">${time}</span>${portrait(root, "p", p, PATIENTS[p][0], "face small")}<h3>${PATIENTS[p][0]}</h3><p class="muted">${PATIENTS[p][3][i]} · ${DOCTORS[d][0]} · ${where(DOCTORS[d][2], DOCTORS[d][3])}</p><p class="badge">${t.waiting}</p><button class="btn" type="button">${t.start}</button></li>`).join("")}</ul>`,
 
     `<h2>${t.tabs[4]}</h2><ul class="grid stats">${[[t.payroll, payroll], [t.income, income], [t.rest, income - payroll]].map(([k, v]) => `<li class="card stat"><strong>${money(v)}</strong><span>${k}</span></li>`).join("")}</ul>
 <div class="card"><h3>${t.byDoctor}</h3><ul class="bars">${DOCTORS.map((d) => `<li><span>${d[0]}</span><meter min="0" max="300000" value="${d[4]}" aria-label="${d[0]}"></meter><strong>${money(d[4])}</strong></li>`).join("")}</ul></div>`,
@@ -69,7 +81,7 @@ ${info([[t.salary, money(salary)], [t.shift, shift], [t.exp, `${years} ${t.years
   return `<div class="wrap panel" data-panel data-busy="${t.busy}" data-free="${t.free}" data-done="${t.done}" data-finish="${t.finish}">
 <ul class="grid stats">${stats.join("")}</ul>
 <div class="scenes" role="group" aria-label="${t.sceneTitle}">${t.scenes.map((s, n) => `<button class="btn btn--ghost" type="button" data-scene="${n}">${s}</button>`).join("")}<button class="btn" type="button" data-play data-start="${t.play}" data-stop="${t.stop}">${t.play}</button></div>
-<div class="tabs" role="tablist" aria-label="${t.tabsLabel}">${t.tabs.map((label, n) => `<button type="button" role="tab" id="tab-${t.ids[n]}" aria-controls="${t.ids[n]}" aria-selected="${n === 0}">${label}</button>`).join("")}</div>
+<div class="tabs" role="tablist" aria-label="${t.tabsLabel}">${t.tabs.map((label, n) => `<button type="button" role="tab" id="tab-${t.ids[n]}" aria-controls="${t.ids[n]}" data-other="${text[i ? "tr" : "en"].ids[n]}" aria-selected="${n === 0}">${label}</button>`).join("")}</div>
 ${views.map((html, n) => `<div class="view" role="tabpanel" id="${t.ids[n]}" aria-labelledby="tab-${t.ids[n]}" tabindex="0">${html}</div>`).join("\n")}
 <p class="muted">${t.sample}</p></div>`;
 }

@@ -4,6 +4,18 @@ export const FLOORS = [
   { tr: "1. Kat · Bakım ve Yönetim", en: "Floor 1 · Care & Management", short: ["1. Kat", "Floor 1"], rooms: [["Muayene 3", "Room 3"], ["Beslenme", "Nutrition"], ["Yönetim", "Management"], ["Dinlenme", "Staff room"]] },
 ];
 
+// Odalarin baslangic degerleri: [isik, parlaklik %, sicaklik, nem %, CO2 ppm]
+export const ROOMS = [
+  [[1, 80, 22.4, 46, 640], [1, 90, 22.1, 44, 710], [1, 70, 23.2, 49, 1080], [0, 80, 21.3, 43, 520]],
+  [[1, 85, 22.0, 45, 690], [0, 75, 21.6, 47, 560], [1, 65, 22.8, 42, 830], [0, 60, 21.0, 44, 490]],
+];
+export const DEVICES = {
+  exam: [["Hasta monitörü", "Muayene lambası", "Hava sensörü"], ["Patient monitor", "Exam lamp", "Air sensor"]],
+  desk: [["Bilgisayar", "Hareket sensörü", "Hava sensörü"], ["Computer", "Motion sensor", "Air sensor"]],
+  lounge: [["Bilgi ekranı", "Su sebili", "Hava sensörü"], ["Info screen", "Water dispenser", "Air sensor"]],
+};
+export const ROOM_KIND = [["desk", "exam", "lounge", "exam"], ["exam", "desk", "desk", "lounge"]];
+
 // [ad, brans(tr,en), kat, oda, maas TL, vardiya, deneyim yili]
 export const DOCTORS = [
   ["Dr. Elif Aksoy", ["Dahiliye", "Internal medicine"], 0, 1, 185000, "09:00–17:00", 11],
@@ -15,10 +27,10 @@ export const DOCTORS = [
 // [ad, yas, kan grubu, sikayet(tr,en), son ziyaret, doktor, sigorta(tr,en), nabiz, tansiyon]
 export const PATIENTS = [
   ["Ayşe K.", 34, "A Rh+", ["Halsizlik", "Fatigue"], "12.12.2026", 0, ["SGK", "Public"], 76, "118/76"],
-  ["Mehmet T.", 58, "0 Rh+", ["Kilo kontrolü", "Weight management"], "03.12.2026", 2, ["Özel", "Private"], 88, "146/94"],
+  ["Mehmet T.", 58, "0 Rh+", ["Kilo kontrolü", "Weight management"], "03.12.2026", 3, ["Özel", "Private"], 88, "146/94"],
   ["Zeynep A.", 27, "B Rh−", ["Baş ağrısı", "Headache"], "21.11.2026", 1, ["SGK", "Public"], 72, "112/70"],
-  ["Ali R.", 45, "AB Rh+", ["Cilt kontrolü", "Skin check"], "15.11.2026", 3, ["Özel", "Private"], 91, "134/86"],
-  ["Fatma D.", 62, "A Rh−", ["Şeker takibi", "Diabetes follow-up"], "02.11.2026", 0, ["SGK", "Public"], 80, "128/82"],
+  ["Ali R.", 45, "AB Rh+", ["Cilt kontrolü", "Skin check"], "15.11.2026", 2, ["Özel", "Private"], 91, "134/86"],
+  ["Fatma D.", 62, "A Rh−", ["Şeker takibi", "Diabetes follow-up"], "02.11.2026", 1, ["SGK", "Public"], 80, "128/82"],
   ["Emre S.", 31, "0 Rh−", ["Genel kontrol", "General check-up"], "28.10.2026", 0, ["Özel", "Private"], 70, "120/78"],
 ];
 
