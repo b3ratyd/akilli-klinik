@@ -113,7 +113,9 @@ if (panel) {
       next.focus();
     });
   });
-  show(tabs.find((t) => t.getAttribute("aria-controls") === location.hash.slice(1)) || tabs[0]);
+  const fromHash = () => tabs.find((t) => t.getAttribute("aria-controls") === location.hash.slice(1));
+  show(fromHash() || tabs[0]);
+  addEventListener("hashchange", () => { const tab = fromHash(); if (tab) { show(tab); tab.scrollIntoView(); setMenu(false); } });
 
   const log = (message) => {
     const item = document.createElement("li");

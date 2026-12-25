@@ -4,23 +4,34 @@ import { content } from "./content.mjs";
 import { stage } from "./plan.mjs";
 import { panel } from "./panel.mjs";
 import { home } from "./home.mjs";
+import { doctorsPage, doctorsText } from "./doctors.mjs";
+import { writePortraits } from "./portraits.mjs";
+
+writePortraits();
+for (const lang of ["tr", "en"]) {
+  content[lang].doctors = doctorsText[lang];
+  content[lang].nav.doctors = lang === "tr" ? "Doktorlar" : "Doctors";
+  content[lang].nav.systems = lang === "tr" ? "Akıllı Sistemler" : "Smart Systems";
+}
 
 const SITE = "https://b3ratyd.github.io/akilli-klinik/";
 const out = new URL("../docs/", import.meta.url);
-const files = { home: "index.html", demo: "demo.html", contact: "iletisim.html", notFound: "404.html" };
+const files = { home: "index.html", doctors: "doktorlar.html", demo: "demo.html", contact: "iletisim.html", notFound: "404.html" };
 const path = (lang, key) => (lang === "en" ? "en/" : "") + (key === "home" ? "" : files[key]);
 
 /* ---- Bilesenler ---- */
 const header = (lang, key, root) => {
   const t = content[lang];
   const other = lang === "tr" ? "en" : "tr";
-  const link = (k) => `<li><a href="${root}${path(lang, k)}"${k === key ? ' aria-current="page"' : ""}>${t.nav[k]}</a></li>`;
+  const link = (k) => k === "systems"
+    ? `<li><a href="${root}${path(lang, "demo")}#${lang === "tr" ? "sistemler" : "systems"}">${t.nav.systems}</a></li>`
+    : `<li><a href="${root}${path(lang, k)}"${k === key ? ' aria-current="page"' : ""}>${t.nav[k]}</a></li>`;
   return `<a class="skip" href="#main">${t.skip}</a>
 <header class="header"><div class="wrap">
 <a class="logo" href="${root}${path(lang, "home")}">Nabız</a>
 <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="${t.menu}">☰</button>
 <nav class="nav" id="nav" aria-label="${t.menu}"><ul>
-${["home", "demo", "contact"].map(link).join("\n")}
+${["home", "doctors", "systems", "demo", "contact"].map(link).join("\n")}
 <li><a href="${root}${path(other, key === "notFound" ? "home" : key)}" hreflang="${other}" lang="${other}">${t.switchLang}</a></li>
 </ul></nav>
 </div></header>`;
@@ -29,7 +40,7 @@ ${["home", "demo", "contact"].map(link).join("\n")}
 const footer = (lang, root) => {
   const t = content[lang];
   return `<footer class="footer"><div class="wrap">
-<p>${["home", "demo", "contact"].map((k) => `<a href="${root}${path(lang, k)}">${t.nav[k]}</a>`).join("")}</p>
+<p>${["home", "doctors", "demo", "contact"].map((k) => `<a href="${root}${path(lang, k)}">${t.nav[k]}</a>`).join("")}</p>
 <p>${t.footer}</p>
 </div></footer>`;
 };
@@ -43,6 +54,9 @@ const card = ([title, text]) => `<li class="card"><h3>${title}</h3><p class="mut
 const pages = {
   home(lang, root) {
     return home(lang, content[lang], { root, demo: root + path(lang, "demo"), contact: root + path(lang, "contact") });
+  },
+  doctors(lang, root) {
+    return doctorsPage(lang, root, { demo: root + path(lang, "demo"), contact: root + path(lang, "contact") });
   },
   demo(lang, root) {
     const t = content[lang].demo;
