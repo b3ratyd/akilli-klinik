@@ -1,4 +1,5 @@
 // Doktorlar sayfasi. Maas gibi yonetim bilgileri burada degil, yalnizca demo panelindedir.
+import { button, band } from "./ui.mjs";
 import { DOCTORS, FLOORS } from "../docs/assets/data.js";
 import { portrait } from "./portraits.mjs";
 
@@ -28,5 +29,5 @@ ${portrait(root, "d", n, `${name} ${t.portraitOf}`)}
 <div><h2 class="h3">${name}</h2><p class="role">${spec[i]}</p><p class="muted">${t.bios[n]}</p>
 <dl><div><dt>${t.exp}</dt><dd>${years} ${t.years}</dd></div><div><dt>${t.hours}</dt><dd>${shift}</dd></div><div><dt>${t.room}</dt><dd>${FLOORS[f].short[i]} · ${FLOORS[f].rooms[r][i]}</dd></div></dl>
 <a class="btn btn--ghost" href="${links.contact}">${t.book}<span class="sr">: ${name}</span></a></div></li>`).join("")}</ul></div></section>
-<section class="section reveal"><div class="wrap"><div class="card band"><h2>${t.bandTitle}</h2><p class="muted">${t.bandText}</p><a class="btn" href="${links.demo}#${t.bandHash}">${t.bandBtn}</a></div></div></section>`;
+${band(t.bandTitle, t.bandText, button(`${links.demo}#${t.bandHash}`, t.bandBtn))}`;
 }

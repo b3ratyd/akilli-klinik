@@ -6,6 +6,9 @@ Web Tasarımının Temelleri final projesi.
 ## Teknolojiler
 HTML, CSS, JavaScript ve [Three.js](https://threejs.org) (MIT, `docs/assets/vendor/LICENSE`)
 
+## Görseller
+Bina ve oda görselleri bu projenin kendi 3D modelinden ışın izleme (three-gpu-pathtracer, MIT) ile üretildi. Portreler SVG olarak çizildi; kişiler uydurmadır.
+
 ## Canlı adres
 https://b3ratyd.github.io/akilli-klinik/
 

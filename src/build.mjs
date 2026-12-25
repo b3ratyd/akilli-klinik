@@ -1,7 +1,7 @@
 // Calistirma: node src/build.mjs  ->  docs/ klasorune TR ve EN sayfalarini yazar
 import { mkdirSync, writeFileSync } from "node:fs";
 import { content } from "./content.mjs";
-import { stage } from "./plan.mjs";
+import { button } from "./ui.mjs";
 import { panel } from "./panel.mjs";
 import { home } from "./home.mjs";
 import { doctorsPage, doctorsText } from "./doctors.mjs";
@@ -11,7 +11,6 @@ writePortraits();
 for (const lang of ["tr", "en"]) {
   content[lang].doctors = doctorsText[lang];
   content[lang].nav.doctors = lang === "tr" ? "Doktorlar" : "Doctors";
-  content[lang].nav.systems = lang === "tr" ? "Akıllı Sistemler" : "Smart Systems";
 }
 
 const SITE = "https://b3ratyd.github.io/akilli-klinik/";
@@ -20,18 +19,23 @@ const files = { home: "index.html", doctors: "doktorlar.html", demo: "demo.html"
 const path = (lang, key) => (lang === "en" ? "en/" : "") + (key === "home" ? "" : files[key]);
 
 /* ---- Bilesenler ---- */
+const menu = {
+  tr: { label: "Akıllı Klinik", items: [["Klinik", "3D odalar: ışık, sıcaklık, hava", "klinik"], ["Doktorlar", "Kim müsait, kim muayenede", "doktorlar"], ["Hastalar", "Hızlı arama ve hasta dosyası", "hastalar"], ["Muayeneler", "Günün akışını yönetin", "muayeneler"], ["Finans", "Maaş ve gelir özeti", "finans"], ["Akıllı Sistemler", "Sıra, aşı dolabı, stok, bakım", "sistemler"]] },
+  en: { label: "Smart Clinic", items: [["Clinic", "3D rooms: light, temperature, air", "clinic"], ["Doctors", "Who is free, who is busy", "doctors"], ["Patients", "Quick search and patient files", "patients"], ["Examinations", "Run the day's flow", "exams"], ["Finance", "Salary and income summary", "finance"], ["Smart Systems", "Queue, vaccine fridge, stock, service", "systems"]] },
+};
 const header = (lang, key, root) => {
   const t = content[lang];
   const other = lang === "tr" ? "en" : "tr";
-  const link = (k) => k === "systems"
-    ? `<li><a href="${root}${path(lang, "demo")}#${lang === "tr" ? "sistemler" : "systems"}">${t.nav.systems}</a></li>`
-    : `<li><a href="${root}${path(lang, k)}"${k === key ? ' aria-current="page"' : ""}>${t.nav[k]}</a></li>`;
+  const link = (k) => `<li><a href="${root}${path(lang, k)}"${k === key ? ' aria-current="page"' : ""}>${t.nav[k]}</a></li>`;
+  const m = menu[lang];
+  const drop = `<li class="drop"><button type="button" aria-expanded="false" aria-controls="panel-menu"${key === "demo" ? ' class="current"' : ""}>${m.label}</button>
+<ul id="panel-menu">${m.items.map(([name, text, id]) => `<li><a href="${root}${path(lang, "demo")}#${id}"><strong>${name}</strong><span>${text}</span></a></li>`).join("")}</ul></li>`;
   return `<a class="skip" href="#main">${t.skip}</a>
 <header class="header"><div class="wrap">
 <a class="logo" href="${root}${path(lang, "home")}">Nabız</a>
 <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="${t.menu}">☰</button>
 <nav class="nav" id="nav" aria-label="${t.menu}"><ul>
-${["home", "doctors", "systems", "demo", "contact"].map(link).join("\n")}
+${link("home")}${drop}${link("doctors")}${link("contact")}
 <li><a href="${root}${path(other, key === "notFound" ? "home" : key)}" hreflang="${other}" lang="${other}">${t.switchLang}</a></li>
 </ul></nav>
 </div></header>`;
@@ -45,10 +49,11 @@ const footer = (lang, root) => {
 </div></footer>`;
 };
 
-const button = (href, label, ghost) => `<a class="btn${ghost ? " btn--ghost" : ""}" href="${href}">${label}</a>`;
-const card = ([title, text]) => `<li class="card"><h3>${title}</h3><p class="muted">${text}</p></li>`;
-
-
+// GitHub Pages her hatali adreste kokteki 404'u acar; bu yuzden Ingilizce not da icerir
+const englishNote = (root) => {
+  const t = content.en.notFound;
+  return `<div lang="en"><p class="muted">${t.lead}</p>${button(root + path("en", "home"), t.back, true)}</div>`;
+};
 
 /* ---- Sayfalar ---- */
 const pages = {
@@ -83,7 +88,7 @@ ${field("message", t.message, `<textarea ${attrs("message")} rows="4"></textarea
   },
   notFound(lang, root) {
     const t = content[lang].notFound;
-    return `<section class="section"><div class="wrap band"><h1>${t.h1}</h1><p class="muted">${t.lead}</p>${button(root + path(lang, "home"), t.back)}</div></section>`;
+    return `<section class="section"><div class="wrap band"><h1>${t.h1}</h1><p class="muted">${t.lead}</p>${button(root + path(lang, "home"), t.back)}${lang === "tr" ? englishNote(root) : ""}</div></section>`;
   },
 };
 
@@ -108,13 +113,12 @@ ${key === "notFound" ? '<meta name="robots" content="noindex">' : `<link rel="ca
 <meta property="og:title" content="${t.title}">
 <meta property="og:description" content="${t.description}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE}assets/og.png">
+<meta property="og:image" content="${SITE}assets/og.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%230b63bd'/></svg>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Source+Sans+3:wght@400;700&display=swap">
 <link rel="stylesheet" href="${root}assets/tokens.css">
 <link rel="stylesheet" href="${root}assets/style.css">
-
 <script>document.documentElement.classList.add("js")</script>
 <script type="module" src="${root}assets/app.js"></script>
 <script type="application/ld+json">${JSON.stringify(schema)}</script>

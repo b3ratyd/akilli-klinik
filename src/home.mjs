@@ -1,5 +1,7 @@
 // Ana sayfa
 import { stage } from "./plan.mjs";
+import { button, card, band } from "./ui.mjs";
+import { FLOORS, ROOMS } from "../docs/assets/data.js";
 
 const extra = {
   tr: {
@@ -7,9 +9,10 @@ const extra = {
     chips: [["Işıklar", "Akıllı mod"], ["Klima", "22 °C"], ["Giriş kapısı", "Güvende"]],
     allOn: "Tüm ışıkları aç", allOff: "Tüm ışıkları kapat",
     stats: [["2", "kat tek ekranda"], ["8", "akıllı oda"], ["1", "dokunuşla kapanış"]],
-    modulesTitle: "Tek panel, altı bölüm",
-    modules: [["Klinik", "2 katlı 3D klinikte ışık, kapı ve klima", "klinik"], ["Doktorlar", "Kim müsait, kim muayenede", "doktorlar"], ["Hastalar", "Hızlı arama ve son ziyaret", "hastalar"], ["Muayeneler", "Günün akışını başlatın ve bitirin", "muayeneler"], ["Finans", "Maaş ve gelir özeti", "finans"], ["Akıllı Sistemler", "Sıra, hava, aşı dolabı, stok ve bakım", "sistemler"]],
-    open: "Panelde aç",
+    heroAlt: "Işıkları yanan iki katlı Nabız kliniğinin dıştan görünümü",
+    roomsTitle: "Her odanın nabzı elinizde", roomsLead: "Işık, sıcaklık ve hava kalitesi oda oda ölçülür. Değer sınırı aşınca panel sizi uyarır.",
+    lit: "Işık açık", dark: "Işık kapalı", stuffy: "Havalandırın", manage: "Odaları yönet",
+    exploreTitle: "Kliniği içeriden gezin", exploreLead: "Kat seçin, odaya dokunun, ışıkları kapatın. Aynı model canlı demoda tüm ayarlarıyla sizi bekliyor.", openDemo: "Canlı demoyu aç",
     faqTitle: "Sık sorulanlar",
     faq: [
       ["Tesisatı yenilemem gerekir mi?", "Hayır. Akıllı anahtar ve sensörler çoğu mevcut tesisata eklenebilecek şekilde tasarlanmıştır; keşifte birlikte bakarız."],
@@ -22,9 +25,10 @@ const extra = {
     chips: [["Lights", "Smart mode"], ["Climate", "22 °C"], ["Entrance", "Secured"]],
     allOn: "Turn all lights on", allOff: "Turn all lights off",
     stats: [["2", "floors on one screen"], ["8", "smart rooms"], ["1", "tap to close up"]],
-    modulesTitle: "One panel, six sections",
-    modules: [["Clinic", "Lights, door and climate in a 2-storey 3D model", "clinic"], ["Doctors", "Who is free, who is busy", "doctors"], ["Patients", "Quick search and last visit", "patients"], ["Examinations", "Start and finish the day's flow", "exams"], ["Finance", "Salary and income summary", "finance"], ["Smart Systems", "Queue, air, vaccine fridge, stock and service", "systems"]],
-    open: "Open in panel",
+    heroAlt: "Exterior of the two-storey Nabız clinic with its lights on",
+    roomsTitle: "Feel the pulse of every room", roomsLead: "Light, temperature and air quality are measured room by room. The panel warns you when a value crosses the limit.",
+    lit: "Light on", dark: "Light off", stuffy: "Ventilate", manage: "Manage rooms",
+    exploreTitle: "Step inside the clinic", exploreLead: "Pick a floor, tap a room, switch off the lights. The same model waits in the live demo with every setting.", openDemo: "Open live demo",
     faqTitle: "Frequently asked",
     faq: [
       ["Do I need to rewire?", "No. The smart switches and sensors are designed to fit most existing wiring; we check this during the survey."],
@@ -34,24 +38,38 @@ const extra = {
   },
 };
 
+// Oda gorselleri: [kat, oda]; ilki buyuk gosterilir
+const gallery = [[0, 0], [0, 1], [0, 2], [1, 2], [1, 3]];
+
+function roomCard(lang, x, root, [f, r]) {
+  const i = lang === "tr" ? 0 : 1;
+  const [on, , temp, , co2] = ROOMS[f][r];
+  const state = co2 > 1000 ? x.stuffy : on ? x.lit : x.dark;
+  return `<li class="room"><img src="${root}assets/rooms/${f}-${r}.webp" alt="" width="960" height="640" loading="lazy">
+<div><h3>${FLOORS[f].rooms[r][i]}</h3><p>${temp.toLocaleString(lang)} °C · ${co2} ppm · ${state}</p></div></li>`;
+}
+
 export function home(lang, content, links) {
   const t = content.home;
   const x = extra[lang];
-  return `<section class="section hero-bg"><div class="wrap grid grid--12 hero">
-<div class="col-5"><p class="kicker">${x.kicker}</p><h1>${t.h1}</h1><p class="muted">${t.lead}</p>
-<div class="actions"><a class="btn" href="${links.demo}">${t.demoBtn}</a><a class="btn btn--ghost" href="${links.contact}">${t.talkBtn}</a></div>
-<ul class="numbers">${x.stats.map(([n, label]) => `<li><strong>${n}</strong><span>${label}</span></li>`).join("")}</ul></div>
-<div class="col-7 showcase">${stage(lang, links.root)}
+  const hero = `${links.root}assets/hero`;
+  return `<section class="hero"><picture><source media="(min-width: 1024px)" srcset="${hero}.webp" width="1760" height="800"><img src="${hero}-m.webp" alt="${x.heroAlt}" width="960" height="720" fetchpriority="high"></picture>
+<div class="wrap"><div class="hero-text"><p class="kicker">${x.kicker}</p><h1>${t.h1}</h1><p>${t.lead}</p>
+<div class="actions">${button(links.demo, t.demoBtn)}${button(links.contact, t.talkBtn, true)}</div>
+<ul class="numbers">${x.stats.map(([n, label]) => `<li><strong>${n}</strong><span>${label}</span></li>`).join("")}</ul></div></div></section>
+<section class="section reveal" aria-labelledby="rooms"><div class="wrap"><div class="intro"><h2 id="rooms">${x.roomsTitle}</h2><p class="muted">${x.roomsLead}</p></div>
+<ul class="rooms">${gallery.map((room) => roomCard(lang, x, links.root, room)).join("\n")}</ul>
+${button(links.demo + (lang === "tr" ? "#klinik" : "#clinic"), x.manage, true)}</div></section>
+<section class="section explore reveal" aria-labelledby="explore"><div class="wrap grid grid--12">
+<div class="col-4"><h2 id="explore">${x.exploreTitle}</h2><p class="muted">${x.exploreLead}</p>
 <ul class="chips">${x.chips.map(([name, state]) => `<li><span>${name}</span><strong>${state}</strong></li>`).join("")}</ul>
-<button class="btn btn--ghost all-lights" type="button" data-all data-on="${x.allOn}" data-off="${x.allOff}">${x.allOff}</button></div>
-</div></section>
+<div class="actions"><button class="btn" type="button" data-all data-on="${x.allOn}" data-off="${x.allOff}">${x.allOff}</button>${button(links.demo, x.openDemo, true)}</div></div>
+<div class="col-8">${stage(lang, links.root, { lazy: true })}</div></div></section>
 <section class="section reveal" aria-labelledby="features"><div class="wrap"><h2 id="features">${t.featuresTitle}</h2>
-<ul class="grid cards">${t.features.map(([h, p]) => `<li class="card lift"><h3>${h}</h3><p class="muted">${p}</p></li>`).join("")}</ul></div></section>
-<section class="section reveal" aria-labelledby="modules"><div class="wrap"><h2 id="modules">${x.modulesTitle}</h2>
-<ul class="grid cards modules">${x.modules.map(([h, p, id], i) => `<li class="card lift module"><b aria-hidden="true">0${i + 1}</b><h3>${h}</h3><p class="muted">${p}</p><a href="${links.demo}#${id}">${x.open}<span class="sr">: ${h}</span> →</a></li>`).join("")}</ul></div></section>
+<ul class="grid cards">${t.features.map(card).join("")}</ul></div></section>
 <section class="section reveal" aria-labelledby="steps"><div class="wrap"><h2 id="steps">${t.stepsTitle}</h2>
 <ol class="grid steps">${t.steps.map(([h, p], i) => `<li class="step"><b aria-hidden="true">${i + 1}</b><h3>${h}</h3><p class="muted">${p}</p></li>`).join("")}</ol></div></section>
 <section class="section reveal" aria-labelledby="faq"><div class="wrap faq"><h2 id="faq">${x.faqTitle}</h2>
 ${x.faq.map(([q, a]) => `<details class="card"><summary>${q}</summary><p class="muted">${a}</p></details>`).join("")}</div></section>
-<section class="section reveal" aria-labelledby="band"><div class="wrap"><div class="card band"><h2 id="band">${t.bandTitle}</h2><p class="muted">${t.bandText}</p><a class="btn" href="${links.contact}">${t.talkBtn}</a></div></div></section>`;
+${band(t.bandTitle, t.bandText, button(links.contact, t.talkBtn))}`;
 }
