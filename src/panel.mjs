@@ -1,6 +1,7 @@
 // Demo paneli: Klinik, Doktorlar, Hastalar, Muayeneler, Finans. Tum veriler temsilidir.
 import { stage } from "./plan.mjs";
 import { smart } from "./smart.mjs";
+import { portrait } from "./portraits.mjs";
 import { FLOORS, DOCTORS, PATIENTS, VISITS } from "../docs/assets/data.js";
 
 const text = {
@@ -49,15 +50,15 @@ ${sw(t.door, t.unlocked, t.locked, "data-door")}
 <div class="card"><p>${t.energy}: <strong id="kw">0,3 kW</strong></p><meter min="0" max="10" low="4" high="7" optimum="0" value="0.3" aria-label="${t.energy}"></meter></div></div></div>
 <div class="card logbox"><h2 class="h3">${t.log}</h2><ul id="log" class="log" aria-live="polite"><li data-empty class="muted">${t.empty}</li></ul></div>`,
 
-    `<h2>${t.tabs[1]}</h2><ul class="grid people">${DOCTORS.map(([name, spec, f, r, salary, shift, years], n) => `<li class="card lift"><span class="avatar" aria-hidden="true">${initials(name)}</span><h3>${name}</h3><p class="muted">${spec[i]}</p><p class="badge" data-doctor="${n}">${t.free}</p>
+    `<h2>${t.tabs[1]}</h2><ul class="grid people">${DOCTORS.map(([name, spec, f, r, salary, shift, years], n) => `<li class="card lift">${portrait(root, "d", n, "", "face")}<h3>${name}</h3><p class="muted">${spec[i]}</p><p class="badge" data-doctor="${n}">${t.free}</p>
 ${info([[t.salary, money(salary)], [t.shift, shift], [t.exp, `${years} ${t.years}`], [t.room, where(f, r)]])}</li>`).join("")}</ul>`,
 
     `<h2>${t.tabs[2]}</h2><div class="field"><label for="search">${t.search}</label><input id="search" type="search" autocomplete="off"></div>
-<ul class="grid people">${PATIENTS.map(([name, age, blood, complaint, last, d, ins, pulse, pressure]) => `<li class="card" data-patient><span class="avatar" aria-hidden="true">${initials(name)}</span><h3>${name}</h3><p class="muted">${age} ${t.age} · ${complaint[i]}</p>
+<ul class="grid people">${PATIENTS.map(([name, age, blood, complaint, last, d, ins, pulse, pressure]) => `<li class="card" data-patient>${portrait(root, "p", PATIENTS.findIndex((p) => p[0] === name), "", "face")}<h3>${name}</h3><p class="muted">${age} ${t.age} · ${complaint[i]}</p>
 <details><summary>${t.file}</summary>${info([[t.blood, blood], [t.complaint, complaint[i]], [t.pulse, pulse], [t.pressure, pressure], [t.doctor, DOCTORS[d][0]], [t.insurance, ins[i]], [t.last, last]])}</details></li>`).join("")}</ul>
 <p id="none" role="status" hidden>${t.none}</p>`,
 
-    `<h2>${t.tabs[3]}</h2><ul class="rows">${VISITS.map(([time, p, d]) => `<li class="card row" data-visit data-doc="${d}" data-at="${DOCTORS[d][2]}-${DOCTORS[d][3]}" data-status="waiting"><span class="time">${time}</span><h3>${PATIENTS[p][0]}</h3><p class="muted">${PATIENTS[p][3][i]} · ${DOCTORS[d][0]} · ${where(DOCTORS[d][2], DOCTORS[d][3])}</p><p class="badge">${t.waiting}</p><button class="btn" type="button">${t.start}</button></li>`).join("")}</ul>`,
+    `<h2>${t.tabs[3]}</h2><ul class="rows">${VISITS.map(([time, p, d]) => `<li class="card row" data-visit data-doc="${d}" data-at="${DOCTORS[d][2]}-${DOCTORS[d][3]}" data-status="waiting"><span class="time">${time}</span>${portrait(root, "p", p, "", "face small")}<h3>${PATIENTS[p][0]}</h3><p class="muted">${PATIENTS[p][3][i]} · ${DOCTORS[d][0]} · ${where(DOCTORS[d][2], DOCTORS[d][3])}</p><p class="badge">${t.waiting}</p><button class="btn" type="button">${t.start}</button></li>`).join("")}</ul>`,
 
     `<h2>${t.tabs[4]}</h2><ul class="grid stats">${[[t.payroll, payroll], [t.income, income], [t.rest, income - payroll]].map(([k, v]) => `<li class="card stat"><strong>${money(v)}</strong><span>${k}</span></li>`).join("")}</ul>
 <div class="card"><h3>${t.byDoctor}</h3><ul class="bars">${DOCTORS.map((d) => `<li><span>${d[0]}</span><meter min="0" max="300000" value="${d[4]}" aria-label="${d[0]}"></meter><strong>${money(d[4])}</strong></li>`).join("")}</ul></div>`,
