@@ -1,0 +1,37 @@
+/* Stil rehberi: renk, font, bosluk ve kose degerleri yalnizca burada */
+:root {
+  --bg: #0f1b24;
+  --card: #1c2e3b;
+  --line: #3a5566;
+  --accent: #5fd3c6;
+  --accent-hover: #8ae3d9;
+  --light: #ffe7a3;
+  --text: #eaf4f4;
+  --muted: #a9bec6;
+  --error: #ffb4a6;
+
+  --font-head: "Sora", system-ui, sans-serif;
+  --font-body: "Source Sans 3", system-ui, sans-serif;
+  --h1: 700 2.25rem/2.75rem var(--font-head);
+  --h2: 600 1.75rem/2.25rem var(--font-head);
+  --h3: 600 1.5rem/2rem var(--font-head);
+  --body: 400 1.125rem/1.75rem var(--font-body);
+  --small: 400 0.875rem/1.25rem var(--font-body);
+
+  --s1: 8px;
+  --s2: 16px;
+  --s3: 24px;
+  --s4: 40px;
+  --s5: 64px;
+  --s6: 96px;
+  --r1: 8px;
+  --r2: 16px;
+  --content: 1200px;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --h1: 700 3.5rem/4rem var(--font-head);
+    --h2: 600 2.25rem/2.75rem var(--font-head);
+  }
+}
