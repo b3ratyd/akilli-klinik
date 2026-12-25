@@ -1,20 +1,26 @@
 /* Stil rehberi: renk, font, bosluk ve kose degerleri yalnizca burada */
 :root {
-  --bg: #0f1b24;
-  --card: #1c2e3b;
-  --line: #3a5566;
-  --accent: #5fd3c6;
-  --accent-hover: #8ae3d9;
-  --light: #ffe7a3;
-  --text: #eaf4f4;
-  --muted: #a9bec6;
-  --error: #ffb4a6;
+  --bg: #f4f8fc;
+  --card: #ffffff;
+  --line: #d5e2ee;
+  --field-line: #6f8599;
+  --accent: #0b63bd;
+  --accent-hover: #084d94;
+  --on-accent: #ffffff;
+  --soft: #e6f1fc;
+  --teal: #0d7a6f;
+  --light: #fff1cc;
+  --warm: #8a5200;
+  --text: #12263a;
+  --muted: #4b6075;
+  --error: #b42318;
+  --shadow: 0 10px 30px rgb(18 38 58 / .08);
 
   --font-head: "Sora", system-ui, sans-serif;
   --font-body: "Source Sans 3", system-ui, sans-serif;
   --h1: 700 2.25rem/2.75rem var(--font-head);
   --h2: 600 1.75rem/2.25rem var(--font-head);
-  --h3: 600 1.5rem/2rem var(--font-head);
+  --h3: 600 1.25rem/1.75rem var(--font-head);
   --body: 400 1.125rem/1.75rem var(--font-body);
   --small: 400 0.875rem/1.25rem var(--font-body);
 
@@ -22,8 +28,8 @@
   --s2: 16px;
   --s3: 24px;
   --s4: 40px;
-  --s5: 64px;
-  --s6: 96px;
+  --s5: 56px;
+  --s6: 80px;
   --r1: 8px;
   --r2: 16px;
   --content: 1200px;
