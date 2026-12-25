@@ -1,14 +1,13 @@
-// Klinik planinin HTML'i: cizim docs/assets/clinic.js icinde
-import { drawClinic } from "../docs/assets/clinic.js";
+// 3D sahnenin HTML'i. Sahne yuklenene kadar WebP onizleme gorunur.
+import { FLOORS } from "../docs/assets/data.js";
 
-const labels = {
-  "Muayene 1": ["Sola döndür", "Sağa döndür", "Sürükleyerek döndürün"],
-  "Exam 1": ["Rotate left", "Rotate right", "Drag to rotate"],
-};
-
-export function clinicPlan(t) {
-  const [left, right, hint] = labels[t.rooms.r1];
-  return `<div class="stage" data-names='${JSON.stringify(t.rooms)}'>
-<svg class="plan on-r1 on-wait" viewBox="0 0 600 420" role="img" aria-label="${t.planAlt}">${drawClinic(t.rooms)}</svg>
-<div class="turn"><button type="button" data-turn="-1" aria-label="${left}">⟲</button><span>${hint}</span><button type="button" data-turn="1" aria-label="${right}">⟳</button></div></div>`;
+export function stage(lang, root, { lazy = false } = {}) {
+  const i = lang === "tr" ? 0 : 1;
+  const t = [["Sola döndür", "Sağa döndür", "Tüm bina", "Kat seçimi", "Sürükleyerek döndürün", "Dört katlı akıllı klinik binasının üç boyutlu modeli"],
+    ["Rotate left", "Rotate right", "Whole building", "Choose floor", "Drag to rotate", "3D model of the four-storey smart clinic building"]][i];
+  const names = FLOORS.map((f) => f.rooms.map((r) => r[i]));
+  return `<div class="stage" data-names='${JSON.stringify(names)}'>
+<div class="floors" role="group" aria-label="${t[3]}"><button type="button" data-floor="-1" aria-pressed="true">${t[2]}</button>${FLOORS.map((f, n) => `<button type="button" data-floor="${n}" aria-pressed="false">${f.short[i]}</button>`).join("")}</div>
+<div class="canvas" role="img" aria-label="${t[5]}"><img src="${root}assets/poster.webp" alt="" width="960" height="720"${lazy ? ' loading="lazy"' : ' fetchpriority="high"'}></div>
+<div class="turn"><button type="button" data-turn="-1" aria-label="${t[0]}">⟲</button><span>${t[4]}</span><button type="button" data-turn="1" aria-label="${t[1]}">⟳</button></div></div>`;
 }
