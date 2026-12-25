@@ -45,21 +45,45 @@ svg { max-width: 100%; height: auto; display: block; }
 .band { display: grid; gap: var(--s3); justify-items: start; }
 
 /* Klinik plani */
+.stage { background: radial-gradient(closest-side, #21404f, transparent); }
+.plan { touch-action: pan-y; cursor: grab; user-select: none; }
+.plan:active { cursor: grabbing; }
 .plan .floor { fill: #29404f; stroke: var(--bg); stroke-width: 2; transition: fill .4s; }
-.plan .on .floor { fill: var(--light); }
 .plan .top { fill: #8fb4c2; } .plan .side-l { fill: #547485; } .plan .side-r { fill: #3f5c6c; }
 .plan .bed .top { fill: var(--accent); } .plan .bed .side-l { fill: #3aa99d; } .plan .bed .side-r { fill: #2c857b; }
+.plan .plant .top { fill: #8fe3a0; } .plan .plant .side-l { fill: #4f9e66; } .plan .plant .side-r { fill: #3c7d50; }
 .plan .wall .top { fill: #d6e6ea; } .plan .wall .side-l { fill: #6b8b9b; } .plan .wall .side-r { fill: #51717f; }
 .plan .slab .top { fill: none; } .plan .slab .side-l { fill: #22384a; } .plan .slab .side-r { fill: #1a2c3a; }
-.plan .room .obj { transition: filter .4s; }
-.plan .room:not(.on) .obj { filter: brightness(.55); }
+.plan [class*="of-"]:not(.floor, .person) { filter: brightness(.55); transition: filter .4s; }
+.plan.on-r1 .floor.of-r1,
+.plan.on-r2 .floor.of-r2,
+.plan.on-office .floor.of-office,
+.plan.on-wait .floor.of-wait { fill: var(--light); filter: drop-shadow(0 0 14px rgb(255 231 163 / .55)); }
+.plan.on-r1 .obj.of-r1,
+.plan.on-r2 .obj.of-r2,
+.plan.on-office .obj.of-office,
+.plan.on-wait .obj.of-wait { filter: none; }
 .plan .person { fill: #e5735a; opacity: 0; transition: opacity .3s; }
-.plan .busy .person { opacity: 1; }
-.plan text { fill: var(--text); stroke: var(--bg); stroke-width: 4; paint-order: stroke; font: 700 17px var(--font-body); text-anchor: middle; }
-[data-panel] .room { cursor: pointer; }
+.plan.busy-r1 .person.of-r1,
+.plan.busy-r2 .person.of-r2,
+.plan.busy-office .person.of-office,
+.plan.busy-wait .person.of-wait { opacity: 1; }
+.plan text { fill: var(--text); stroke: var(--bg); stroke-width: 4; paint-order: stroke; font: 700 17px var(--font-body); text-anchor: middle; pointer-events: none; }
+[data-panel] .floor, [data-panel] .obj { cursor: pointer; }
+.turn { display: flex; align-items: center; justify-content: center; gap: var(--s2); font: var(--small); color: var(--muted); }
+.turn button { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 1.5rem; cursor: pointer; }
+.turn button:hover { border-color: var(--accent); }
+.scenes { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.scenes .btn { flex: 1 1 140px; }
+.scenes .active { background: var(--card); box-shadow: 0 0 0 2px var(--light); }
+.energy { margin-block: var(--s3) var(--s2); }
+.energy strong { color: var(--light); }
+meter { width: 100%; height: 16px; }
+.log { font: var(--small); display: grid; gap: var(--s1); }
+.log time { color: var(--accent); margin-right: var(--s1); }
 
 /* Demo paneli */
-.switches { display: grid; gap: var(--s2); }
+.switches { display: grid; gap: var(--s2); align-content: start; }
 .switch { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); width: 100%; min-height: 56px; padding: 0 var(--s2);
   background: var(--card); color: var(--text); border: 2px solid var(--line); border-radius: var(--r1); font: var(--body); cursor: pointer; }
 .switch:hover { border-color: var(--accent); }

@@ -110,7 +110,7 @@ ${key === "notFound" ? '<meta name="robots" content="noindex">' : `<link rel="ca
 <link rel="stylesheet" href="${root}assets/tokens.css">
 <link rel="stylesheet" href="${root}assets/style.css">
 <script>document.documentElement.classList.add("js")</script>
-<script src="${root}assets/app.js" defer></script>
+<script type="module" src="${root}assets/app.js"></script>
 <script type="application/ld+json">${JSON.stringify(schema)}</script>
 </head>
 <body>
