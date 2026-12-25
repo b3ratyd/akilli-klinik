@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live demo | Nabız</title>
+<meta name="description" content="Try room lights and climate control on a sample clinic floor plan.">
+<link rel="canonical" href="https://b3ratyd.github.io/akilli-klinik/en/demo.html">
+<link rel="alternate" hreflang="tr" href="https://b3ratyd.github.io/akilli-klinik/demo.html">
+<link rel="alternate" hreflang="en" href="https://b3ratyd.github.io/akilli-klinik/en/demo.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Live demo | Nabız">
+<meta property="og:description" content="Try room lights and climate control on a sample clinic floor plan.">
+<meta property="og:url" content="https://b3ratyd.github.io/akilli-klinik/en/demo.html">
+<meta property="og:image" content="https://b3ratyd.github.io/akilli-klinik/assets/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%235fd3c6'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Source+Sans+3:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/style.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="../assets/app.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Nabız","url":"https://b3ratyd.github.io/akilli-klinik/","description":"Control your clinic's lights, climate, door and appointments remotely from a single screen."}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header"><div class="wrap">
+<a class="logo" href="../en/">Nabız</a>
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
+<nav class="nav" id="nav" aria-label="Menu"><ul>
+<li><a href="../en/">Home</a></li>
+<li><a href="../en/demo.html" aria-current="page">Live Demo</a></li>
+<li><a href="../en/iletisim.html">Contact</a></li>
+<li><a href="../demo.html" hreflang="tr" lang="tr">Türkçe</a></li>
+</ul></nav>
+</div></header>
+<main id="main">
+<section class="section"><div class="wrap"><h1>Live demo</h1><p class="muted">Press a room button and watch the light change on the plan. This demo is illustrative.</p></div>
+<div class="wrap grid grid--12 section">
+<div class="col-8"><svg class="plan" viewBox="0 0 600 340" role="img" aria-label="Clinic floor plan with four rooms">
+<path class="base" d="M20 180v26l280 116 280-116v-26L300 312z"/>
+<path id="r1" class="room on" d="M300 20 440 100 300 180 160 100Z"/><text x="300" y="106">Exam 1</text>
+<path id="r2" class="room" d="M160 100 300 180 160 260 20 180Z"/><text x="160" y="186">Exam 2</text>
+<path id="office" class="room" d="M440 100 580 180 440 260 300 180Z"/><text x="440" y="186">Office</text>
+<path id="wait" class="room on" d="M300 180 440 260 300 320 160 260Z"/><text x="300" y="256">Waiting</text>
+</svg></div>
+<div class="col-4 switches"><h2>Room lights</h2>
+<button class="switch" type="button" data-room="r1" data-on="On" data-off="Off" aria-pressed="true"><span>Exam 1</span><span data-state>On</span></button><button class="switch" type="button" data-room="r2" data-on="On" data-off="Off" aria-pressed="false"><span>Exam 2</span><span data-state>Off</span></button><button class="switch" type="button" data-room="wait" data-on="On" data-off="Off" aria-pressed="true"><span>Waiting</span><span data-state>On</span></button><button class="switch" type="button" data-room="office" data-on="On" data-off="Off" aria-pressed="false"><span>Office</span><span data-state>Off</span></button>
+<p role="status">Rooms lit: <strong id="count">2</strong></p>
+<h2>Climate</h2>
+<div class="card temp"><button class="btn btn--ghost" type="button" data-temp="-1" aria-label="Lower temperature">−</button>
+<output id="temp" data-value="22">22 °C</output>
+<button class="btn btn--ghost" type="button" data-temp="1" aria-label="Raise temperature">+</button></div>
+</div></div></section>
+</main>
+<footer class="footer"><div class="wrap">
+<p><a href="../en/">Home</a><a href="../en/demo.html">Live Demo</a><a href="../en/iletisim.html">Contact</a></p>
+<p>This is a course project. The company, data and contact details are fictional.</p>
+</div></footer>
+</body>
+</html>

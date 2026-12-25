@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canlı demo | Nabız</title>
+<meta name="description" content="Temsili klinik planında oda ışıklarını ve klima sıcaklığını deneyin.">
+<link rel="canonical" href="https://b3ratyd.github.io/akilli-klinik/demo.html">
+<link rel="alternate" hreflang="tr" href="https://b3ratyd.github.io/akilli-klinik/demo.html">
+<link rel="alternate" hreflang="en" href="https://b3ratyd.github.io/akilli-klinik/en/demo.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Canlı demo | Nabız">
+<meta property="og:description" content="Temsili klinik planında oda ışıklarını ve klima sıcaklığını deneyin.">
+<meta property="og:url" content="https://b3ratyd.github.io/akilli-klinik/demo.html">
+<meta property="og:image" content="https://b3ratyd.github.io/akilli-klinik/assets/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%235fd3c6'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Source+Sans+3:wght@400;700&display=swap">
+<link rel="stylesheet" href="./assets/tokens.css">
+<link rel="stylesheet" href="./assets/style.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="./assets/app.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Nabız","url":"https://b3ratyd.github.io/akilli-klinik/","description":"Kliniğinizin ışıklarını, klimasını, kapısını ve randevularını tek ekrandan uzaktan yönetin."}</script>
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+<header class="header"><div class="wrap">
+<a class="logo" href="./">Nabız</a>
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menü">☰</button>
+<nav class="nav" id="nav" aria-label="Menü"><ul>
+<li><a href="./">Ana Sayfa</a></li>
+<li><a href="./demo.html" aria-current="page">Canlı Demo</a></li>
+<li><a href="./iletisim.html">İletişim</a></li>
+<li><a href="./en/demo.html" hreflang="en" lang="en">English</a></li>
+</ul></nav>
+</div></header>
+<main id="main">
+<section class="section"><div class="wrap"><h1>Canlı demo</h1><p class="muted">Bir odaya ait düğmeye basın, planda ışığın değiştiğini görün. Bu demo temsilidir.</p></div>
+<div class="wrap grid grid--12 section">
+<div class="col-8"><svg class="plan" viewBox="0 0 600 340" role="img" aria-label="Dört odalı klinik planı">
+<path class="base" d="M20 180v26l280 116 280-116v-26L300 312z"/>
+<path id="r1" class="room on" d="M300 20 440 100 300 180 160 100Z"/><text x="300" y="106">Muayene 1</text>
+<path id="r2" class="room" d="M160 100 300 180 160 260 20 180Z"/><text x="160" y="186">Muayene 2</text>
+<path id="office" class="room" d="M440 100 580 180 440 260 300 180Z"/><text x="440" y="186">Ofis</text>
+<path id="wait" class="room on" d="M300 180 440 260 300 320 160 260Z"/><text x="300" y="256">Bekleme</text>
+</svg></div>
+<div class="col-4 switches"><h2>Oda ışıkları</h2>
+<button class="switch" type="button" data-room="r1" data-on="Açık" data-off="Kapalı" aria-pressed="true"><span>Muayene 1</span><span data-state>Açık</span></button><button class="switch" type="button" data-room="r2" data-on="Açık" data-off="Kapalı" aria-pressed="false"><span>Muayene 2</span><span data-state>Kapalı</span></button><button class="switch" type="button" data-room="wait" data-on="Açık" data-off="Kapalı" aria-pressed="true"><span>Bekleme</span><span data-state>Açık</span></button><button class="switch" type="button" data-room="office" data-on="Açık" data-off="Kapalı" aria-pressed="false"><span>Ofis</span><span data-state>Kapalı</span></button>
+<p role="status">Açık oda sayısı: <strong id="count">2</strong></p>
+<h2>Klima</h2>
+<div class="card temp"><button class="btn btn--ghost" type="button" data-temp="-1" aria-label="Sıcaklığı azalt">−</button>
+<output id="temp" data-value="22">22 °C</output>
+<button class="btn btn--ghost" type="button" data-temp="1" aria-label="Sıcaklığı artır">+</button></div>
+</div></div></section>
+</main>
+<footer class="footer"><div class="wrap">
+<p><a href="./">Ana Sayfa</a><a href="./demo.html">Canlı Demo</a><a href="./iletisim.html">İletişim</a></p>
+<p>Bu site ders projesidir. Şirket, veriler ve iletişim bilgileri temsilidir.</p>
+</div></footer>
+</body>
+</html>
