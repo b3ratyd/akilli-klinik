@@ -1,10 +1,11 @@
 // Demo paneli: Klinik, Doktorlar, Hastalar, Muayeneler, Finans. Tum veriler temsilidir.
 import { stage } from "./plan.mjs";
+import { smart } from "./smart.mjs";
 import { FLOORS, DOCTORS, PATIENTS, VISITS } from "../docs/assets/data.js";
 
 const text = {
   tr: {
-    tabs: ["Klinik", "Doktorlar", "Hastalar", "Muayeneler", "Finans"], ids: ["klinik", "doktorlar", "hastalar", "muayeneler", "finans"], tabsLabel: "Panel bölümleri",
+    tabs: ["Klinik", "Doktorlar", "Hastalar", "Muayeneler", "Finans", "Akıllı Sistemler"], ids: ["klinik", "doktorlar", "hastalar", "muayeneler", "finans", "sistemler"], tabsLabel: "Panel bölümleri",
     stats: ["Açık oda", "Bekleyen", "Muayenede", "Bugünkü randevu"], scenes: ["Sabah açılışı", "Öğle arası", "Kapanış"], sceneTitle: "Akıllı senaryolar", play: "▶ Günü canlandır", stop: "■ Durdur",
     lights: "Oda ışıkları", on: "Açık", off: "Kapalı", door: "Giriş kapısı", locked: "Kilitli", unlocked: "Açık", climate: "Klima", cooler: "Sıcaklığı azalt", warmer: "Sıcaklığı artır",
     energy: "Anlık tüketim (temsili)", log: "Olay günlüğü", empty: "Henüz bir işlem yok.",
@@ -14,7 +15,7 @@ const text = {
     payroll: "Aylık doktor maaşı toplamı", income: "Aylık gelir (temsili)", rest: "Maaş sonrası kalan", byDoctor: "Maaş dağılımı", sample: "Kişiler, maaşlar ve sağlık bilgileri tamamen uydurmadır.",
   },
   en: {
-    tabs: ["Clinic", "Doctors", "Patients", "Examinations", "Finance"], ids: ["clinic", "doctors", "patients", "exams", "finance"], tabsLabel: "Panel sections",
+    tabs: ["Clinic", "Doctors", "Patients", "Examinations", "Finance", "Smart Systems"], ids: ["clinic", "doctors", "patients", "exams", "finance", "systems"], tabsLabel: "Panel sections",
     stats: ["Rooms lit", "Waiting", "In exam", "Appointments today"], scenes: ["Morning opening", "Lunch break", "Closing"], sceneTitle: "Smart scenes", play: "▶ Play a clinic day", stop: "■ Stop",
     lights: "Room lights", on: "On", off: "Off", door: "Entrance door", locked: "Locked", unlocked: "Open", climate: "Climate", cooler: "Lower temperature", warmer: "Raise temperature",
     energy: "Current usage (illustrative)", log: "Activity log", empty: "No activity yet.",
@@ -34,14 +35,14 @@ export function panel(lang, root) {
   const where = (f, r) => `${FLOORS[f].short[i]} · ${FLOORS[f].rooms[r][i]}`;
   const sw = (label, on, off, attr) =>
     `<button class="switch" type="button" ${attr} data-on="${on}" data-off="${off}" aria-pressed="false"><span>${label}</span><span data-state>${off}</span></button>`;
-  const stats = ["lit", "wait", "exam", "total"].map((id, n) => `<li class="card stat"><strong id="stat-${id}">${["0/16", VISITS.length, 0, VISITS.length][n]}</strong><span>${t.stats[n]}</span></li>`);
+  const stats = ["lit", "wait", "exam", "total"].map((id, n) => `<li class="card stat"><strong id="stat-${id}">${["0/8", VISITS.length, 0, VISITS.length][n]}</strong><span>${t.stats[n]}</span></li>`);
   const payroll = DOCTORS.reduce((sum, d) => sum + d[4], 0);
-  const income = 2150000;
+  const income = 1150000;
 
   const views = [
     `<div class="grid grid--12"><div class="col-8">${stage(lang, root)}</div>
-<div class="col-4 switches"><h2>${t.lights}</h2><p id="floor-name" class="muted">${FLOORS[1][lang]}</p>
-${[0, 1, 2, 3].map((r) => sw(FLOORS[1].rooms[r][i], t.on, t.off, `data-room="${r}"`)).join("")}
+<div class="col-4 switches"><h2>${t.lights}</h2><p id="floor-name" class="muted">${FLOORS[0][lang]}</p>
+${[0, 1, 2, 3].map((r) => sw(FLOORS[0].rooms[r][i], t.on, t.off, `data-room="${r}"`)).join("")}
 ${sw(t.door, t.unlocked, t.locked, "data-door")}
 <div class="card temp"><button class="btn btn--ghost" type="button" data-temp="-1" aria-label="${t.cooler}">−</button>
 <span>${t.climate} <output id="temp" data-value="22" data-label="${t.climate}">22 °C</output></span><button class="btn btn--ghost" type="button" data-temp="1" aria-label="${t.warmer}">+</button></div>
@@ -61,6 +62,8 @@ ${info([[t.salary, money(salary)], [t.shift, shift], [t.exp, `${years} ${t.years
     `<h2>${t.tabs[4]}</h2><ul class="grid stats">${[[t.payroll, payroll], [t.income, income], [t.rest, income - payroll]].map(([k, v]) => `<li class="card stat"><strong>${money(v)}</strong><span>${k}</span></li>`).join("")}</ul>
 <div class="card"><h3>${t.byDoctor}</h3><ul class="bars">${DOCTORS.map((d) => `<li><span>${d[0]}</span><meter min="0" max="300000" value="${d[4]}" aria-label="${d[0]}"></meter><strong>${money(d[4])}</strong></li>`).join("")}</ul></div>`,
   ];
+
+  views.push(`<h2>${t.tabs[5]}</h2>${smart(lang)}`);
 
   return `<div class="wrap panel" data-panel data-busy="${t.busy}" data-free="${t.free}" data-done="${t.done}" data-finish="${t.finish}">
 <ul class="grid stats">${stats.join("")}</ul>

@@ -6,9 +6,9 @@ const extra = {
     kicker: "Akıllı klinik sistemi",
     chips: [["Işıklar", "Akıllı mod"], ["Klima", "22 °C"], ["Giriş kapısı", "Güvende"]],
     allOn: "Tüm ışıkları aç", allOff: "Tüm ışıkları kapat",
-    stats: [["4", "kat tek ekranda"], ["16", "akıllı oda"], ["1", "dokunuşla kapanış"]],
-    modulesTitle: "Tek panel, dört bölüm",
-    modules: [["Klinik", "4 katlı 3D binada ışık, kapı ve klima", "klinik"], ["Doktorlar", "Kim müsait, kim muayenede", "doktorlar"], ["Hastalar", "Hızlı arama ve son ziyaret", "hastalar"], ["Muayeneler", "Günün akışını başlatın ve bitirin", "muayeneler"]],
+    stats: [["2", "kat tek ekranda"], ["8", "akıllı oda"], ["1", "dokunuşla kapanış"]],
+    modulesTitle: "Tek panel, altı bölüm",
+    modules: [["Klinik", "2 katlı 3D klinikte ışık, kapı ve klima", "klinik"], ["Doktorlar", "Kim müsait, kim muayenede", "doktorlar"], ["Hastalar", "Hızlı arama ve son ziyaret", "hastalar"], ["Muayeneler", "Günün akışını başlatın ve bitirin", "muayeneler"], ["Finans", "Maaş ve gelir özeti", "finans"], ["Akıllı Sistemler", "Sıra, hava, aşı dolabı, stok ve bakım", "sistemler"]],
     open: "Panelde aç",
     faqTitle: "Sık sorulanlar",
     faq: [
@@ -21,9 +21,9 @@ const extra = {
     kicker: "Smart clinic system",
     chips: [["Lights", "Smart mode"], ["Climate", "22 °C"], ["Entrance", "Secured"]],
     allOn: "Turn all lights on", allOff: "Turn all lights off",
-    stats: [["4", "floors on one screen"], ["16", "smart rooms"], ["1", "tap to close up"]],
-    modulesTitle: "One panel, four sections",
-    modules: [["Clinic", "Lights, door and climate in a 4-storey 3D model", "clinic"], ["Doctors", "Who is free, who is busy", "doctors"], ["Patients", "Quick search and last visit", "patients"], ["Examinations", "Start and finish the day's flow", "exams"]],
+    stats: [["2", "floors on one screen"], ["8", "smart rooms"], ["1", "tap to close up"]],
+    modulesTitle: "One panel, six sections",
+    modules: [["Clinic", "Lights, door and climate in a 2-storey 3D model", "clinic"], ["Doctors", "Who is free, who is busy", "doctors"], ["Patients", "Quick search and last visit", "patients"], ["Examinations", "Start and finish the day's flow", "exams"], ["Finance", "Salary and income summary", "finance"], ["Smart Systems", "Queue, air, vaccine fridge, stock and service", "systems"]],
     open: "Open in panel",
     faqTitle: "Frequently asked",
     faq: [
@@ -48,7 +48,7 @@ export function home(lang, content, links) {
 <section class="section reveal" aria-labelledby="features"><div class="wrap"><h2 id="features">${t.featuresTitle}</h2>
 <ul class="grid cards">${t.features.map(([h, p]) => `<li class="card lift"><h3>${h}</h3><p class="muted">${p}</p></li>`).join("")}</ul></div></section>
 <section class="section reveal" aria-labelledby="modules"><div class="wrap"><h2 id="modules">${x.modulesTitle}</h2>
-<ul class="grid cards">${x.modules.map(([h, p, id], i) => `<li class="card lift module"><b aria-hidden="true">0${i + 1}</b><h3>${h}</h3><p class="muted">${p}</p><a href="${links.demo}#${id}">${x.open}<span class="sr">: ${h}</span> →</a></li>`).join("")}</ul></div></section>
+<ul class="grid cards modules">${x.modules.map(([h, p, id], i) => `<li class="card lift module"><b aria-hidden="true">0${i + 1}</b><h3>${h}</h3><p class="muted">${p}</p><a href="${links.demo}#${id}">${x.open}<span class="sr">: ${h}</span> →</a></li>`).join("")}</ul></div></section>
 <section class="section reveal" aria-labelledby="steps"><div class="wrap"><h2 id="steps">${t.stepsTitle}</h2>
 <ol class="grid steps">${t.steps.map(([h, p], i) => `<li class="step"><b aria-hidden="true">${i + 1}</b><h3>${h}</h3><p class="muted">${p}</p></li>`).join("")}</ol></div></section>
 <section class="section reveal" aria-labelledby="faq"><div class="wrap faq"><h2 id="faq">${x.faqTitle}</h2>

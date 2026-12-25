@@ -30,7 +30,7 @@ img, canvas { max-width: 100%; display: block; }
 .header { background: var(--card); border-bottom: 1px solid var(--line); }
 .header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; min-height: 72px; }
 .logo { font: 700 1.5rem var(--font-head); color: var(--accent); text-decoration: none; min-height: 44px; display: flex; align-items: center; gap: var(--s1); }
-.logo::before { content: "+"; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r1); background: var(--accent); color: var(--on-accent); }
+.logo::before { content: "N"; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r1); background: var(--accent); color: var(--on-accent); }
 .burger { min-width: 48px; min-height: 48px; background: none; border: 1px solid var(--line); border-radius: var(--r1); color: var(--text); font-size: 1.5rem; cursor: pointer; }
 .nav { width: 100%; }
 .js .nav { display: none; }
@@ -118,6 +118,10 @@ dd { font-weight: 700; text-align: right; }
 .bars { display: grid; gap: var(--s2); }
 .bars li { display: grid; gap: var(--s1); }
 
+.smart .card { display: grid; gap: var(--s2); align-content: start; }
+.big { font: var(--h2); color: var(--accent); }
+.stock { display: grid; gap: var(--s2); }
+
 /* Form */
 .form { display: grid; gap: var(--s2); }
 .field { display: grid; gap: var(--s1); }
@@ -136,7 +140,7 @@ input, textarea { width: 100%; min-height: 48px; padding: var(--s1) var(--s2); b
   .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .view .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: var(--s3); }
-  .tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .bars li { grid-template-columns: 180px 1fr 140px; align-items: center; }
   .bars strong { text-align: right; }
   .row { grid-template-columns: 72px 1fr auto auto; align-items: center; column-gap: var(--s2); }
@@ -155,7 +159,8 @@ input, textarea { width: 100%; min-height: 48px; padding: var(--s1) var(--s2); b
   .col-7 { grid-column: span 7; }
   .col-8 { grid-column: span 8; }
   .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .people { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .people, .modules { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 
 /* Sayfa gecisi ve kaydirma animasyonu: yalnizca hareket kisitlanmamissa */

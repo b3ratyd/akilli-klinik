@@ -1,4 +1,5 @@
 import { FLOORS, DOCTORS } from "./data.js";
+import "./smart.js";
 
 const lang = document.documentElement.lang;
 const li = lang === "tr" ? 0 : 1;
@@ -19,7 +20,7 @@ document.addEventListener("keydown", (e) => {
 
 // Klinigin durumu; 3D sahne yuklenince buradan beslenir
 const state = {
-  lights: FLOORS.map((_, f) => [f === 0, f === 0, f < 3, f === 1]),
+  lights: [[true, false, true, false], [true, false, false, false]],
   floor: -1, door: false, busy: [], waiting: 6,
 };
 let clinic = null, loading = null;
@@ -58,7 +59,7 @@ function selectFloor(floor) {
 }
 
 // Secili katin isik dugmeleri (tum bina gorunumunde 1. kat)
-const shown = () => (state.floor < 0 ? 1 : state.floor);
+const shown = () => (state.floor < 0 ? 0 : state.floor);
 const setSwitch = (button, on) => {
   button.setAttribute("aria-pressed", String(on));
   button.querySelector("[data-state]").textContent = on ? button.dataset.on : button.dataset.off;
@@ -129,7 +130,7 @@ if (panel) {
   const update = () => {
     const lit = state.lights.flat().filter(Boolean).length;
     const kw = 0.3 + lit * 0.4 + Math.abs(Number(temp.dataset.value) - 18) * 0.15;
-    set("stat-lit", `${lit}/16`);
+    set("stat-lit", `${lit}/${state.lights.flat().length}`);
     set("kw", kw.toLocaleString(lang, { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + " kW");
     one("meter[low]").value = kw;
     paintSwitches();

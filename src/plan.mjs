@@ -3,8 +3,8 @@ import { FLOORS } from "../docs/assets/data.js";
 
 export function stage(lang, root, { lazy = false } = {}) {
   const i = lang === "tr" ? 0 : 1;
-  const t = [["Sola döndür", "Sağa döndür", "Tüm bina", "Kat seçimi", "Sürükleyerek döndürün", "Dört katlı akıllı klinik binasının üç boyutlu modeli"],
-    ["Rotate left", "Rotate right", "Whole building", "Choose floor", "Drag to rotate", "3D model of the four-storey smart clinic building"]][i];
+  const t = [["Sola döndür", "Sağa döndür", "Tüm bina", "Kat seçimi", "Sürükleyerek döndürün", "İki katlı akıllı klinik binasının üç boyutlu modeli"],
+    ["Rotate left", "Rotate right", "Whole building", "Choose floor", "Drag to rotate", "3D model of the two-storey smart clinic building"]][i];
   const names = FLOORS.map((f) => f.rooms.map((r) => r[i]));
   return `<div class="stage" data-names='${JSON.stringify(names)}'>
 <div class="floors" role="group" aria-label="${t[3]}"><button type="button" data-floor="-1" aria-pressed="true">${t[2]}</button>${FLOORS.map((f, n) => `<button type="button" data-floor="${n}" aria-pressed="false">${f.short[i]}</button>`).join("")}</div>
