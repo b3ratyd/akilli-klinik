@@ -1,14 +1,14 @@
 // Ana sayfa
-import { clinicPlan } from "./plan.mjs";
+import { stage } from "./plan.mjs";
 
 const extra = {
   tr: {
     kicker: "Akıllı klinik sistemi",
-    chips: [["Muayene 1", "Işık açık"], ["Klima", "22 °C"], ["Giriş kapısı", "Güvende"]],
+    chips: [["Işıklar", "Akıllı mod"], ["Klima", "22 °C"], ["Giriş kapısı", "Güvende"]],
     allOn: "Tüm ışıkları aç", allOff: "Tüm ışıkları kapat",
-    stats: [["4", "oda tek ekranda"], ["3", "hazır senaryo"], ["1", "dokunuşla kapanış"]],
+    stats: [["4", "kat tek ekranda"], ["16", "akıllı oda"], ["1", "dokunuşla kapanış"]],
     modulesTitle: "Tek panel, dört bölüm",
-    modules: [["Klinik", "3D planda ışık, kapı ve klima", "klinik"], ["Doktorlar", "Kim müsait, kim muayenede", "doktorlar"], ["Hastalar", "Hızlı arama ve son ziyaret", "hastalar"], ["Muayeneler", "Günün akışını başlatın ve bitirin", "muayeneler"]],
+    modules: [["Klinik", "4 katlı 3D binada ışık, kapı ve klima", "klinik"], ["Doktorlar", "Kim müsait, kim muayenede", "doktorlar"], ["Hastalar", "Hızlı arama ve son ziyaret", "hastalar"], ["Muayeneler", "Günün akışını başlatın ve bitirin", "muayeneler"]],
     open: "Panelde aç",
     faqTitle: "Sık sorulanlar",
     faq: [
@@ -19,11 +19,11 @@ const extra = {
   },
   en: {
     kicker: "Smart clinic system",
-    chips: [["Exam 1", "Light on"], ["Climate", "22 °C"], ["Entrance", "Secured"]],
+    chips: [["Lights", "Smart mode"], ["Climate", "22 °C"], ["Entrance", "Secured"]],
     allOn: "Turn all lights on", allOff: "Turn all lights off",
-    stats: [["4", "rooms on one screen"], ["3", "ready-made scenes"], ["1", "tap to close up"]],
+    stats: [["4", "floors on one screen"], ["16", "smart rooms"], ["1", "tap to close up"]],
     modulesTitle: "One panel, four sections",
-    modules: [["Clinic", "Lights, door and climate on a 3D plan", "clinic"], ["Doctors", "Who is free, who is busy", "doctors"], ["Patients", "Quick search and last visit", "patients"], ["Examinations", "Start and finish the day's flow", "exams"]],
+    modules: [["Clinic", "Lights, door and climate in a 4-storey 3D model", "clinic"], ["Doctors", "Who is free, who is busy", "doctors"], ["Patients", "Quick search and last visit", "patients"], ["Examinations", "Start and finish the day's flow", "exams"]],
     open: "Open in panel",
     faqTitle: "Frequently asked",
     faq: [
@@ -41,7 +41,7 @@ export function home(lang, content, links) {
 <div class="col-5"><p class="kicker">${x.kicker}</p><h1>${t.h1}</h1><p class="muted">${t.lead}</p>
 <div class="actions"><a class="btn" href="${links.demo}">${t.demoBtn}</a><a class="btn btn--ghost" href="${links.contact}">${t.talkBtn}</a></div>
 <ul class="numbers">${x.stats.map(([n, label]) => `<li><strong>${n}</strong><span>${label}</span></li>`).join("")}</ul></div>
-<div class="col-7 showcase">${clinicPlan(content)}
+<div class="col-7 showcase">${stage(lang, links.root)}
 <ul class="chips">${x.chips.map(([name, state]) => `<li><span>${name}</span><strong>${state}</strong></li>`).join("")}</ul>
 <button class="btn btn--ghost all-lights" type="button" data-all data-on="${x.allOn}" data-off="${x.allOff}">${x.allOff}</button></div>
 </div></section>

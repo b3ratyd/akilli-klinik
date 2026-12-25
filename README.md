@@ -4,7 +4,7 @@ Klinik sahiplerine yönelik akıllı klinik sistemini tanıtan, Türkçe ve İng
 Web Tasarımının Temelleri final projesi.
 
 ## Teknolojiler
-HTML, CSS, JavaScript
+HTML, CSS, JavaScript ve [Three.js](https://threejs.org) (MIT, `docs/assets/vendor/LICENSE`)
 
 ## Canlı adres
 https://b3ratyd.github.io/akilli-klinik/

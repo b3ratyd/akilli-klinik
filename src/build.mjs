@@ -1,7 +1,7 @@
 // Calistirma: node src/build.mjs  ->  docs/ klasorune TR ve EN sayfalarini yazar
 import { mkdirSync, writeFileSync } from "node:fs";
 import { content } from "./content.mjs";
-import { clinicPlan } from "./plan.mjs";
+import { stage } from "./plan.mjs";
 import { panel } from "./panel.mjs";
 import { home } from "./home.mjs";
 
@@ -37,17 +37,17 @@ const footer = (lang, root) => {
 const button = (href, label, ghost) => `<a class="btn${ghost ? " btn--ghost" : ""}" href="${href}">${label}</a>`;
 const card = ([title, text]) => `<li class="card"><h3>${title}</h3><p class="muted">${text}</p></li>`;
 
-const plan = (lang) => clinicPlan(content[lang]);
+
 
 /* ---- Sayfalar ---- */
 const pages = {
   home(lang, root) {
-    return home(lang, content[lang], { demo: root + path(lang, "demo"), contact: root + path(lang, "contact") });
+    return home(lang, content[lang], { root, demo: root + path(lang, "demo"), contact: root + path(lang, "contact") });
   },
-  demo(lang) {
+  demo(lang, root) {
     const t = content[lang].demo;
     return `<section class="section"><div class="wrap"><h1>${t.h1}</h1><p class="muted">${t.lead}</p></div>
-${panel(lang, content[lang])}</section>`;
+${panel(lang, root)}</section>`;
   },
   contact(lang) {
     const t = content[lang].contact;
@@ -95,12 +95,12 @@ ${key === "notFound" ? '<meta name="robots" content="noindex">' : `<link rel="ca
 <meta property="og:description" content="${t.description}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${SITE}assets/og.png">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%235fd3c6'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%230b63bd'/></svg>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Source+Sans+3:wght@400;700&display=swap">
 <link rel="stylesheet" href="${root}assets/tokens.css">
 <link rel="stylesheet" href="${root}assets/style.css">
-<link rel="stylesheet" href="${root}assets/effects.css">
+
 <script>document.documentElement.classList.add("js")</script>
 <script type="module" src="${root}assets/app.js"></script>
 <script type="application/ld+json">${JSON.stringify(schema)}</script>

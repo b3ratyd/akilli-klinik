@@ -1,82 +1,97 @@
-import { drawClinic } from "./clinic.js";
+import { FLOORS, DOCTORS } from "./data.js";
+
+const lang = document.documentElement.lang;
+const li = lang === "tr" ? 0 : 1;
+const all = (s) => [...document.querySelectorAll(s)];
+const one = (s) => document.querySelector(s);
 
 // Mobil menu: ac/kapat, Esc ile kapat
-const burger = document.querySelector(".burger");
-const nav = document.querySelector(".nav");
+const burger = one(".burger");
+const nav = one(".nav");
 function setMenu(open) {
   nav.classList.toggle("open", open);
   burger.setAttribute("aria-expanded", String(open));
 }
 burger.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && nav.classList.contains("open")) {
-    setMenu(false);
-    burger.focus();
-  }
+  if (e.key === "Escape" && nav.classList.contains("open")) { setMenu(false); burger.focus(); }
 });
 
-// 3D klinik: surukle veya dugmelerle dondur
-document.querySelectorAll(".stage").forEach((stage) => {
-  const svg = stage.querySelector("svg");
-  const names = JSON.parse(stage.dataset.names);
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let angle = 0, frame = 0, startX = null, startAngle = 0, moved = false;
-  const draw = () => (svg.innerHTML = drawClinic(names, angle));
-  const turnTo = (target) => {
-    cancelAnimationFrame(frame);
-    if (calm) { angle = target; return draw(); }
-    const from = angle, t0 = performance.now();
-    const step = (now) => {
-      const p = Math.min((now - t0) / 500, 1);
-      angle = from + (target - from) * (1 - (1 - p) ** 3);
-      draw();
-      if (p < 1) frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-  };
-  stage.querySelectorAll("[data-turn]").forEach((b) =>
-    b.addEventListener("click", () => turnTo(angle + Number(b.dataset.turn) * Math.PI / 2)));
-  svg.addEventListener("pointerdown", (e) => {
-    cancelAnimationFrame(frame);
-    startX = e.clientX; startAngle = angle; moved = false;
-  });
-  addEventListener("pointermove", (e) => {
-    if (startX === null) return;
-    const dx = e.clientX - startX;
-    if (Math.abs(dx) > 6) moved = true;
-    if (moved) { angle = startAngle + dx / 120; draw(); }
-  });
-  ["pointerup", "pointercancel"].forEach((type) => addEventListener(type, () => (startX = null)));
-  // Surukleme degilse odaya tiklama: isigi ac/kapat
-  svg.addEventListener("click", (e) => {
-    if (moved) return;
-    const room = e.target.dataset.floor || [...e.target.closest("g")?.classList ?? []].find((c) => c.startsWith("of-"))?.slice(3);
-    if (room) document.querySelector(`button[data-room="${room}"]`)?.click();
-  });
-});
+// Klinigin durumu; 3D sahne yuklenince buradan beslenir
+const state = {
+  lights: FLOORS.map((_, f) => [f === 0, f === 0, f < 3, f === 1]),
+  floor: -1, door: false, busy: [], waiting: 6,
+};
+let clinic = null, loading = null;
+const sync = () => {
+  if (!clinic) return;
+  clinic.setLights(state.lights);
+  clinic.setPeople(DOCTORS.map((d) => [d[2], d[3]]), state.busy, state.waiting);
+  clinic.setDoor(state.door);
+};
 
-// Ana sayfa: tek dugmeyle tum isiklar
-const allLights = document.querySelector("[data-all]");
+// Three.js ilk etkilesimde yuklenir: ilk acilis hizli kalir
+const stage = one(".stage");
+function load3d() {
+  if (!stage || loading) return loading;
+  loading = import("./clinic3d.js").then(({ createClinic }) => {
+    const host = stage.querySelector(".canvas");
+    const names = JSON.parse(stage.dataset.names);
+    clinic = createClinic(host, names, { calm: matchMedia("(prefers-reduced-motion: reduce)").matches });
+    clinic.setFloor(state.floor);
+    sync();
+    host.querySelector("img")?.remove();
+    return clinic;
+  }).catch(() => null); // WebGL yoksa onizleme gorseli kalir
+  return loading;
+}
+if (stage) {
+  ["pointermove", "pointerdown", "touchstart", "scroll", "keydown"].forEach((type) => addEventListener(type, load3d, { once: true, passive: true }));
+  all("[data-turn]").forEach((b) => b.addEventListener("click", () => load3d().then((c) => c?.turn(Number(b.dataset.turn)))));
+  all("[data-floor]").forEach((b) => b.addEventListener("click", () => selectFloor(Number(b.dataset.floor))));
+}
+function selectFloor(floor) {
+  state.floor = floor;
+  all("[data-floor]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.floor) === floor)));
+  load3d().then((c) => c?.setFloor(floor));
+  paintSwitches();
+}
+
+// Secili katin isik dugmeleri (tum bina gorunumunde 1. kat)
+const shown = () => (state.floor < 0 ? 1 : state.floor);
+const setSwitch = (button, on) => {
+  button.setAttribute("aria-pressed", String(on));
+  button.querySelector("[data-state]").textContent = on ? button.dataset.on : button.dataset.off;
+};
+function paintSwitches() {
+  const f = shown();
+  const title = one("#floor-name");
+  if (!title) return;
+  title.textContent = FLOORS[f][lang];
+  all("[data-room]").forEach((b) => {
+    const r = Number(b.dataset.room);
+    b.querySelector("span").textContent = FLOORS[f].rooms[r][li];
+    setSwitch(b, state.lights[f][r]);
+  });
+}
+
+// Ana sayfa: tum isiklar
+const allLights = one("[data-all]");
 if (allLights) {
-  const svg = document.querySelector(".showcase .plan");
-  const chip = document.querySelector(".chips strong");
-  const first = chip.textContent;
   let on = true;
   allLights.addEventListener("click", () => {
     on = !on;
-    ["r1", "r2", "office", "wait"].forEach((id) => svg.classList.toggle("on-" + id, on));
+    state.lights = state.lights.map((f) => f.map(() => on));
     allLights.textContent = on ? allLights.dataset.off : allLights.dataset.on;
-    chip.textContent = on ? first : document.documentElement.lang === "tr" ? "Işık kapalı" : "Light off";
+    one(".chips strong").textContent = on ? (li ? "All lit" : "Tümü açık") : li ? "All off" : "Tümü kapalı";
+    load3d().then(sync);
   });
 }
 
 // Demo paneli
-const panel = document.querySelector("[data-panel]");
+const panel = one("[data-panel]");
 if (panel) {
-  const all = (s) => [...panel.querySelectorAll(s)];
-  const one = (s) => panel.querySelector(s);
   const set = (id, value) => (document.getElementById(id).textContent = value);
-  const svg = one(".plan");
   const temp = document.getElementById("temp");
   const door = one("[data-door]");
 
@@ -99,56 +114,64 @@ if (panel) {
   });
   show(tabs.find((t) => t.getAttribute("aria-controls") === location.hash.slice(1)) || tabs[0]);
 
-  // Olay gunlugu
   const log = (message) => {
     const item = document.createElement("li");
-    const time = new Date().toLocaleTimeString(document.documentElement.lang, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    item.innerHTML = `<time>${time}</time> <span></span>`;
-    item.querySelector("span").textContent = message;
+    const time = document.createElement("time");
+    time.textContent = new Date().toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    item.append(time, " " + message);
     const list = document.getElementById("log");
     list.querySelector("[data-empty]")?.remove();
     list.prepend(item);
     while (list.children.length > 5) list.lastChild.remove();
   };
 
-  // Temsili enerji hesabi: temel yuk + aydinlatma + klima
-  const energy = () => {
-    const lit = all('[data-room][aria-pressed="true"]').length;
+  // Temsili enerji hesabi ve sayaclar
+  const update = () => {
+    const lit = state.lights.flat().filter(Boolean).length;
     const kw = 0.3 + lit * 0.4 + Math.abs(Number(temp.dataset.value) - 18) * 0.15;
-    set("stat-lit", lit);
-    set("kw", kw.toLocaleString(document.documentElement.lang, { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + " kW");
-    one("meter").value = kw;
+    set("stat-lit", `${lit}/16`);
+    set("kw", kw.toLocaleString(lang, { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + " kW");
+    one("meter[low]").value = kw;
+    paintSwitches();
+    sync();
   };
-
-  // Isiklar, kapi, klima
-  const press = (button, on) => {
-    if (on === (button.getAttribute("aria-pressed") === "true")) return;
-    button.setAttribute("aria-pressed", String(on));
-    const state = on ? button.dataset.on : button.dataset.off;
-    button.querySelector("[data-state]").textContent = state;
-    if (button.dataset.room) svg.classList.toggle("on-" + button.dataset.room, on);
-    else svg.classList.toggle("door-open", on);
-    energy();
-    log(button.querySelector("span").textContent + ": " + state);
+  const setDoor = (open) => {
+    if (open === state.door) return;
+    state.door = open;
+    setSwitch(door, open);
+    log(door.querySelector("span").textContent + ": " + (open ? door.dataset.on : door.dataset.off));
   };
-  all(".switch").forEach((b) => b.addEventListener("click", () => press(b, b.getAttribute("aria-pressed") !== "true")));
   const setTemp = (value) => {
     if (value < 16 || value > 30 || value === Number(temp.dataset.value)) return;
     temp.dataset.value = value;
     temp.textContent = value + " °C";
-    energy();
     log(temp.dataset.label + ": " + value + " °C");
   };
-  all("[data-temp]").forEach((b) => b.addEventListener("click", () => setTemp(Number(temp.dataset.value) + Number(b.dataset.temp))));
+  all("[data-room]").forEach((b) => b.addEventListener("click", () => {
+    const f = shown(), r = Number(b.dataset.room);
+    state.lights[f][r] = !state.lights[f][r];
+    update();
+    log(`${FLOORS[f].short[li]} ${FLOORS[f].rooms[r][li]}: ${state.lights[f][r] ? b.dataset.on : b.dataset.off}`);
+    load3d();
+  }));
+  door.addEventListener("click", () => { setDoor(!state.door); update(); load3d(); });
+  all("[data-temp]").forEach((b) => b.addEventListener("click", () => { setTemp(Number(temp.dataset.value) + Number(b.dataset.temp)); update(); }));
 
-  // Senaryolar: tek dugmeyle isik + kapi + klima
+  // Senaryolar: tum katlarda isik, kapi ve klima
+  const scenes = [
+    { lit: () => true, open: true, temp: 22 },
+    { lit: (f, r) => r === 2, open: false, temp: 23 },
+    { lit: () => false, open: false, temp: 18 },
+  ];
   all("[data-scene]").forEach((button) => button.addEventListener("click", () => {
-    const scene = JSON.parse(button.dataset.scene);
+    const scene = scenes[button.dataset.scene];
     log(button.textContent);
-    all("button[data-room]").forEach((b) => press(b, scene.rooms.includes(b.dataset.room)));
-    press(door, scene.open);
+    state.lights = state.lights.map((rooms, f) => rooms.map((_, r) => scene.lit(f, r)));
+    setDoor(scene.open);
     setTemp(scene.temp);
     all("[data-scene]").forEach((b) => b.classList.toggle("active", b === button));
+    update();
+    load3d();
   }));
 
   // Muayene akisi: bekliyor -> muayenede -> tamamlandi
@@ -157,10 +180,10 @@ if (panel) {
   const waitText = visits[0].querySelector(".badge").textContent;
   const refresh = () => {
     const active = visits.filter((v) => v.dataset.status === "busy");
-    set("stat-wait", visits.filter((v) => v.dataset.status === "waiting").length);
+    state.busy = active.map((v) => v.dataset.at.split("-").map(Number));
+    state.waiting = visits.filter((v) => v.dataset.status === "waiting").length;
+    set("stat-wait", state.waiting);
     set("stat-exam", active.length);
-    svg.dataset.waiting = visits.filter((v) => v.dataset.status === "waiting").length;
-    ["r1", "r2", "office", "wait"].forEach((id) => svg.classList.toggle("busy-" + id, active.some((v) => v.dataset.in === id)));
     all("[data-doctor]").forEach((d) => {
       const on = active.some((v) => v.dataset.doc === d.dataset.doctor);
       d.textContent = on ? panel.dataset.busy : panel.dataset.free;
@@ -168,7 +191,7 @@ if (panel) {
     });
     // Dolu odada ikinci muayene baslatilamaz
     visits.filter((v) => v.dataset.status === "waiting").forEach((v) => {
-      v.querySelector("button").disabled = active.some((a) => a.dataset.in === v.dataset.in);
+      v.querySelector("button").disabled = active.some((a) => a.dataset.at === v.dataset.at);
     });
   };
   const move = (visit, status) => {
@@ -180,33 +203,40 @@ if (panel) {
     button.textContent = status === "busy" ? panel.dataset.finish : startText;
     button.hidden = status === "done";
     button.disabled = false;
-    if (status === "busy") press(one(`button[data-room="${visit.dataset.in}"]`), true);
+    if (status === "busy") {
+      const [f, r] = visit.dataset.at.split("-").map(Number);
+      state.lights[f][r] = true;
+    }
     if (status !== "waiting") log(visit.querySelector("h3").textContent + ": " + badge.textContent);
     refresh();
+    update();
   };
-  visits.forEach((v) => v.querySelector("button").addEventListener("click", () =>
-    move(v, v.dataset.status === "waiting" ? "busy" : "done")));
+  visits.forEach((v) => v.querySelector("button").addEventListener("click", () => {
+    move(v, v.dataset.status === "waiting" ? "busy" : "done");
+    load3d();
+  }));
 
-  // "Gunu canlandir": acilis, muayeneler, kapanis
+  // "Gunu canlandir": acilis, muayeneler (kat kat), kapanis
   const play = one("[data-play]");
   let timers = [];
   const stop = () => {
     timers.forEach(clearTimeout);
     timers = [];
     play.textContent = play.dataset.start;
-    play.setAttribute("aria-pressed", "false");
   };
   play.addEventListener("click", () => {
     if (timers.length) return stop();
     show(tabs[0]);
     visits.forEach((v) => move(v, "waiting"));
     const [open, noon, close] = all("[data-scene]");
-    const [a, b, c, d] = visits;
-    const steps = [() => open.click(), () => move(a, "busy"), () => move(b, "busy"), () => move(a, "done"), () => move(c, "busy"),
-      () => move(b, "done"), () => move(c, "done"), () => noon.click(), () => move(d, "busy"), () => move(d, "done"), () => close.click(), stop];
+    const steps = [() => { selectFloor(-1); open.click(); }];
+    visits.slice(0, 5).forEach((v) => steps.push(
+      () => { selectFloor(Number(v.dataset.at[0])); move(v, "busy"); },
+      () => move(v, "done")));
+    steps.push(() => noon.click(), () => move(visits[5], "busy"), () => move(visits[5], "done"), () => { selectFloor(-1); close.click(); }, stop);
     play.textContent = play.dataset.stop;
-    play.setAttribute("aria-pressed", "true");
-    timers = steps.map((run, i) => setTimeout(run, i * 1600 + 200));
+    load3d();
+    timers = steps.map((run, i) => setTimeout(run, i * 1700 + 300));
   });
 
   // Hasta arama
@@ -216,12 +246,12 @@ if (panel) {
     rows.forEach((r) => (r.hidden = !r.querySelector("h3").textContent.toLocaleLowerCase("tr").includes(q)));
     document.getElementById("none").hidden = rows.some((r) => !r.hidden);
   });
-  energy();
   refresh();
+  update();
 }
 
 // Iletisim formu: dogrulama (gercek gonderim yok)
-const form = document.querySelector("form[data-demo]");
+const form = one("form[data-demo]");
 if (form) {
   const validate = (input) => {
     const ok = input.checkValidity() && (input.type === "checkbox" || input.value.trim() !== "");
