@@ -32,9 +32,9 @@ export const content = {
     },
     demo: {
       title: "Canlı demo | Nabız",
-      description: "Temsili klinik planında oda ışıklarını ve klima sıcaklığını deneyin.",
+      description: "Temsili klinikte odaları, doktorları, hastaları ve muayeneleri tek panelden deneyin.",
       h1: "Canlı demo",
-      lead: "Bir odaya ait düğmeye basın, planda ışığın değiştiğini görün. Bu demo temsilidir.",
+      lead: "Muayene başlatın, ışıkları yönetin ve kliniğin anlık durumunu izleyin. Bu demo temsilidir.",
       lights: "Oda ışıkları",
       on: "Açık",
       off: "Kapalı",
@@ -93,9 +93,9 @@ export const content = {
     },
     demo: {
       title: "Live demo | Nabız",
-      description: "Try room lights and climate control on a sample clinic floor plan.",
+      description: "Try rooms, doctors, patients and examinations in one sample clinic panel.",
       h1: "Live demo",
-      lead: "Press a room button and watch the light change on the plan. This demo is illustrative.",
+      lead: "Start an examination, control the lights and watch the clinic live. This demo is illustrative.",
       lights: "Room lights",
       on: "On",
       off: "Off",

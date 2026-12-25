@@ -1,6 +1,8 @@
 // Calistirma: node src/build.mjs  ->  docs/ klasorune TR ve EN sayfalarini yazar
 import { mkdirSync, writeFileSync } from "node:fs";
 import { content } from "./content.mjs";
+import { clinicPlan } from "./plan.mjs";
+import { panel } from "./panel.mjs";
 
 const SITE = "https://b3ratyd.github.io/akilli-klinik/";
 const out = new URL("../docs/", import.meta.url);
@@ -34,18 +36,7 @@ const footer = (lang, root) => {
 const button = (href, label, ghost) => `<a class="btn${ghost ? " btn--ghost" : ""}" href="${href}">${label}</a>`;
 const card = ([title, text]) => `<li class="card"><h3>${title}</h3><p class="muted">${text}</p></li>`;
 
-const plan = (lang) => {
-  const t = content[lang];
-  const room = (id, points, x, y, on) =>
-    `<path id="${id}" class="room${on ? " on" : ""}" d="${points}"/><text x="${x}" y="${y}">${t.rooms[id]}</text>`;
-  return `<svg class="plan" viewBox="0 0 600 340" role="img" aria-label="${t.planAlt}">
-<path class="base" d="M20 180v26l280 116 280-116v-26L300 312z"/>
-${room("r1", "M300 20 440 100 300 180 160 100Z", 300, 106, true)}
-${room("r2", "M160 100 300 180 160 260 20 180Z", 160, 186, false)}
-${room("office", "M440 100 580 180 440 260 300 180Z", 440, 186, false)}
-${room("wait", "M300 180 440 260 300 320 160 260Z", 300, 256, true)}
-</svg>`;
-};
+const plan = (lang) => clinicPlan(content[lang]);
 
 /* ---- Sayfalar ---- */
 const pages = {
@@ -64,20 +55,8 @@ const pages = {
   },
   demo(lang) {
     const t = content[lang].demo;
-    const rooms = content[lang].rooms;
-    const sw = (id, on) =>
-      `<button class="switch" type="button" data-room="${id}" data-on="${t.on}" data-off="${t.off}" aria-pressed="${on}"><span>${rooms[id]}</span><span data-state>${on ? t.on : t.off}</span></button>`;
     return `<section class="section"><div class="wrap"><h1>${t.h1}</h1><p class="muted">${t.lead}</p></div>
-<div class="wrap grid grid--12 section">
-<div class="col-8">${plan(lang)}</div>
-<div class="col-4 switches"><h2>${t.lights}</h2>
-${sw("r1", true)}${sw("r2", false)}${sw("wait", true)}${sw("office", false)}
-<p role="status">${t.openCount} <strong id="count">2</strong></p>
-<h2>${t.climate}</h2>
-<div class="card temp"><button class="btn btn--ghost" type="button" data-temp="-1" aria-label="${t.cooler}">−</button>
-<output id="temp" data-value="22">22 °C</output>
-<button class="btn btn--ghost" type="button" data-temp="1" aria-label="${t.warmer}">+</button></div>
-</div></div></section>`;
+${panel(lang, content[lang])}</section>`;
   },
   contact(lang) {
     const t = content[lang].contact;
