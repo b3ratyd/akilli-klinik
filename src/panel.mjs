@@ -47,7 +47,7 @@ export function panel(lang, content) {
   const views = [
     `<div class="grid grid--12"><div class="col-8">${clinicPlan(content)}<p class="muted">${t.hint}</p>
 <div class="card energy"><p>${t.energy}: <strong id="kw">1,7 kW</strong></p><meter min="0" max="4" low="1.5" high="2.8" optimum="0" value="1.7" aria-label="${t.energy}"></meter></div>
-<div class="card"><h3>${t.log}</h3><ul id="log" class="log" aria-live="polite"><li data-empty class="muted">${t.empty}</li></ul></div></div>
+<div class="card"><h2 class="h3">${t.log}</h2><ul id="log" class="log" aria-live="polite"><li data-empty class="muted">${t.empty}</li></ul></div></div>
 <div class="col-4 switches"><h2>${t.lights}</h2>${lamp("r1", true)}${lamp("r2", false)}${lamp("wait", true)}${lamp("office", false)}
 ${sw(t.door, false, t.unlocked, t.locked, "data-door")}
 <h2>${t.climate}</h2><div class="card temp"><button class="btn btn--ghost" type="button" data-temp="-1" aria-label="${t.cooler}">−</button>

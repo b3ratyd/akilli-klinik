@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { content } from "./content.mjs";
 import { clinicPlan } from "./plan.mjs";
 import { panel } from "./panel.mjs";
+import { home } from "./home.mjs";
 
 const SITE = "https://b3ratyd.github.io/akilli-klinik/";
 const out = new URL("../docs/", import.meta.url);
@@ -41,17 +42,7 @@ const plan = (lang) => clinicPlan(content[lang]);
 /* ---- Sayfalar ---- */
 const pages = {
   home(lang, root) {
-    const t = content[lang].home;
-    return `<section class="section"><div class="wrap grid grid--12 hero">
-<div class="col-5"><h1>${t.h1}</h1><p class="muted">${t.lead}</p>
-<div class="actions">${button(root + path(lang, "demo"), t.demoBtn)}${button(root + path(lang, "contact"), t.talkBtn, true)}</div></div>
-<div class="col-7">${plan(lang)}</div>
-</div></section>
-<section class="section" aria-labelledby="features"><div class="wrap"><h2 id="features">${t.featuresTitle}</h2>
-<ul class="grid cards">${t.features.map(card).join("")}</ul></div></section>
-<section class="section" aria-labelledby="steps"><div class="wrap"><h2 id="steps">${t.stepsTitle}</h2>
-<ol class="grid steps">${t.steps.map(([h, p], i) => `<li class="step"><b aria-hidden="true">${i + 1}</b><h3>${h}</h3><p class="muted">${p}</p></li>`).join("")}</ol></div></section>
-<section class="section" aria-labelledby="band"><div class="wrap"><div class="card band"><h2 id="band">${t.bandTitle}</h2><p class="muted">${t.bandText}</p>${button(root + path(lang, "contact"), t.talkBtn)}</div></div></section>`;
+    return home(lang, content[lang], { demo: root + path(lang, "demo"), contact: root + path(lang, "contact") });
   },
   demo(lang) {
     const t = content[lang].demo;
@@ -109,6 +100,7 @@ ${key === "notFound" ? '<meta name="robots" content="noindex">' : `<link rel="ca
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Source+Sans+3:wght@400;700&display=swap">
 <link rel="stylesheet" href="${root}assets/tokens.css">
 <link rel="stylesheet" href="${root}assets/style.css">
+<link rel="stylesheet" href="${root}assets/effects.css">
 <script>document.documentElement.classList.add("js")</script>
 <script type="module" src="${root}assets/app.js"></script>
 <script type="application/ld+json">${JSON.stringify(schema)}</script>

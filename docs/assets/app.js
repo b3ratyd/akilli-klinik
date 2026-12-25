@@ -55,6 +55,21 @@ document.querySelectorAll(".stage").forEach((stage) => {
   });
 });
 
+// Ana sayfa: tek dugmeyle tum isiklar
+const allLights = document.querySelector("[data-all]");
+if (allLights) {
+  const svg = document.querySelector(".showcase .plan");
+  const chip = document.querySelector(".chips strong");
+  const first = chip.textContent;
+  let on = true;
+  allLights.addEventListener("click", () => {
+    on = !on;
+    ["r1", "r2", "office", "wait"].forEach((id) => svg.classList.toggle("on-" + id, on));
+    allLights.textContent = on ? allLights.dataset.off : allLights.dataset.on;
+    chip.textContent = on ? first : document.documentElement.lang === "tr" ? "Işık kapalı" : "Light off";
+  });
+}
+
 // Demo paneli
 const panel = document.querySelector("[data-panel]");
 if (panel) {
@@ -112,6 +127,7 @@ if (panel) {
     const state = on ? button.dataset.on : button.dataset.off;
     button.querySelector("[data-state]").textContent = state;
     if (button.dataset.room) svg.classList.toggle("on-" + button.dataset.room, on);
+    else svg.classList.toggle("door-open", on);
     energy();
     log(button.querySelector("span").textContent + ": " + state);
   };
@@ -143,6 +159,7 @@ if (panel) {
     const active = visits.filter((v) => v.dataset.status === "busy");
     set("stat-wait", visits.filter((v) => v.dataset.status === "waiting").length);
     set("stat-exam", active.length);
+    svg.dataset.waiting = visits.filter((v) => v.dataset.status === "waiting").length;
     ["r1", "r2", "office", "wait"].forEach((id) => svg.classList.toggle("busy-" + id, active.some((v) => v.dataset.in === id)));
     all("[data-doctor]").forEach((d) => {
       const on = active.some((v) => v.dataset.doc === d.dataset.doctor);
@@ -200,6 +217,7 @@ if (panel) {
     document.getElementById("none").hidden = rows.some((r) => !r.hidden);
   });
   energy();
+  refresh();
 }
 
 // Iletisim formu: dogrulama (gercek gonderim yok)
