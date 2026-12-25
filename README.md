@@ -7,7 +7,10 @@ Web Tasarımının Temelleri final projesi.
 HTML, CSS, JavaScript
 
 ## Canlı adres
-Henüz yayında değil.
+https://b3ratyd.github.io/akilli-klinik/
 
 ## Kurulum
-`index.html` dosyasını tarayıcıda açın (kodlama başladığında eklenecek).
+Node.js gerekir; kurulacak paket yoktur.
+
+1. `node src/build.mjs` komutu sayfaları `docs/` klasörüne üretir.
+2. `docs/` klasörünü bir yerel sunucuyla açın (ör. `npx serve docs`).
