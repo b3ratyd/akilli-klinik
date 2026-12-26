@@ -7,7 +7,7 @@ Web Tasarımının Temelleri final projesi.
 HTML, CSS, JavaScript ve [Three.js](https://threejs.org) (MIT, `docs/assets/vendor/LICENSE`)
 
 ## Görseller
-Bina ve oda görselleri bu projenin kendi 3D modelinden (`docs/assets/clinic3d.js`) üretildi. Portreler SVG olarak çizildi; kişiler uydurmadır.
+Bina ve oda görselleri bu projenin kendi 3D modelinden (`docs/assets/clinic3d.js`) üretildi. Doktor ve hasta fotoğrafları gerçek kişilere ait değildir: thispersondoesnotexist.com üzerinden alınan yapay zekâ (StyleGAN) üretimi yüzlerdir. Adlar ve sağlık bilgileri uydurmadır.
 
 3D sahnedeki hazır dosyalar (`docs/assets/3d`, hepsi [CC0](https://creativecommons.org/publicdomain/zero/1.0/)):
 - [Poly Haven](https://polyhaven.com): Kloofendal 48d Partly Cloudy Pure Sky (gökyüzü), Modern Arm Chair 01 (koltuk), Clean Asphalt, Square Concrete Pavers, Roof Planks, Laminate Floor 02, Oak Veneer 01, Painted Plaster Wall, Fabric Pattern 07, Gravel Floor, Bark Brown 02 (dokular)

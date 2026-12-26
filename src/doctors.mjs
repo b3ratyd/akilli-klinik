@@ -6,14 +6,14 @@ import { portrait } from "./portraits.mjs";
 export const doctorsText = {
   tr: {
     title: "Doktorlar | Akıllı Klinik", description: "Akıllı Klinik örnek merkezinin uzman kadrosu: çalışma saatleri, deneyim ve oda bilgileri.",
-    h1: "Uzman kadromuz", lead: "Örnek klinikte hastaların gördüğü doktor sayfası. Kişiler temsilidir, portreler illüstrasyondur.",
+    h1: "Uzman kadromuz", lead: "Örnek klinikte hastaların gördüğü doktor sayfası. Kişiler temsilidir, fotoraflar yapay zekâ ile üretilmiş rnek yüzlerdir.",
     exp: "Deneyim", years: "yıl", hours: "Çalışma saatleri", room: "Oda", book: "Randevu iste", portraitOf: "portresi",
     bandTitle: "Ekibinizin durumunu canlı görün", bandText: "Kim müsait, kim muayenede: yönetim panelinde anlık olarak izleyin.", bandBtn: "Panelde aç", bandHash: "doktorlar",
     bios: ["Koruyucu sağlık ve kronik hastalık takibiyle ilgileniyor.", "Her yaştan hasta için ilk başvuru ve yönlendirme yapıyor.", "Cilt kontrolü ve cilt sağlığı danışmanlığı veriyor.", "Kişiye özel beslenme planı ve takip hazırlıyor."],
   },
   en: {
     title: "Doctors | Akıllı Klinik", description: "The specialists of the sample Akıllı Klinik centre: hours, experience and rooms.",
-    h1: "Our specialists", lead: "The doctors page patients would see in the sample clinic. People are fictional and portraits are illustrations.",
+    h1: "Our specialists", lead: "The doctors page patients would see in the sample clinic. People are fictional and photos are AI-generated example faces.",
     exp: "Experience", years: "years", hours: "Working hours", room: "Room", book: "Request an appointment", portraitOf: "portrait",
     bandTitle: "See your team live", bandText: "Who is free and who is busy: follow it in the management panel.", bandBtn: "Open in panel", bandHash: "doctors",
     bios: ["Focuses on preventive care and chronic condition follow-up.", "First contact and referrals for patients of all ages.", "Skin checks and skin health advice.", "Builds personal nutrition plans and follows progress."],

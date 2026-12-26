@@ -6,6 +6,7 @@ import { FLOORS, ROOMS, DOCTORS, PATIENTS, VISITS, INCOME, COSTS, roomCost } fro
 
 const text = {
   tr: {
+    blinds: "Perde açıklığı", purifier: "Hava temizleyici", music: "Fon müziği", lock: "Oda kilidi", clean: "Temizlik iste", cleaning: "Temizlik istendi", deviceHint: "Açıp kapatmak için cihaza dokunun.",
     pause: "Canlı veriyi duraklat", resume: "Canlı veriyi sürdür",
     enter: "Odayı yakından gör", zoom: "Fotoğrafı büyüt", close: "Kapat", heatCost: "Isıtma / ay", lightCost: "Aydınlatma / ay",
     expenses: "Aylık gider dökümü", salaries: "Doktor maaşları", heating: "Isıtma", lighting: "Aydınlatma", totalCost: "Toplam gider", net: "Kalan", costNote: "Isıtma ve aydınlatma, oda ayarlarını değiştirdikçe güncellenir.",
@@ -21,6 +22,7 @@ const text = {
     payroll: "Aylık doktor maaşı toplamı", income: "Aylık gelir (temsili)", rest: "Maaş sonrası kalan", byDoctor: "Maaş dağılımı", sample: "Kişiler, maaşlar ve sağlık bilgileri tamamen uydurmadır.",
   },
   en: {
+    blinds: "Blinds open", purifier: "Air purifier", music: "Background music", lock: "Room lock", clean: "Request cleaning", cleaning: "Cleaning requested", deviceHint: "Tap a device to switch it on or off.",
     pause: "Pause live data", resume: "Resume live data",
     enter: "Step into the room", zoom: "Enlarge photo", close: "Close", heatCost: "Heating / month", lightCost: "Lighting / month",
     expenses: "Monthly expenses", salaries: "Doctor salaries", heating: "Heating", lighting: "Lighting", totalCost: "Total expenses", net: "Left over", costNote: "Heating and lighting update as you change room settings.",
@@ -66,10 +68,13 @@ ${stage(lang, root)}
 ${sw(t.roomLight, t.on, t.off, "data-light")}
 <div class="range"><label for="level">${t.level}</label><output id="level-out" for="level"></output><input id="level" type="range" min="10" max="100" step="5" value="${ROOMS[0][0][1]}"></div>
 <div class="range"><label for="target">${t.target}</label><output id="target-out" for="target"></output><input id="target" type="range" min="17" max="28" step="0.5" value="22"></div>
+<div class="range"><label for="blinds">${t.blinds}</label><output id="blinds-out" for="blinds"></output><input id="blinds" type="range" min="0" max="100" step="10" value="70"></div>
+<div class="toggles">${sw(t.purifier, t.on, t.off, 'data-toggle="purifier"')}${sw(t.music, t.on, t.off, 'data-toggle="music"')}${sw(t.lock, t.locked, t.unlocked, 'data-toggle="lock"')}
+<button class="btn btn--ghost" type="button" data-clean data-idle="${t.clean}" data-done="${t.cleaning}">${t.clean}</button></div>
 <dl class="sensors"><div><dt>${t.now}</dt><dd id="s-temp"></dd></div><div><dt>${t.humidity}</dt><dd id="s-hum"></dd></div><div><dt>${t.co2}</dt><dd id="s-co2"></dd></div></dl>
 <div class="air"><p class="badge" id="s-air"></p><button class="btn btn--ghost" type="button" data-vent-room data-idle="${t.vent}" data-run="${t.venting}">${t.vent}</button></div>
 <dl class="sensors costs"><div><dt>${t.heatCost}</dt><dd id="c-heat"></dd></div><div><dt>${t.lightCost}</dt><dd id="c-light"></dd></div></dl>
-<h4>${t.devices}</h4><ul class="devices" id="room-devices"></ul></section></div></div>
+<h4>${t.devices}</h4><p class="hint">${t.deviceHint}</p><ul class="devices" id="room-devices"></ul></section></div></div>
 <div class="grid building"><div class="card"><h2 class="h3">${t.building}</h2>${sw(t.door, t.unlocked, t.locked, "data-door")}
 <p class="usage">${t.energy}: <strong id="kw">${i ? "0.3" : "0,3"} kW</strong></p><meter min="0" max="7" low="3" high="5" optimum="0" value="0.3" aria-label="${t.energy}"></meter>
 <p><button class="btn btn--ghost" type="button" data-live data-pause="${t.pause}" data-resume="${t.resume}">${t.pause}</button></p></div>

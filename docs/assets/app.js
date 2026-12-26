@@ -23,7 +23,7 @@ all("[data-section]").forEach((a) => a.addEventListener("click", () => setMenu(f
 
 // Klinigin durumu; 3D sahne yuklenince buradan beslenir
 const state = {
-  rooms: ROOMS.map((list) => list.map(([on, level, temp, hum, co2]) => ({ on: !!on, level, temp, target: 22, hum, co2, vent: 0 }))),
+  rooms: ROOMS.map((list) => list.map(([on, level, temp, hum, co2]) => ({ on: !!on, level, temp, target: 22, hum, co2, vent: 0, blinds: 70, purifier: false, music: false, lock: false, clean: false, off: new Set() }))),
   mode: "light", close: false, room: 0, floor: -1, door: false, paused: false, busy: [], waiting: 4,
 };
 const shown = () => Math.max(state.floor, 0);
@@ -138,9 +138,24 @@ function paintRooms() {
   const cost = roomCost(room.target, room.on, room.level);
   text("c-heat", money(cost.heat)); text("c-light", money(cost.light));
   paintCosts();
-  const list = DEVICES[ROOM_KIND[f][r]][li].join("|");
+  one("#blinds").value = room.blinds; text("blinds-out", percent(room.blinds));
+  all("[data-toggle]").forEach((b) => setSwitch(b, room[b.dataset.toggle]));
+  const clean = one("[data-clean]");
+  clean.disabled = room.clean;
+  clean.textContent = room.clean ? clean.dataset.done : clean.dataset.idle;
+  const list = DEVICES[ROOM_KIND[f][r]][li];
   const ul = one("#room-devices");
-  if (ul.dataset.list !== list) { ul.dataset.list = list; ul.replaceChildren(...list.split("|").map((d) => Object.assign(document.createElement("li"), { textContent: d }))); }
+  if (ul.dataset.list !== list.join("|")) {
+    ul.dataset.list = list.join("|");
+    ul.replaceChildren(...list.map((d, n) => {
+      const item = document.createElement("li");
+      const b = Object.assign(document.createElement("button"), { type: "button", textContent: d });
+      b.dataset.device = n;
+      item.append(b);
+      return item;
+    }));
+  }
+  ul.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(!room.off.has(Number(b.dataset.device)))));
 }
 
 // Ana sayfa: tum isiklar
@@ -237,6 +252,22 @@ if (panel) {
     dialog.querySelector("p").textContent = one("#room-name").textContent + " · " + one("#s-temp").textContent + " · " + one("#s-co2").textContent;
     dialog.showModal();
   });
+  one("#blinds").addEventListener("input", (e) => { current().blinds = Number(e.target.value); update(); });
+  all("[data-toggle]").forEach((b) => b.addEventListener("click", () => {
+    const room = current(), key = b.dataset.toggle;
+    room[key] = !room[key];
+    update();
+    log(roomName() + ": " + b.firstElementChild.textContent + " · " + (room[key] ? b.dataset.on : b.dataset.off));
+  }));
+  one("[data-clean]").addEventListener("click", (e) => { current().clean = true; update(); log(roomName() + ": " + e.currentTarget.dataset.done); });
+  one("#room-devices").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const off = current().off, n = Number(b.dataset.device);
+    if (!off.delete(n)) off.add(n);
+    update();
+    log(roomName() + ": " + b.textContent + " · " + (off.has(n) ? one("[data-light]").dataset.off : one("[data-light]").dataset.on));
+  });
   one("[data-light]").addEventListener("click", (e) => {
     const room = current(), b = e.currentTarget;
     room.on = !room.on;
@@ -272,7 +303,7 @@ if (panel) {
       room.temp += (room.target - room.temp) * 0.12;
       room.hum += Math.sin(Date.now() / 9000 + f * 3 + r) * 0.2;
       if (room.vent > 0) { room.co2 += (450 - room.co2) * 0.28; room.vent--; }
-      else room.co2 = Math.min(Math.max(room.co2 + (used ? 9 : -4), 450), 1350);
+      else room.co2 = Math.min(Math.max(room.co2 + (used ? 9 : -4) - (room.purifier ? 14 : 0), 450), 1350);
     }));
     update();
   }, 2500);

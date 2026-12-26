@@ -274,3 +274,14 @@ input, textarea { caret-color: var(--accent); accent-color: var(--accent); }
   .tabs { display: none; }
 }
 @media (max-width: 1023px) { .nav.open { max-height: calc(100dvh - 80px); overflow-y: auto; } }
+
+/* Oda kontrolleri */
+.toggles { display: grid; gap: var(--s1); }
+.hint { font: var(--small); color: var(--muted); }
+.devices li { padding: 0; border: 0; }
+.devices li::before { display: none; }
+.devices button { display: flex; align-items: center; gap: var(--s1); min-height: 44px; padding: 0 var(--s2); border: 1px solid var(--line); border-radius: var(--pill); background: var(--card); color: var(--text); font: var(--small); cursor: pointer; }
+.devices button:hover { border-color: var(--accent); }
+.devices button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--field-line); }
+.devices button[aria-pressed="true"]::before { background: var(--ok); }
+.devices button[aria-pressed="false"] { color: var(--muted); border-style: dashed; }
