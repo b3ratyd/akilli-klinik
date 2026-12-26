@@ -1,6 +1,7 @@
 import { FLOORS, DOCTORS, ROOMS, DEVICES, ROOM_KIND, roomCost } from "./data.js";
 import "./smart.js";
 import { initAssistant } from "./assistant.js";
+import { initManage } from "./manage.js";
 
 const lang = document.documentElement.lang;
 const li = lang === "tr" ? 0 : 1;
@@ -90,9 +91,9 @@ function paintCosts() {
   const sum = { heat: 0, light: 0 };
   state.rooms.flat().forEach((r) => { const c = roomCost(r.target, r.on, r.level); sum.heat += c.heat; sum.light += c.light; });
   const total = Number(box.dataset.other) + sum.heat + sum.light;
-  for (const [id, value] of Object.entries(sum)) {
-    const row = box.querySelector(`[data-cost="${id}"]`);
-    row.querySelector("meter").value = value;
+  for (const [id, value] of Object.entries(sum)) box.querySelector(`[data-cost="${id}"] meter`).value = value;
+  for (const row of box.querySelectorAll(".bars li")) {
+    const value = row.querySelector("meter").value;
     row.querySelector("strong").textContent = money(value) + " · " + (value / total).toLocaleString(lang, { style: "percent", maximumFractionDigits: 1 });
   }
   one("#money-total").textContent = money(total);
@@ -342,12 +343,12 @@ if (panel) {
     set("stat-exam", active.length);
     all("[data-doctor]").forEach((d) => {
       const on = active.some((v) => v.dataset.doc === d.dataset.doctor);
-      d.textContent = on ? panel.dataset.busy : panel.dataset.free;
+      d.textContent = on ? panel.dataset.busy : d.hasAttribute("data-leave") ? d.dataset.leaveText : panel.dataset.free;
       d.classList.toggle("is-busy", on);
     });
     // Dolu odada ikinci muayene baslatilamaz
     visits.filter((v) => v.dataset.status === "waiting").forEach((v) => {
-      v.querySelector("button").disabled = active.some((a) => a.dataset.at === v.dataset.at);
+      v.querySelector("button").disabled = active.some((a) => a.dataset.at === v.dataset.at) || !!one(`[data-doctor="${v.dataset.doc}"][data-leave]`);
     });
   };
   const move = (visit, status) => {
@@ -359,6 +360,8 @@ if (panel) {
     button.textContent = status === "busy" ? panel.dataset.finish : startText;
     button.hidden = status === "done";
     button.disabled = false;
+    const cancel = visit.querySelector(".cancel");
+    if (cancel) cancel.hidden = status !== "waiting";
     if (status === "busy") {
       const [f, r] = visit.dataset.at.split("-").map(Number);
       state.rooms[f][r].on = true;
@@ -369,10 +372,12 @@ if (panel) {
     update();
     syncPeople();
   };
-  visits.forEach((v) => v.querySelector("button").addEventListener("click", () => {
+  const bindVisit = (v) => v.querySelector("button").addEventListener("click", () => {
     move(v, v.dataset.status === "waiting" ? "busy" : "done");
     load3d();
-  }));
+  });
+  visits.forEach(bindVisit);
+  initManage({ lang, money, log, visits, bindVisit, refresh, update });
 
   // "Gunu canlandir": acilis, muayeneler (kat kat), kapanis
   const play = one("[data-play]");
@@ -388,10 +393,13 @@ if (panel) {
     visits.forEach((v) => move(v, "waiting"));
     const [open, noon, close] = all("[data-scene]");
     const steps = [() => { selectFloor(-1); open.click(); }];
-    visits.slice(0, 5).forEach((v) => steps.push(
+    const day = [...visits], last = day.pop();
+    day.forEach((v) => steps.push(
       () => { selectFloor(Number(v.dataset.at[0])); move(v, "busy"); },
       () => move(v, "done")));
-    steps.push(() => noon.click(), () => move(visits[5], "busy"), () => move(visits[5], "done"), () => { selectFloor(-1); close.click(); }, stop);
+    steps.push(() => noon.click());
+    if (last) steps.push(() => move(last, "busy"), () => move(last, "done"));
+    steps.push(() => { selectFloor(-1); close.click(); }, stop);
     play.textContent = play.dataset.stop;
     load3d();
     timers = steps.map((run, i) => setTimeout(run, i * 1700 + 300));
