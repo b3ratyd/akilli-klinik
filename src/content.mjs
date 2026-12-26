@@ -6,7 +6,7 @@ export const content = {
     switchLang: "English",
     footer: "Bu site ders projesidir. Şirket, veriler ve iletişim bilgileri temsilidir.",
     planAlt: "Dört odalı klinik planı",
-    rooms: { r1: "Muayene 1", r2: "Muayene 2", wait: "Bekleme", office: "Ofis" },
+    rooms: { r1: "Genel Muayene", r2: "Aile Sağlığı", wait: "Bekleme Salonu", office: "Ofis" },
     home: {
       title: "Akıllı Klinik | Klinik yönetim sistemi",
       description: "Kliniğinizin ışıklarını, klimasını, kapısını ve randevularını tek ekrandan uzaktan yönetin.",
@@ -67,7 +67,7 @@ export const content = {
     switchLang: "Türkçe",
     footer: "This is a course project. The company, data and contact details are fictional.",
     planAlt: "Clinic floor plan with four rooms",
-    rooms: { r1: "Exam 1", r2: "Exam 2", wait: "Waiting", office: "Office" },
+    rooms: { r1: "General Care", r2: "Family Health", wait: "Lounge", office: "Office" },
     home: {
       title: "Akıllı Klinik | Smart clinic management system",
       description: "Control your clinic's lights, climate, door and appointments remotely from a single screen.",

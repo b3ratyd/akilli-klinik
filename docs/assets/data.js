@@ -1,7 +1,7 @@
 // Temsili klinik verileri (hem build hem tarayici kullanir)
 export const FLOORS = [
-  { tr: "Zemin · Karşılama ve Muayene", en: "Ground · Welcome & Consulting", short: ["Zemin", "Ground"], rooms: [["Karşılama", "Welcome"], ["Muayene 1", "Room 1"], ["Bekleme", "Lounge"], ["Muayene 2", "Room 2"]] },
-  { tr: "1. Kat · Bakım ve Yönetim", en: "Floor 1 · Care & Management", short: ["1. Kat", "Floor 1"], rooms: [["Muayene 3", "Room 3"], ["Beslenme", "Nutrition"], ["Yönetim", "Management"], ["Dinlenme", "Staff room"]] },
+  { tr: "Zemin · Karşılama ve Muayene", en: "Ground · Reception & Care", short: ["Zemin", "Ground"], rooms: [["Karşılama", "Reception"], ["Genel Muayene", "General Care"], ["Bekleme Salonu", "Lounge"], ["Aile Sağlığı", "Family Health"]] },
+  { tr: "1. Kat · Bakım ve Yönetim", en: "Floor 1 · Care & Management", short: ["1. Kat", "Floor 1"], rooms: [["Cilt Bakımı", "Skin Care"], ["Beslenme", "Nutrition"], ["Yönetim", "Management"], ["Görüntüleme", "Imaging"]] },
 ];
 
 // Odalarin baslangic degerleri: [isik, parlaklik %, sicaklik, nem %, CO2 ppm]
@@ -13,8 +13,9 @@ export const DEVICES = {
   exam: [["Hasta monitörü", "Muayene lambası", "Hava sensörü"], ["Patient monitor", "Exam lamp", "Air sensor"]],
   desk: [["Bilgisayar", "Hareket sensörü", "Hava sensörü"], ["Computer", "Motion sensor", "Air sensor"]],
   lounge: [["Bilgi ekranı", "Su sebili", "Hava sensörü"], ["Info screen", "Water dispenser", "Air sensor"]],
+  xray: [["Görüntüleme cihazı", "Oda durum ışığı", "Hava sensörü"], ["Imaging unit", "Room status light", "Air sensor"]],
 };
-export const ROOM_KIND = [["desk", "exam", "lounge", "exam"], ["exam", "desk", "desk", "lounge"]];
+export const ROOM_KIND = [["desk", "exam", "lounge", "exam"], ["exam", "desk", "desk", "xray"]];
 
 // Aylik gelir ve sabit giderler (temsili, TL): [tr, en, tutar]
 export const INCOME = 1150000;
