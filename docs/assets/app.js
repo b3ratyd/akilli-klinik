@@ -72,7 +72,10 @@ function load3d() {
 }
 if (stage) {
   // Yalnizca sahne ekrana yaklasinca yuklenir (gizli sekmede beklemede kalir)
-  new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) load3d()?.then(sync); }, { rootMargin: "150px" }).observe(stage);
+  const wake = () => load3d()?.then(sync);
+  // Ana sayfada 3B bina ancak dokununca yuklenir: kaydirirken takilma olmaz. Panelde ekrana yaklasinca yuklenir.
+  if (one("[data-panel]")) new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) wake(); }, { rootMargin: "150px" }).observe(stage);
+  else [stage, one(".live-side")].forEach((el) => ["pointerdown", "focusin"].forEach((type) => el?.addEventListener(type, wake)));
   all("[data-turn]").forEach((b) => b.addEventListener("click", () => load3d().then((c) => c?.turn(Number(b.dataset.turn)))));
   all("[data-floor]").forEach((b) => b.addEventListener("click", () => selectFloor(Number(b.dataset.floor))));
 }
