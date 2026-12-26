@@ -33,7 +33,7 @@ const header = (lang, key, root) => {
   return `<a class="skip" href="#main">${t.skip}</a>
 <header class="header"><div class="wrap">
 <a class="logo" href="${root}${path(lang, "home")}">Akıllı Klinik</a>
-<button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="${t.menu}">☰</button>
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="${t.menu}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <nav class="nav" id="nav" aria-label="${t.menu}"><ul>
 ${link("home")}${drop}${link("doctors")}${link("contact")}
 <li><a href="${root}${path(other, key === "notFound" ? "home" : key)}" hreflang="${other}" lang="${other}">${t.switchLang}</a></li>

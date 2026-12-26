@@ -26,7 +26,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="header"><div class="wrap">
 <a class="logo" href="../en/">Akıllı Klinik</a>
-<button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
+<button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <nav class="nav" id="nav" aria-label="Menu"><ul>
 <li><a href="../en/" aria-current="page">Home</a></li><li class="drop"><button type="button" aria-expanded="false" aria-controls="panel-menu">Dashboard</button>
 <ul id="panel-menu"><li><a href="../en/demo.html#clinic"><strong>Clinic</strong><span>3D rooms: light, temperature, air</span></a></li><li><a href="../en/demo.html#doctors"><strong>Doctors</strong><span>Who is free, who is busy</span></a></li><li><a href="../en/demo.html#patients"><strong>Patients</strong><span>Quick search and patient files</span></a></li><li><a href="../en/demo.html#exams"><strong>Examinations</strong><span>Run the day's flow</span></a></li><li><a href="../en/demo.html#finance"><strong>Finance</strong><span>Salary and income summary</span></a></li><li><a href="../en/demo.html#systems"><strong>Smart Systems</strong><span>Queue, vaccine fridge, stock, service</span></a></li></ul></li><li><a href="../en/doktorlar.html">Doctors</a></li><li><a href="../en/iletisim.html">Contact</a></li>
@@ -35,10 +35,9 @@
 </div></header>
 <main id="main">
 <section class="hero"><picture><source media="(min-width: 1024px)" srcset="../assets/hero.webp" width="1760" height="800"><img src="../assets/hero-m.webp" alt="Exterior of the two-storey Akıllı Klinik building with its lights on" width="960" height="720" fetchpriority="high"></picture>
-<div class="wrap"><div class="hero-text"><p class="kicker">Smart clinic system</p><h1>Your clinic in your pocket.</h1><p>Manage lights, climate, door and appointment status from one screen, wherever you are.</p>
-<div class="actions"><a class="btn" href="../en/demo.html">Try the demo</a><a class="btn btn--ghost" href="../en/iletisim.html">Request a call</a></div>
-<ul class="numbers"><li><strong>2</strong><span>floors on one screen</span></li><li><strong>8</strong><span>smart rooms</span></li><li><strong>1</strong><span>tap to close up</span></li></ul></div></div></section>
-<section class="section reveal" aria-labelledby="rooms"><div class="wrap"><div class="intro"><h2 id="rooms">Every room at your fingertips</h2><p class="muted">Light, temperature and air quality are measured room by room. The panel warns you when a value crosses the limit.</p></div>
+<div class="wrap"><div class="hero-text"><h1>Your clinic in your pocket.</h1><p>Manage lights, climate, door and appointment status from one screen, wherever you are.</p>
+<div class="actions"><a class="btn" href="../en/demo.html">Try the demo</a><a class="btn btn--ghost" href="../en/iletisim.html">Request a call</a></div></div></div></section>
+<section class="section" aria-labelledby="rooms"><div class="wrap"><div class="intro"><h2 id="rooms">Every room at your fingertips</h2><p class="muted">Light, temperature and air quality are measured room by room. The panel warns you when a value crosses the limit.</p></div>
 <ul class="rooms"><li class="room"><img src="../assets/rooms/0-0.webp" alt="" width="960" height="640" loading="lazy">
 <div><h3>Welcome</h3><p>22.4 °C · 640 ppm · Light on</p></div></li>
 <li class="room"><img src="../assets/rooms/0-1.webp" alt="" width="960" height="640" loading="lazy">
@@ -50,22 +49,22 @@
 <li class="room"><img src="../assets/rooms/1-3.webp" alt="" width="960" height="640" loading="lazy">
 <div><h3>Staff room</h3><p>21 °C · 490 ppm · Light off</p></div></li></ul>
 <a class="btn btn--ghost" href="../en/demo.html#clinic">Manage rooms</a></div></section>
-<section class="section explore reveal" aria-labelledby="explore"><div class="wrap grid grid--12">
+<section class="section explore" aria-labelledby="explore"><div class="wrap grid grid--12">
 <div class="col-4"><h2 id="explore">Step inside the clinic</h2><p class="muted">Pick a floor, tap a room, switch off the lights. The same model waits in the live demo with every setting.</p>
 <ul class="chips"><li><span>Lights</span><strong>All lit</strong></li><li><span>Climate</span><strong>22 °C</strong></li><li><span>Entrance</span><strong>Secured</strong></li></ul>
 <div class="actions"><button class="btn" type="button" data-all data-on="Turn all lights on" data-off="Turn all lights off">Turn all lights off</button><a class="btn btn--ghost" href="../en/demo.html">Open live demo</a></div></div>
 <div class="col-8"><div class="stage" data-names='[["Welcome","Room 1","Lounge","Room 2"],["Room 3","Nutrition","Management","Staff room"]]'>
 <div class="floors" role="group" aria-label="Choose floor"><button type="button" data-floor="-1" aria-pressed="true">Whole building</button><button type="button" data-floor="0" aria-pressed="false">Ground</button><button type="button" data-floor="1" aria-pressed="false">Floor 1</button></div>
 <div class="canvas" role="img" aria-label="3D model of the two-storey smart clinic building"><img src="../assets/poster.webp" alt="" width="960" height="720" loading="lazy"></div>
-<button type="button" class="btn exit" data-exit hidden>← Back to floor view</button>
-<div class="turn"><button type="button" data-turn="-1" aria-label="Rotate left">⟲</button><span>Drag to rotate</span><button type="button" data-turn="1" aria-label="Rotate right">⟳</button></div></div></div></div></section>
-<section class="section reveal" aria-labelledby="features"><div class="wrap"><h2 id="features">What can you control?</h2>
-<ul class="grid cards"><li class="card lift"><h3>Lighting</h3><p class="muted">Switch each room on or off and never leave a lamp on after hours.</p></li><li class="card lift"><h3>Climate</h3><p class="muted">Set the temperature room by room and see the monthly heating cost at once.</p></li><li class="card lift"><h3>Door and security</h3><p class="muted">See whether the entrance is open and lock it when the clinic closes.</p></li><li class="card lift"><h3>Appointments</h3><p class="muted">Follow today's appointments and which room is busy.</p></li></ul></div></section>
-<section class="section reveal" aria-labelledby="steps"><div class="wrap"><h2 id="steps">How does it work?</h2>
+<button type="button" class="btn exit" data-exit hidden>Back to floor view</button>
+<div class="turn"><button type="button" data-turn="-1" aria-label="Rotate left"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button><span>Drag to rotate</span><button type="button" data-turn="1" aria-label="Rotate right"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button></div></div></div></div></section>
+<section class="section" aria-labelledby="features"><div class="wrap"><h2 id="features">What can you control?</h2>
+<dl class="features"><div><dt>Lighting</dt><dd>Switch each room on or off and never leave a lamp on after hours.</dd></div><div><dt>Climate</dt><dd>Set the temperature room by room and see the monthly heating cost at once.</dd></div><div><dt>Door and security</dt><dd>See whether the entrance is open and lock it when the clinic closes.</dd></div><div><dt>Appointments</dt><dd>Follow today's appointments and which room is busy.</dd></div></dl></div></section>
+<section class="section" aria-labelledby="steps"><div class="wrap"><h2 id="steps">How does it work?</h2>
 <ol class="grid steps"><li class="step"><b aria-hidden="true">1</b><h3>Survey</h3><p class="muted">We list your clinic's rooms and devices together.</p></li><li class="step"><b aria-hidden="true">2</b><h3>Installation</h3><p class="muted">Smart switches and sensors connect to your existing wiring.</p></li><li class="step"><b aria-hidden="true">3</b><h3>Control</h3><p class="muted">Sign in from your phone or computer and take charge.</p></li></ol></div></section>
-<section class="section reveal" aria-labelledby="faq"><div class="wrap faq"><h2 id="faq">Frequently asked</h2>
+<section class="section" aria-labelledby="faq"><div class="wrap faq"><h2 id="faq">Frequently asked</h2>
 <details class="card"><summary>Do I need to rewire?</summary><p class="muted">No. The smart switches and sensors are designed to fit most existing wiring; we check this during the survey.</p></details><details class="card"><summary>What if the internet goes down?</summary><p class="muted">Wall switches keep working. Remote control returns when the connection does.</p></details><details class="card"><summary>Can I use it on my phone?</summary><p class="muted">Yes. The panel is designed for phone, tablet and desktop browsers.</p></details></div></section>
-<section class="section reveal" aria-labelledby="band"><div class="wrap"><div class="card band"><h2 id="band">Want to see it in your own clinic?</h2><p class="muted">Tell us how many rooms you have and we will explain the right setup.</p><a class="btn" href="../en/iletisim.html">Request a call</a></div></div></section>
+<section class="section" aria-labelledby="band"><div class="wrap"><div class="card band"><h2 id="band">Want to see it in your own clinic?</h2><p class="muted">Tell us how many rooms you have and we will explain the right setup.</p><a class="btn" href="../en/iletisim.html">Request a call</a></div></div></section>
 </main>
 <footer class="footer"><div class="wrap">
 <p><a href="../en/">Home</a><a href="../en/doktorlar.html">Doctors</a><a href="../en/demo.html">Dashboard</a><a href="../en/iletisim.html">Contact</a></p>
