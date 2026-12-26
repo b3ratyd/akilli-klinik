@@ -74,7 +74,7 @@ export function home(lang, content, links) {
     return `<li><a href="${links.demo}?oda=${f}-${r}#${i ? "clinic" : "klinik"}"><img src="${links.root}assets/rooms/${f}-${r}.webp" alt="" width="960" height="640" loading="lazy"><span class="cap"><strong>${FLOORS[f].rooms[r][i]}</strong><span>${temp.toLocaleString(lang)} °C, ${co2.toLocaleString(lang)} ppm. ${co2 > 1000 ? x.stuffy : on ? x.lit : x.dark}</span></span></a></li>`;
   });
   return `<section class="hero" data-seq="${links.root}assets/seq/"><div class="hero-pin">
-<picture><source media="(min-width: 768px)" srcset="${hero}.webp" width="1760" height="990"><img src="${hero}-m.webp" alt="${x.heroAlt}" width="720" height="1080" fetchpriority="high"></picture>
+<picture><source media="(min-width: 768px)" srcset="${hero}.webp" width="1920" height="1080"><img src="${hero}-m.webp" alt="${x.heroAlt}" width="720" height="1080" fetchpriority="high"></picture>
 <canvas aria-hidden="true"></canvas>
 <div class="wrap"><div class="beat on"><h1>${t.h1}</h1><p>${t.lead}</p><div class="actions">${button(links.demo, t.demoBtn)}${button(links.contact, t.talkBtn, true)}</div></div>
 ${x.beats.map(([h, p]) => `<div class="beat"><p class="beat-title">${h}</p><p>${p}</p></div>`).join("")}</div></div></section>

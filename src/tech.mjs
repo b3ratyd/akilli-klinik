@@ -4,9 +4,10 @@ import { FLOORS } from "../docs/assets/data.js";
 
 export const techText = {
   tr: {
+    marks: ["Klima", "Sensör paneli", "Hava temizleyici"],
     title: "Teknoloji: sensörler ve otomasyon | Akıllı Klinik", description: "Akıllı Klinik nasıl ölçer, nasıl karar verir? Işık, sıcaklık, hava ve güvenlik sistemlerini 3B binada adım adım gezin.",
-    h1: "Bina kendini dinler, siz karar verirsiniz.", lead: "Aşağı kaydırın. Aynı binayı ışığıyla, ısısıyla ve havasıyla katman katman gezeceksiniz.",
-    stageAlt: "Kaydırdıkça katlarına ayrılan ve ölçümleri gösteren üç boyutlu klinik binası",
+    h1: "Bina kendini dinler, siz karar verirsiniz.", lead: "Aşağı kaydırın. Önce odadaki sensör ve cihazları, sonra ışık, ısı ve hava haritalarını göreceksiniz.",
+    stageAlt: "Sensörleri işaretlenmiş klinik odası ve kaydırdıkça değişen ölçüm haritaları",
     steps: [
       ["Sekiz oda, tek ağ", "Her odada küçük bir sensör kutusu var. Isıyı, nemi, havayı ve hareketi ölçer; hepsi binadaki tek bir merkeze bağlanır.", "8 oda", "24 sensör"],
       ["Işık doluluğa uyar", "Boş oda karanlıkta kalır, hasta girince yanar. Zemin katta şu an yalnızca kullanılan odalar aydınlık.", "%31", "daha az aydınlatma (temsili)"],
@@ -26,9 +27,10 @@ export const techText = {
     bandTitle: "Şimdi sıra sizde.", bandText: "Aynı bina panelde sizi bekliyor. Işığını kapatın, odasına girin, siparişini verin.", demo: "Paneli dene", talk: "Görüşme iste",
   },
   en: {
+    marks: ["Air conditioner", "Sensor panel", "Air purifier"],
     title: "Technology: sensors and automation | Akıllı Klinik", description: "How does Akıllı Klinik measure and decide? Explore the light, heat, air and security systems step by step in a 3D building.",
-    h1: "The building listens. You decide.", lead: "Scroll down. You will move through the same building layer by layer: its light, its heat and its air.",
-    stageAlt: "3D clinic building that separates into floors and shows measurements as you scroll",
+    h1: "The building listens. You decide.", lead: "Scroll down. First the sensors and devices in a room, then the light, heat and air maps.",
+    stageAlt: "A clinic room with its sensors marked, followed by measurement maps as you scroll",
     steps: [
       ["Eight rooms, one network", "Every room has a small sensor box. It measures heat, humidity, air and movement, and all of them report to one hub in the building.", "8 rooms", "24 sensors"],
       ["Light follows people", "An empty room stays dark and lights up when a patient walks in. On the ground floor only the rooms in use are lit right now.", "31%", "less lighting (illustrative)"],
@@ -52,7 +54,7 @@ export const techText = {
 export function techPage(lang, root, links) {
   const t = techText[lang], i = lang === "tr" ? 0 : 1;
   const names = FLOORS.map((f) => f.rooms.map((r) => r[i]));
-  return `<section class="tour" data-names='${JSON.stringify(names)}'><div class="tour-stage" role="img" aria-label="${t.stageAlt}"><picture><source media="(min-width: 768px)" srcset="${root}assets/hero.webp" width="1760" height="990"><img src="${root}assets/hero-m.webp" alt="" width="720" height="1080" fetchpriority="high"></picture></div>
+  return `<section class="tour" data-names='${JSON.stringify(names)}'><div class="tour-stage" role="img" aria-label="${t.stageAlt}"><img src="${root}assets/rooms/0-2.webp" alt="" width="1440" height="960" fetchpriority="high"><ul class="marks">${t.marks.map((m) => `<li>${m}</li>`).join("")}</ul></div>
 <div class="wrap tour-steps"><div class="tour-step tour-intro" data-step="0"><h1>${t.h1}</h1><p>${t.lead}</p></div>
 ${t.steps.map(([h, p, big, small], n) => `<article class="tour-step" data-step="${n + 1}"><div class="glass"><h2>${h}</h2><p>${p}</p><p class="readout">${big} <small>${small}</small></p></div></article>`).join("\n")}</div></section>
 

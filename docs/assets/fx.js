@@ -5,7 +5,7 @@ const hero = document.querySelector(".hero");
 if (hero && moving) {
   const canvas = hero.querySelector("canvas"), g = canvas.getContext("2d");
   const beats = [...hero.querySelectorAll(".beat")];
-  const COUNT = 36, small = matchMedia("(max-width: 767px)").matches;
+  const COUNT = 48, small = matchMedia("(max-width: 767px)").matches;
   const frames = [];
   let started = false, queued = false, drawn = -1;
 
@@ -31,7 +31,7 @@ if (hero && moving) {
   const start = () => {
     if (started) return;
     started = true;
-    const order = [0, 35, 18, 9, 27];
+    const order = [0, 47, 24, 12, 36];
     for (let step = 4; step >= 1; step = step === 1 ? 0 : step / 2) for (let n = 0; n < COUNT; n += step) if (!order.includes(n)) order.push(n);
     let next = 0;
     const pull = () => {

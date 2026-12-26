@@ -6,20 +6,20 @@ const steps = [...tour.querySelectorAll(".tour-step")];
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const size = matchMedia("(min-width: 768px)").matches ? "d" : "m";
 
-// Sira: kapali bina, ayrilan katlar, isik, sicaklik, hava, oda ici, kapanis
+// Sira: bekleme alani (iki adim), isik, sicaklik, hava, EKG odasi, kapanis
 let stills = null;
 const load = () => {
   if (stills) return;
   stills = Array.from({ length: 7 }, (_, n) => {
     const label = lang === "en" && n >= 2 && n <= 4 ? "-en" : ""; // oda etiketli sahnelerin Ingilizcesi ayri
-    const img = Object.assign(new Image(), { src: new URL(`tour/${size}${n}${label}.webp`, import.meta.url).href, alt: "", className: "tour-still" });
+    const file = n < 2 ? "rooms/0-2" : n === 5 ? "rooms/1-3" : `tour/${size}${n}${label}`;
+    const img = Object.assign(new Image(), { src: new URL(`${file}.webp`, import.meta.url).href, alt: "", className: "tour-still" });
     host.append(img);
     return img;
   });
   paint();
 };
 
-const ease = (x) => { x = Math.min(Math.max(x, 0), 1); return x * x * (3 - 2 * x); };
 const progress = () => { // ekranin ortasindaki adim, kesirli
   const mid = innerHeight * 0.55;
   let at = 0;
@@ -33,11 +33,10 @@ function paint() {
   const at = progress(), n = Math.max(0, Math.min(Math.floor(at), steps.length - 1));
   steps.forEach((s, k) => s.classList.toggle("on", k === n));
   if (!stills) return;
-  // Ilk adimda katlar kaydirmayla birlikte ayrilir
-  const open = ease((at - 0.35) / 0.65);
+  host.classList.toggle("marked", n < 2);
   stills.forEach((img, k) => {
-    img.style.opacity = n === 0 ? (k === 0 ? 1 : k === 1 ? open : 0) : k === Math.max(n, 1) ? 1 : 0;
-    if (!calm) img.style.scale = 1 + Math.min(Math.max(at - n, 0), 1) * 0.05;
+    img.style.opacity = k === n ? 1 : 0;
+    if (!calm && n > 1) img.style.scale = 1 + Math.min(Math.max(at - n, 0), 1) * 0.05;
   });
 }
 const queue = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
