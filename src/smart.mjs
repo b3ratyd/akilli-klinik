@@ -2,7 +2,7 @@
 const text = {
   tr: {
     queue: "Temassız karşılama", queueText: "Hasta girişte QR kodu okutur, sıra ekranı güncellenir.", now: "Sıradaki numara", call: "Sıradaki hastayı çağır",
-    air: "Hava kalitesi", co2: "Bekleme salonu CO₂", airOk: "İyi", airBad: "Havalandırma gerekli", vent: "Havalandır",
+    air: "Hava kalitesi", co2: "Bekleme alanı CO₂", airOk: "İyi", airBad: "Havalandırma gerekli", vent: "Havalandır",
     fridge: "Aşı dolabı", fridgeText: "Güvenli aralık 2–8 °C", fridgeOk: "Güvenli", fridgeBad: "Uyarı: sıcaklık yükseldi!", fail: "Arıza simüle et", fix: "Soğutmayı düzelt",
     stock: "Sarf malzeme", items: ["Eldiven", "Maske", "Enjektör"], order: "Eksikleri sipariş et", ordered: "Sipariş verildi (demo)",
     remind: "Randevu hatırlatma", remindText: "Yarınki randevular için SMS ve e-posta.", send: "Hatırlatmaları gönder", sent: "6 hatırlatma gönderildi (demo)",
@@ -10,7 +10,7 @@ const text = {
   },
   en: {
     queue: "Contactless check-in", queueText: "Patients scan a QR code at the door and the queue screen updates.", now: "Now serving", call: "Call next patient",
-    air: "Air quality", co2: "Lounge CO₂", airOk: "Good", airBad: "Ventilation needed", vent: "Ventilate",
+    air: "Air quality", co2: "Waiting area CO₂", airOk: "Good", airBad: "Ventilation needed", vent: "Ventilate",
     fridge: "Vaccine fridge", fridgeText: "Safe range 2–8 °C", fridgeOk: "Safe", fridgeBad: "Warning: temperature rising!", fail: "Simulate a fault", fix: "Restore cooling",
     stock: "Supplies", items: ["Gloves", "Masks", "Syringes"], order: "Order low items", ordered: "Order placed (demo)",
     remind: "Appointment reminders", remindText: "SMS and email for tomorrow's appointments.", send: "Send reminders", sent: "6 reminders sent (demo)",

@@ -352,26 +352,11 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
     soft(p, 0.96, 0.28, 0.2, white, x + 1.1, back ? 1.95 : 2.2, wz + 0.1, 0.05); box(p, 0.84, 0.03, 0.02, dark, x + 1.1, back ? 1.98 : 2.23, wz + 0.195);
     soft(p, 0.13, 0.19, 0.02, dark, x - 0.45, 1.25, wz + 0.02, 0.008); add(p, new THREE.PlaneGeometry(0.11, 0.165), screenOn, x - 0.45, 1.345, wz + 0.032, false);
   };
-  // Goruntuleme odasi: ahsap tabanli masa, kolon, dedektor paneli ve kontrol masasi
-  const imaging = (g, x, z) => {
-    soft(g, 1.5, 0.5, 0.55, oak, x - 0.6, 0.03, z - 0.75, 0.03); soft(g, 2.05, 0.07, 0.78, white, x - 0.6, 0.6, z - 0.75, 0.03); box(g, 1.2, 0.08, 0.4, metal, x - 0.6, 0.53, z - 0.75); soft(g, 1.95, 0.05, 0.62, sage, x - 0.6, 0.67, z - 0.75, 0.024); soft(g, 0.36, 0.09, 0.5, cream, x - 1.35, 0.71, z - 0.75, 0.04);
-    box(g, 2.6, 0.05, 0.1, metal, x - 0.6, 0.03, z - 1.5); soft(g, 0.2, 2.5, 0.17, white, x + 0.1, 0.05, z - 1.5, 0.03); soft(g, 0.28, 0.4, 0.26, white, x + 0.1, 1.72, z - 1.48, 0.05);
-    limb(g, 0.05, [x + 0.1, 1.92, z - 1.4], [x + 0.1, 1.92, z - 0.8], metal); soft(g, 0.34, 0.24, 0.3, white, x + 0.1, 1.8, z - 0.74, 0.06); cyl(g, 0.09, 0.16, metal, x + 0.1, 1.66, z - 0.74); soft(g, 0.24, 0.13, 0.24, dark, x + 0.1, 1.54, z - 0.74, 0.02);
-    [-1, 1].forEach((s) => limb(g, 0.011, [x + 0.1 + s * 0.17, 1.86, z - 0.6], [x + 0.1 + s * 0.17, 1.72, z - 0.52], brass));
-    soft(g, 0.1, 1.9, 0.08, white, x - 2.35, 0.03, z - 1.85, 0.02); soft(g, 0.52, 0.52, 0.09, white, x - 2.35, 1.1, z - 1.76, 0.03); box(g, 0.42, 0.42, 0.006, dark, x - 2.35, 1.15, z - 1.71);
-    // cam paravan ve kontrol masasi
-    [x + 1.02, x + 2.62].forEach((px) => box(g, 0.06, 2, 0.06, oak, px, 0.03, z - 0.15)); [0.03, 0.92, 1.99].forEach((y) => box(g, 1.6, 0.05, 0.06, oak, x + 1.82, y, z - 0.15)); box(g, 1.56, 0.86, 0.03, white, x + 1.82, 0.07, z - 0.15);
-    box(g, 1.54, 1.02, 0.015, clear, x + 1.82, 0.97, z - 0.15, false);
-    soft(g, 1.4, 0.04, 0.55, oak, x + 1.85, 0.73, z + 0.35, 0.01); [-0.62, 0.62].forEach((dx) => box(g, 0.05, 0.7, 0.5, oak, x + 1.85 + dx, 0.03, z + 0.35)); officeChair(g, x + 1.8, z + 1.05, 0.2);
-    monitor(g, x + 1.6, 0.77, z + 0.2); soft(g, 0.32, 0.4, 0.03, dark, x + 2.2, 0.87, z + 0.2, 0.01); add(g, new THREE.PlaneGeometry(0.29, 0.37), scan, x + 2.2, 1.07, z + 0.217, false);
-    cyl(g, 0.05, 0.05, mat(0xffd9a0, { emissive: 0xffb45a, emissiveIntensity: 0.8 }), x + 1.02, 2.09, z - 0.15); plant(g, x + 2.45, z - 1.35, 1.05); picture(g, x - 1.2, 1.35, 0.075, 1);
-  };
-
   const clear = shiny(new THREE.MeshStandardMaterial({ color: 0xdfe9ea, metalness: 0.9, roughness: 0.04, transparent: true, opacity: 0.16, depthWrite: false }), 1);
   function furnish(g, floor, room, x, z) {
     const name = `${floor}-${room}`, wall = z < 0 ? -3.98 : 0.065;
-    if (name !== "1-3") smartKit(g, x, z, z < 0);
-    if (["0-1", "0-3", "1-0"].includes(name)) {
+    smartKit(g, x, z, z < 0);
+    if (["0-1", "0-3", "1-0", "1-3"].includes(name)) {
       bed(g, x - 1.7, z - 0.55, name === "1-0" ? sand : name === "0-3" ? cloth(0x8fa3a8) : sage); trolley(g, x - 0.82, z - 1.45); desk(g, x + 1.55, z + 0.1); plant(g, x + 2.5, z - 1.4, 1);
       chair(g, x + 0.35, z + 1.25); picture(g, x - 1.75, 1.35, wall, floor + room);
       if (name === "0-3") { shelf(g, x + 0.75, z - 1.78); rug(g, x + 0.1, z + 0.5, 1.4, 1.6, clay); } else cabinet(g, x + 0.75, z - 1.68, 1.5);
@@ -397,7 +382,7 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
     } else if (name === "1-2") {
       slats(g, x - 0.7, wall - 0.005, 2, 2.85); desk(g, x - 1.2, z - 0.3); shelf(g, x + 1.1, z - 1.76); rug(g, x + 1.35, z + 0.2, 2, 2.1, sage);
       table(g, x + 1.35, z + 0.2, 0.55, 0.72); chair(g, x + 1.35, z + 1.05); chair(g, x + 1.35, z - 0.7, 0); soft(g, 0.32, 0.016, 0.23, metal, x + 1.35, 0.76, z + 0.25, 0.007); plant(g, x + 2.5, z - 1.4, 1.15);
-    } else imaging(g, x, z);
+    }
   }
   const thin = new THREE.MeshBasicMaterial({ color: 0xe6f0f2, transparent: true, opacity: 0.05, depthWrite: false }); // iceriden bakilan cam: lamba lekesi yapmaz
   const mirror = shiny(new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.03 }), 0.7);

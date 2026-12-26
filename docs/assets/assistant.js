@@ -71,9 +71,12 @@ export function initAssistant({ state, lang, used, money, refresh, setDoor }) {
   // Komut cozumleme: oda adi gecerse o oda, gecmezse tum odalar
   const run = (command) => {
     const c = plain(command);
-    const named = rooms().filter((x) => FLOORS[x.f].rooms[x.r].some((n) => c.includes(plain(n)) || c.includes(plain(n).split(" ")[0])));
+    // Once tam oda adi; yoksa addaki ayirt edici bir sozcuk
+    const names = (x) => FLOORS[x.f].rooms[x.r].map((n) => plain(n).replace(/ (odasi|room)\b/g, ""));
+    let named = rooms().filter((x) => names(x).some((n) => c.replace(/ (odasi|room)\b/g, "").includes(n)));
+    if (!named.length) named = rooms().filter((x) => names(x).some((n) => n.split(/[^a-z0-9]+/).some((part) => part.length > 2 && !["and", "area"].includes(part) && new RegExp("\\b" + part).test(c))));
     const target = named.length ? named : rooms();
-    const who = named.length ? named[0].name : w.all;
+    const who = named.length ? named.map((x) => x.name).join(", ") : w.all;
     const degree = Number(c.match(/\b(1[7-9]|2[0-8])\b/)?.[1]);
     if (/kilit|lock|kapi/.test(c)) { const open = /kilidi ac|unlock|kapiyi ac/.test(c); setDoor(open); return open ? w.opened : w.locked; }
     if (/gider|tasarruf|maliyet|cost|expense/.test(c)) return w.cost(money(sum("heat")), money(sum("light")));

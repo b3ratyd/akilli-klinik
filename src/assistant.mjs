@@ -1,7 +1,7 @@
 // Akilli asistan: oneri listesi ve yazili komut (isleyisi docs/assets/assistant.js'de)
 const text = {
-  tr: { title: "Akıllı asistan", lead: "Kliniği izler, neyin düzelmesi gerektiğini söyler. Öneriyi tek dokunuşla uygulayın ya da ne istediğinizi yazın.", label: "Asistana yazın", send: "Uygula", tries: ["Işıkları kapat", "Bekleme salonunu havalandır", "Sıcaklığı 21 yap"] },
-  en: { title: "Smart assistant", lead: "It watches the clinic and tells you what needs attention. Apply a tip with one tap or type what you want.", label: "Tell the assistant", send: "Apply", tries: ["Turn off the lights", "Ventilate the lounge", "Set temperature to 21"] },
+  tr: { title: "Akıllı asistan", lead: "Kliniği izler, neyin düzelmesi gerektiğini söyler. Öneriyi tek dokunuşla uygulayın ya da ne istediğinizi yazın.", label: "Asistana yazın", send: "Uygula", tries: ["Işıkları kapat", "Bekleme alanını havalandır", "Sıcaklığı 21 yap"] },
+  en: { title: "Smart assistant", lead: "It watches the clinic and tells you what needs attention. Apply a tip with one tap or type what you want.", label: "Tell the assistant", send: "Apply", tries: ["Turn off the lights", "Ventilate the waiting area", "Set temperature to 21"] },
 };
 
 export function assistant(lang) {
