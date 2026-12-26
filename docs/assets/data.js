@@ -1,6 +1,6 @@
 // Temsili klinik verileri (hem build hem tarayici kullanir)
 export const FLOORS = [
-  { tr: "Zemin · Karşılama ve Muayene", en: "Ground · Reception & Care", short: ["Zemin", "Ground"], rooms: [["Karşılama", "Reception"], ["Genel Muayene", "General Care"], ["Bekleme Salonu", "Lounge"], ["Aile Sağlığı", "Family Health"]] },
+  { tr: "Zemin · Karşılama ve Muayene", en: "Ground · Reception & Care", short: ["Zemin", "Ground"], rooms: [["Karşılama", "Reception"], ["Genel Muayene", "General Care"], ["Bekleme Salonu", "Lounge"], ["Genel Sağlık", "Wellbeing"]] },
   { tr: "1. Kat · Bakım ve Yönetim", en: "Floor 1 · Care & Management", short: ["1. Kat", "Floor 1"], rooms: [["Cilt Bakımı", "Skin Care"], ["Beslenme", "Nutrition"], ["Yönetim", "Management"], ["Görüntüleme", "Imaging"]] },
 ];
 
@@ -31,8 +31,8 @@ export const roomCost = (target, on, level) => ({ heat: Math.round(1800 + Math.m
 
 // [ad, brans(tr,en), kat, oda, maas TL, vardiya, deneyim yili]
 export const DOCTORS = [
-  ["Dr. Elif Aksoy", ["Dahiliye", "Internal medicine"], 0, 1, 185000, "09:00–17:00", 11],
-  ["Dr. Mert Demir", ["Aile hekimliği", "Family medicine"], 0, 3, 160000, "09:00–17:00", 7],
+  ["Dr. Elif Aksoy", ["Genel muayene", "General check-up"], 0, 1, 185000, "09:00–17:00", 11],
+  ["Dr. Mert Demir", ["Genel sağlık", "General health"], 0, 3, 160000, "09:00–17:00", 7],
   ["Dr. Selin Kurt", ["Dermatoloji", "Dermatology"], 1, 0, 210000, "10:00–18:00", 14],
   ["Can Yıldız", ["Beslenme ve diyet", "Nutrition"], 1, 1, 115000, "10:00–18:00", 9],
 ];
