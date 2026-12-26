@@ -6,6 +6,7 @@ import { FLOORS, ROOMS, DOCTORS, PATIENTS, VISITS, INCOME, COSTS, roomCost } fro
 
 const text = {
   tr: {
+    pause: "Canlı veriyi duraklat", resume: "Canlı veriyi sürdür",
     enter: "Odayı yakından gör", zoom: "Fotoğrafı büyüt", close: "Kapat", heatCost: "Isıtma / ay", lightCost: "Aydınlatma / ay",
     expenses: "Aylık gider dökümü", salaries: "Doktor maaşları", heating: "Isıtma", lighting: "Aydınlatma", totalCost: "Toplam gider", net: "Kalan", costNote: "Isıtma ve aydınlatma, oda ayarlarını değiştirdikçe güncellenir.",
     rooms: "Odalar", roomLight: "Oda ışığı", level: "Parlaklık", target: "Hedef sıcaklık", now: "Ölçülen", humidity: "Nem", co2: "CO₂", vent: "Havalandır", venting: "Havalandırılıyor…", airGood: "Hava iyi", airMid: "Orta", airBad: "Havalandırın", devices: "Bağlı cihazlar", empty2: "Boş", inUse: "Dolu",
@@ -20,6 +21,7 @@ const text = {
     payroll: "Aylık doktor maaşı toplamı", income: "Aylık gelir (temsili)", rest: "Maaş sonrası kalan", byDoctor: "Maaş dağılımı", sample: "Kişiler, maaşlar ve sağlık bilgileri tamamen uydurmadır.",
   },
   en: {
+    pause: "Pause live data", resume: "Resume live data",
     enter: "Step into the room", zoom: "Enlarge photo", close: "Close", heatCost: "Heating / month", lightCost: "Lighting / month",
     expenses: "Monthly expenses", salaries: "Doctor salaries", heating: "Heating", lighting: "Lighting", totalCost: "Total expenses", net: "Left over", costNote: "Heating and lighting update as you change room settings.",
     rooms: "Rooms", roomLight: "Room light", level: "Brightness", target: "Target temperature", now: "Measured", humidity: "Humidity", co2: "CO₂", vent: "Ventilate", venting: "Ventilating…", airGood: "Good air", airMid: "Fair", airBad: "Ventilate now", devices: "Connected devices", empty2: "Empty", inUse: "Occupied",
@@ -69,7 +71,8 @@ ${sw(t.roomLight, t.on, t.off, "data-light")}
 <dl class="sensors costs"><div><dt>${t.heatCost}</dt><dd id="c-heat"></dd></div><div><dt>${t.lightCost}</dt><dd id="c-light"></dd></div></dl>
 <h4>${t.devices}</h4><ul class="devices" id="room-devices"></ul></section></div></div>
 <div class="grid building"><div class="card"><h2 class="h3">${t.building}</h2>${sw(t.door, t.unlocked, t.locked, "data-door")}
-<p class="usage">${t.energy}: <strong id="kw">${i ? "0.3" : "0,3"} kW</strong></p><meter min="0" max="7" low="3" high="5" optimum="0" value="0.3" aria-label="${t.energy}"></meter></div>
+<p class="usage">${t.energy}: <strong id="kw">${i ? "0.3" : "0,3"} kW</strong></p><meter min="0" max="7" low="3" high="5" optimum="0" value="0.3" aria-label="${t.energy}"></meter>
+<p><button class="btn btn--ghost" type="button" data-live data-pause="${t.pause}" data-resume="${t.resume}">${t.pause}</button></p></div>
 <div class="card"><h2 class="h3">${t.log}</h2><ul id="log" class="log" aria-live="polite"><li data-empty class="muted">${t.empty}</li></ul></div></div>`,
 
     `<h2>${t.tabs[1]}</h2><ul class="grid people">${DOCTORS.map(([name, spec, f, r, salary, shift, years], n) => `<li class="card lift">${portrait(root, "d", n, name, "face")}<h3>${name}</h3><p class="muted">${spec[i]}</p><p class="badge" data-doctor="${n}">${t.free}</p>
@@ -91,7 +94,7 @@ ${info([[t.salary, money(salary)], [t.shift, shift], [t.exp, `${years} ${t.years
 
   return `<div class="wrap panel" data-panel data-busy="${t.busy}" data-free="${t.free}" data-done="${t.done}" data-finish="${t.finish}">
 <ul class="grid stats">${stats.join("")}</ul>
-<dialog id="zoom"><img alt="" width="960" height="640"><p></p><form method="dialog"><button class="btn">${t.close}</button></form></dialog>
+<dialog id="zoom" aria-labelledby="zoom-title"><img alt="" width="960" height="640"><p id="zoom-title"></p><form method="dialog"><button class="btn">${t.close}</button></form></dialog>
 <div class="scenes" role="group" aria-label="${t.sceneTitle}">${t.scenes.map((s, n) => `<button class="btn btn--ghost" type="button" data-scene="${n}">${s}</button>`).join("")}<button class="btn" type="button" data-play data-start="${t.play}" data-stop="${t.stop}">${t.play}</button></div>
 <div class="tabs" role="tablist" aria-label="${t.tabsLabel}">${t.tabs.map((label, n) => `<button type="button" role="tab" id="tab-${t.ids[n]}" aria-controls="${t.ids[n]}" data-other="${text[i ? "tr" : "en"].ids[n]}" aria-selected="${n === 0}">${label}</button>`).join("")}</div>
 ${views.map((html, n) => `<div class="view" role="tabpanel" id="${t.ids[n]}" aria-labelledby="tab-${t.ids[n]}" tabindex="0">${html}</div>`).join("\n")}

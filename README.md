@@ -9,6 +9,9 @@ HTML, CSS, JavaScript ve [Three.js](https://threejs.org) (MIT, `docs/assets/vend
 ## Görseller
 Bina ve oda görselleri bu projenin kendi 3D modelinden ışın izleme (three-gpu-pathtracer, MIT) ile üretildi. Portreler SVG olarak çizildi; kişiler uydurmadır.
 
+## Kullanılan yapay zekâ araçları
+Claude Code; arayüz denetimi için `no-ui-slop` ve `accessibility-review` skill'leri (WCAG 2.1 AA: kontrast, klavye odağı, etiketler, dokunma alanı).
+
 ## Canlı adres
 https://b3ratyd.github.io/akilli-klinik/
 

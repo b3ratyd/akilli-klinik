@@ -30,7 +30,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && drop.cla
 // Klinigin durumu; 3D sahne yuklenince buradan beslenir
 const state = {
   rooms: ROOMS.map((list) => list.map(([on, level, temp, hum, co2]) => ({ on: !!on, level, temp, target: 22, hum, co2, vent: 0 }))),
-  mode: "light", close: false, room: 0, floor: -1, door: false, busy: [], waiting: 4,
+  mode: "light", close: false, room: 0, floor: -1, door: false, paused: false, busy: [], waiting: 4,
 };
 const shown = () => Math.max(state.floor, 0);
 let clinic = null, loading = null;
@@ -263,9 +263,14 @@ if (panel) {
   }));
   door.addEventListener("click", () => { setDoor(!state.door); update(); syncPeople(); });
 
+  one("[data-live]").addEventListener("click", (e) => {
+    state.paused = !state.paused;
+    e.currentTarget.textContent = state.paused ? e.currentTarget.dataset.resume : e.currentTarget.dataset.pause;
+  });
+
   // Canli sensor benzetimi: dolu odada CO2 artar, havalandirinca duser, sicaklik hedefe yaklasir
   setInterval(() => {
-    if (document.hidden || document.getElementById(tabs[0].getAttribute("aria-controls")).hidden) return;
+    if (state.paused || document.hidden || document.getElementById(tabs[0].getAttribute("aria-controls")).hidden) return;
     state.rooms.forEach((list, f) => list.forEach((room, r) => {
       const used = state.busy.some(([a, b]) => a === f && b === r) || (f === 0 && r === 2 && state.waiting > 0);
       room.temp += (room.target - room.temp) * 0.12;
