@@ -1,58 +1,86 @@
-/* Stil rehberi: renk, font, bosluk ve kose degerleri yalnizca burada */
+/* Stil rehberi: renk, font, bosluk ve kose degerleri yalnizca burada.
+   Palet, binanin alacakaranlik gorselinden gelir: gokyuzu moru zemin, pencere isigi vurgu. */
+@font-face { font-family: "Mona Sans"; src: url("fonts/mona-sans.woff2") format("woff2"); font-weight: 200 900; font-stretch: 75% 125%; font-display: swap; }
 :root {
-  --bg: #f6f5f1;
-  --card: #ffffff;
-  --line: #e3e0d7;
-  --field-line: #76807b;
-  --accent: #0f5e57;
-  --accent-hover: #09423d;
-  --on-accent: #ffffff;
-  --soft: #e6eeea;
-  --teal: #0f6f66;
-  --light: #fff1cc;
-  --warm: #8a5200;
-  --text: #0f201f;
-  --muted: #4f5f5c;
-  --error: #b42318;
-  --night: #08191b;
-  --night-card: #102628;
-  --night-line: #24474a;
-  --night-muted: #a9c5c1;
-  --mint: #6ee7d2;
-  --lit: #e0a32e;
-  --ok: #17a673;
-  --sky: linear-gradient(#d3e6e6, #f6f5f1 70%);
-  --glow: radial-gradient(900px 500px at 80% 20%, #dfece7, transparent 70%);
-  --scale-light: linear-gradient(90deg, #5f6f84, #e2bd8a);
+  color-scheme: dark;
+  /* Zemin ve yuzeyler */
+  --bg: #17121c;
+  --bg-deep: #100c14;
+  --surface: #221b29;
+  --glass: rgb(36 28 44 / .72);
+  --glass-strong: rgb(28 21 35 / .9);
+  --bar-bg: rgb(26 20 32 / .97);
+  --well: rgb(255 238 220 / .06);
+  --well-hover: rgb(255 238 220 / .12);
+  --line: rgb(255 232 208 / .14);
+  --line-strong: #8d7f96;
+  /* Yazi */
+  --text: #f8f2ec;
+  --muted: #cabfce;
+  /* Vurgu: lamba isigi */
+  --lamp: #ffc27a;
+  --lamp-hover: #ffd6a3;
+  --on-lamp: #23160a;
+  --lamp-soft: rgb(255 194 122 / .16);
+  /* Durum ve veri renkleri */
+  --ok: #93dcae;
+  --alert: #ff9c88;
+  --alert-soft: rgb(255 156 136 / .14);
+  --data-1: #ffc27a;
+  --data-2: #b9a7ee;
+  --data-3: #93dcae;
+  --data-4: #ff9c88;
+  --data-5: #8ccbdc;
+  --data-6: #e9dccb;
+  --data-7: #d684a8;
+  --data-8: #8d7f96;
+  /* Gecis ve golge */
+  --scale-light: linear-gradient(90deg, #3a3142, #ffc27a);
   --scale-heat: linear-gradient(90deg, #3a93e3, #37d9c0, #6be337, #e3cf37, #e34a37);
-  --veil: linear-gradient(transparent, rgb(6 22 23 / .86) 75%);
-  --hero-veil: linear-gradient(90deg, rgb(8 25 27 / .94) 24%, rgb(8 25 27 / .72) 40%, rgb(8 25 27 / .2) 56%, transparent 68%);
-  --shadow-lift: 0 24px 50px rgb(8 40 38 / .18);
-  --shadow: 0 10px 30px rgb(8 40 38 / .08);
+  --area: linear-gradient(rgb(255 194 122 / .45), rgb(255 194 122 / 0));
+  --veil-side: linear-gradient(90deg, rgb(16 12 20 / .88) 8%, rgb(16 12 20 / .5) 36%, rgb(16 12 20 / 0) 58%);
+  --veil-up: linear-gradient(rgb(16 12 20 / 0) 34%, rgb(16 12 20 / .94) 68%);
+  --veil-card: linear-gradient(rgb(16 12 20 / 0) 40%, rgb(16 12 20 / .9));
+  --veil-thumb: linear-gradient(rgb(16 12 20 / .1), rgb(16 12 20 / .92) 72%);
+  --veil-panel: linear-gradient(rgb(23 18 28 / .35), rgb(23 18 28 / .86) 60%);
+  --shadow: 0 30px 80px rgb(8 5 12 / .5);
+  --shadow-lamp: 0 0 24px rgb(255 194 122 / .45);
 
-  --font-head: "Sora", system-ui, sans-serif;
-  --font-body: "Source Sans 3", system-ui, sans-serif;
-  --h1: 700 2.25rem/2.75rem var(--font-head);
-  --h2: 600 1.75rem/2.25rem var(--font-head);
-  --h3: 600 1.25rem/1.75rem var(--font-head);
-  --body: 400 1.125rem/1.75rem var(--font-body);
-  --small: 400 0.875rem/1.25rem var(--font-body);
+  --font: "Mona Sans", system-ui, sans-serif;
+  --wide: 118%;
+  --narrow: 88%;
+  --h1: 640 2.5rem/1.04 var(--font);
+  --h2: 620 1.875rem/1.1 var(--font);
+  --h3: 600 1.1875rem/1.3 var(--font);
+  --lead: 400 1.125rem/1.55 var(--font);
+  --body: 400 1rem/1.6 var(--font);
+  --small: 400 .875rem/1.45 var(--font);
+  --label: 560 .9375rem/1.3 var(--font);
+  --readout: 300 3rem/1 var(--font);
+  --hour: 300 3rem/1 var(--font);
 
   --s1: 8px;
   --s2: 16px;
   --s3: 24px;
   --s4: 40px;
-  --s5: 56px;
-  --s6: 80px;
-  --r1: 8px;
-  --r2: 16px;
+  --s5: 64px;
+  --s6: 112px;
+  --r1: 12px;
+  --r2: 20px;
+  --r3: 32px;
   --pill: 99px;
-  --content: 1200px;
+  --content: 1280px;
+  --panel: 1560px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
 }
 
 @media (min-width: 1024px) {
   :root {
-    --h1: 700 3.5rem/4rem var(--font-head);
-    --h2: 600 2.25rem/2.75rem var(--font-head);
+    --h1: 640 4.75rem/.98 var(--font);
+    --h2: 620 3.25rem/1.04 var(--font);
+    --h3: 600 1.3125rem/1.3 var(--font);
+    --lead: 400 1.25rem/1.55 var(--font);
+    --readout: 280 4rem/1 var(--font);
+    --hour: 260 5rem/1 var(--font);
   }
 }

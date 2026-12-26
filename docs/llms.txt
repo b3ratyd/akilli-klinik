@@ -1,13 +1,13 @@
 # Akıllı Klinik
 
-> Control your clinic's lights, climate, door and appointments remotely from a single screen. Course project with a fictional company.
+> Run your clinic's lights, air, staff, appointments and medicine stock from a single screen. Course project with a fictional company.
 
 ## Pages
 - https://b3ratyd.github.io/akilli-klinik/
-- https://b3ratyd.github.io/akilli-klinik/doktorlar.html
+- https://b3ratyd.github.io/akilli-klinik/teknoloji.html
 - https://b3ratyd.github.io/akilli-klinik/demo.html
 - https://b3ratyd.github.io/akilli-klinik/iletisim.html
 - https://b3ratyd.github.io/akilli-klinik/en/
-- https://b3ratyd.github.io/akilli-klinik/en/doktorlar.html
+- https://b3ratyd.github.io/akilli-klinik/en/teknoloji.html
 - https://b3ratyd.github.io/akilli-klinik/en/demo.html
 - https://b3ratyd.github.io/akilli-klinik/en/iletisim.html

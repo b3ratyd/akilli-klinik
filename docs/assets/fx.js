@@ -1,65 +1,56 @@
-// Hareket katmani: kaydirinca 3B belirme, imlece gore egilen kartlar, derinlikli giris gorseli
-import { ROOMS } from "./data.js";
-
-const moving = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-const fine = matchMedia("(pointer: fine)").matches;
-const all = (s) => [...document.querySelectorAll(s)];
-
-if (moving && "IntersectionObserver" in window) {
-  const seen = new IntersectionObserver((entries) => {
-    let order = 0;
-    entries.filter((e) => e.isIntersecting).forEach(({ target }) => {
-      seen.unobserve(target);
-      target.style.transitionDelay = `${order++ * 90}ms`;
-      target.classList.add("in");
-      // Bitince siniflar kalkar ki egilme ve uzerine gelme efektleri calissin
-      setTimeout(() => { target.classList.remove("reveal", "in"); target.style.transitionDelay = ""; }, 900 + order * 90);
-    });
-  }, { threshold: 0.12 });
-  all(".section h2, .section .card, .room, .features > div, .step, .faq details, .panel .stat, .people > li, .row").forEach((el) => {
-    el.classList.add("reveal");
-    seen.observe(el);
-  });
-}
-
-if (moving && fine) {
-  all(".room, .panel .stat, .people > li, .step").forEach((card) => {
-    card.classList.add("tilt");
-    card.addEventListener("pointermove", (e) => {
-      const box = card.getBoundingClientRect();
-      const x = (e.clientX - box.left) / box.width - 0.5, y = (e.clientY - box.top) / box.height - 0.5;
-      card.style.transform = `perspective(900px) rotateX(${-y * 7}deg) rotateY(${x * 9}deg) translateY(-4px)`;
-      card.style.setProperty("--mx", `${(x + 0.5) * 100}%`);
-      card.style.setProperty("--my", `${(y + 0.5) * 100}%`);
-    });
-    card.addEventListener("pointerleave", () => (card.style.transform = ""));
-  });
-}
-
-// Giris gorselinin onunde suzulen canli bilgi kartlari (ayni bilgi baslik altinda metin olarak da var)
+// Hareket katmani: giris sahnesi kaydirildikca bina kareleri oynar (hareket kisitlanmissa hic calismaz)
+const moving = document.documentElement.classList.contains("scrub"); // sayfa basindaki kisa betik karar verir
 const hero = document.querySelector(".hero");
-if (hero) {
-  const tr = document.documentElement.lang === "tr";
-  const [, , temp, , co2] = ROOMS[0][2];
-  const lit = ROOMS.flat().filter((r) => r[0]).length;
-  const layer = document.createElement("div");
-  layer.className = "floating";
-  layer.setAttribute("aria-hidden", "true");
-  [
-    [tr ? "Aydınlık oda" : "Rooms lit", `${lit}/8`],
-    [tr ? "Bekleme alanı" : "Waiting area", `${co2} ppm`],
-    [tr ? "Sıcaklık" : "Temperature", `${temp.toLocaleString(document.documentElement.lang)} °C`],
-  ].forEach(([label, value]) => {
-    const chip = document.createElement("p");
-    chip.append(Object.assign(document.createElement("span"), { textContent: label }), Object.assign(document.createElement("strong"), { textContent: value }));
-    layer.append(chip);
-  });
-  hero.append(layer);
-  if (moving && fine) {
-    hero.addEventListener("pointermove", (e) => {
-      const box = hero.getBoundingClientRect();
-      hero.style.setProperty("--px", ((e.clientX - box.left) / box.width - 0.5).toFixed(3));
-      hero.style.setProperty("--py", ((e.clientY - box.top) / box.height - 0.5).toFixed(3));
-    });
-  }
+
+if (hero && moving) {
+  const canvas = hero.querySelector("canvas"), g = canvas.getContext("2d");
+  const beats = [...hero.querySelectorAll(".beat")];
+  const COUNT = 36, small = matchMedia("(max-width: 767px)").matches;
+  const frames = [];
+  let started = false, queued = false, drawn = -1;
+
+  const at = () => { const b = hero.getBoundingClientRect(); return Math.min(Math.max(-b.top / (b.height - innerHeight), 0), 1); };
+  const paint = () => {
+    queued = false;
+    const p = at();
+    const beat = p < 0.3 ? 0 : p < 0.66 ? 1 : 2;
+    beats.forEach((b, n) => { b.classList.toggle("on", n === beat); b.inert = n !== beat; });
+    // Istenen kare yuklenmediyse ona en yakin hazir kare cizilir
+    const want = Math.round(p * (COUNT - 1));
+    let best = -1;
+    for (let d = 0; d < COUNT && best < 0; d++) best = frames[want - d]?.ready ? want - d : frames[want + d]?.ready ? want + d : -1;
+    if (best < 0 || best === drawn) return;
+    drawn = best;
+    const img = frames[best].img;
+    if (canvas.width !== img.naturalWidth) { canvas.width = img.naturalWidth; canvas.height = img.naturalHeight; }
+    g.drawImage(img, 0, 0);
+    canvas.classList.toggle("on", p > 0.004); // en basta keskin ilk gorsel kalir
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
+  // Kareler ilk etkilesimde, seyrekten siga dogru yuklenir: ilk acilis hizli kalir
+  const start = () => {
+    if (started) return;
+    started = true;
+    const order = [0, 35, 18, 9, 27];
+    for (let step = 4; step >= 1; step = step === 1 ? 0 : step / 2) for (let n = 0; n < COUNT; n += step) if (!order.includes(n)) order.push(n);
+    let next = 0;
+    const pull = () => {
+      if (next >= order.length) return;
+      const n = order[next++], img = new Image();
+      frames[n] = { img, ready: false };
+      img.src = `${hero.dataset.seq}${small ? "m" : "d"}${n}.webp`;
+      img.decode().then(() => { frames[n].ready = true; drawn = -1; queue(); }, () => {}).then(pull);
+    };
+    for (let k = 0; k < 6; k++) pull();
+  };
+  ["scroll", "pointermove", "touchstart", "keydown"].forEach((type) => addEventListener(type, start, { once: true, passive: true }));
+  addEventListener("scroll", queue, { passive: true });
+  if (scrollY > 0) start();
+  paint();
 }
+
+// Ust menu, sayfa kayinca yogunlasir
+const header = document.querySelector(".header");
+const thick = () => header.classList.toggle("stuck", scrollY > 24);
+addEventListener("scroll", thick, { passive: true });
+thick();

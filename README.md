@@ -4,13 +4,19 @@ Klinik sahiplerine yönelik akıllı klinik sistemini tanıtan, Türkçe ve İng
 Web Tasarımının Temelleri final projesi.
 
 ## Teknolojiler
-HTML, CSS, JavaScript ve [Three.js](https://threejs.org) (MIT, `docs/assets/vendor/LICENSE`)
+HTML, CSS, JavaScript ve [Three.js](https://threejs.org) (MIT, `docs/assets/vendor/LICENSE`). Yazı tipi: [Mona Sans](https://github.com/github/mona-sans) (SIL OFL 1.1, `docs/assets/fonts/OFL.txt`), siteyle birlikte sunulur; dış CDN kullanılmaz.
+
+## Sayfalar (TR ve EN)
+- **Ana Sayfa:** kaydırdıkça katlarına ayrılan bina, asistan ve canlı 3D model, odalar, klinikte bir gün, ekip ve sevkiyat
+- **Teknoloji:** kaydırmaya bağlı 3D tur, denenebilir CO₂ kuralı, sensör tablosu
+- **Yönetim Paneli:** genel bakış, oda yönetimi, doktorlar, personel ve temizlik görevleri, hastalar, muayeneler, sevkiyat ve stok, finans, akıllı sistemler
+- **İletişim** ve özel **404**
 
 ## Görseller
-Bina ve oda görselleri bu projenin kendi 3D modelinden (`docs/assets/clinic3d.js`) üretildi. Doktor ve hasta fotoğrafları gerçek kişilere ait değildir: thispersondoesnotexist.com üzerinden alınan yapay zekâ (StyleGAN) üretimi yüzlerdir. Adlar ve sağlık bilgileri uydurmadır.
+Bina ve oda görselleri ile giriş animasyonunun kareleri (`docs/assets/seq`) bu projenin kendi 3D modelinden (`docs/assets/clinic3d.js`) üretildi. Doktor ve hasta fotoğrafları gerçek kişilere ait değildir: thispersondoesnotexist.com üzerinden alınan yapay zekâ (StyleGAN) üretimi yüzlerdir. Adlar ve sağlık bilgileri uydurmadır.
 
 3D sahnedeki hazır dosyalar (`docs/assets/3d`, hepsi [CC0](https://creativecommons.org/publicdomain/zero/1.0/)):
-- [Poly Haven](https://polyhaven.com): Kloofendal 48d Partly Cloudy Pure Sky (gökyüzü), Modern Arm Chair 01 (koltuk), Clean Asphalt, Square Concrete Pavers, Roof Planks, Laminate Floor 02, Oak Veneer 01, Painted Plaster Wall, Fabric Pattern 07, Gravel Floor, Bark Brown 02 (dokular)
+- [Poly Haven](https://polyhaven.com): Modern Arm Chair 01 (koltuk), Clean Asphalt, Square Concrete Pavers, Roof Planks, Laminate Floor 02, Oak Veneer 01, Painted Plaster Wall, Fabric Pattern 07, Gravel Floor, Bark Brown 02 (dokular)
 - [ambientCG](https://ambientcg.com): Grass004 (çim), LeafSet024 (yaprak)
 - [MakeHuman](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) CC0 varlık paketi: kişi modelleri, kıyafet ve saçlar (duruş ve renkler bu projede verildi)
 

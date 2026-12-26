@@ -2,49 +2,48 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { content } from "./content.mjs";
 import { button } from "./ui.mjs";
-import { panel } from "./panel.mjs";
+import { panel, sections } from "./panel.mjs";
 import { home } from "./home.mjs";
-import { doctorsPage, doctorsText } from "./doctors.mjs";
+import { techPage, techText } from "./tech.mjs";
 import { writePortraits } from "./portraits.mjs";
 
 writePortraits();
 for (const lang of ["tr", "en"]) {
-  content[lang].doctors = doctorsText[lang];
-  content[lang].nav.doctors = lang === "tr" ? "Kadromuz" : "Our team";
+  content[lang].tech = techText[lang];
 }
 
 const SITE = "https://b3ratyd.github.io/akilli-klinik/";
 const out = new URL("../docs/", import.meta.url);
-const files = { home: "index.html", doctors: "doktorlar.html", demo: "demo.html", contact: "iletisim.html", notFound: "404.html" };
+const files = { home: "index.html", tech: "teknoloji.html", demo: "demo.html", contact: "iletisim.html", notFound: "404.html" };
 const path = (lang, key) => (lang === "en" ? "en/" : "") + (key === "home" ? "" : files[key]);
 
 /* ---- Bilesenler ---- */
 const menu = {
-  tr: { label: "Yönetim paneli", items: [["Klinik", "klinik"], ["Doktorlar", "doktorlar"], ["Hastalar", "hastalar"], ["Muayeneler", "muayeneler"], ["Finans", "finans"], ["Akıllı Sistemler", "sistemler"]] },
-  en: { label: "Dashboard", items: [["Clinic", "clinic"], ["Doctors", "doctors"], ["Patients", "patients"], ["Examinations", "exams"], ["Finance", "finance"], ["Smart Systems", "systems"]] },
+  tr: { label: "Yönetim paneli", items: sections("tr") },
+  en: { label: "Dashboard", items: sections("en") },
 };
 const header = (lang, key, root) => {
   const t = content[lang];
   const other = lang === "tr" ? "en" : "tr";
   const link = (k) => `<li><a href="${root}${path(lang, k)}"${k === key ? ' aria-current="page"' : ""}>${t.nav[k]}</a></li>`;
   const m = menu[lang];
-  const sections = m.items.map(([name, id]) => `<li><a href="${root}${path(lang, "demo")}#${id}" data-section="${id}">${name}</a></li>`).join("");
+  const links = m.items.map(([name, id]) => `<li><a href="${root}${path(lang, "demo")}#${id}" data-section="${id}">${name}</a></li>`).join("");
   return `<a class="skip" href="#main">${t.skip}</a>
 <header class="header"><div class="wrap">
-<a class="logo" href="${root}${path(lang, "home")}">Akıllı Klinik</a>
+<a class="logo" href="${root}${path(lang, "home")}"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path class="frame" d="M5 28V8l11-5 11 5v20z"/><path class="pane" d="M10 11h5v6h-5zM17 19h5v6h-5z"/><path class="pane on" d="M17 11h5v6h-5z"/><path class="pane" d="M10 19h5v6h-5z"/></svg>Akıllı Klinik</a>
 <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="${t.menu}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <nav class="nav" id="nav" aria-label="${t.menu}"><ul class="main">
-${link("home")}${link("doctors")}${link("contact")}
-<li><a href="${root}${path(other, key === "notFound" ? "home" : key)}" hreflang="${other}" lang="${other}">${t.switchLang}</a></li>
+${link("home")}${link("tech")}${link("demo")}${link("contact")}
+<li class="lang"><a href="${root}${path(other, key === "notFound" ? "home" : key)}" hreflang="${other}" lang="${other}">${t.switchLang}</a></li>
 </ul>
-<div class="sub"><p id="sub-title">${m.label}</p><ul aria-labelledby="sub-title">${sections}</ul></div></nav>
+<div class="sub"><p id="sub-title">${m.label}</p><ul aria-labelledby="sub-title">${links}</ul></div></nav>
 </div></header>`;
 };
 
 const footer = (lang, root) => {
   const t = content[lang];
   return `<footer class="footer"><div class="wrap">
-<p>${["home", "doctors", "demo", "contact"].map((k) => `<a href="${root}${path(lang, k)}">${t.nav[k]}</a>`).join("")}</p>
+<ul>${["home", "tech", "demo", "contact"].map((k) => `<li><a href="${root}${path(lang, k)}">${t.nav[k]}</a></li>`).join("")}</ul>
 <p>${t.footer}</p>
 </div></footer>`;
 };
@@ -60,22 +59,22 @@ const pages = {
   home(lang, root) {
     return home(lang, content[lang], { root, demo: root + path(lang, "demo"), contact: root + path(lang, "contact") });
   },
-  doctors(lang, root) {
-    return doctorsPage(lang, root, { demo: root + path(lang, "demo"), contact: root + path(lang, "contact") });
+  tech(lang, root) {
+    return techPage(lang, root, { demo: root + path(lang, "demo"), contact: root + path(lang, "contact") });
   },
   demo(lang, root) {
     const t = content[lang].demo;
-    return `<section class="section"><div class="wrap"><h1>${t.h1}</h1><p class="muted">${t.lead}</p></div>
-${panel(lang, root)}</section>`;
+    return panel(lang, root, t);
   },
-  contact(lang) {
+  contact(lang, root) {
     const t = content[lang].contact;
     const field = (id, label, control) =>
       `<div class="field"><label for="${id}">${label}</label>${control}<p class="error" id="${id}-error"></p></div>`;
     const attrs = (id) => `id="${id}" name="${id}" required data-error="${t.errors[id]}" aria-describedby="${id}-error"`;
-    return `<section class="section"><div class="wrap grid grid--12">
-<div class="col-7"><h1>${t.h1}</h1><p class="muted">${t.lead}</p>
+    return `<section class="contact"><div class="photo"><img src="${root}assets/giris.webp" alt="${t.photoAlt}" width="900" height="1200" fetchpriority="high"></div>
+<div class="wrap grid grid--12"><div class="col-6 glass"><h1>${t.h1}</h1><p class="muted">${t.lead}</p>
 <form class="form" data-demo data-success="${t.success}" novalidate>
+<div class="counter"><label for="rooms-count">${t.count}</label><output id="rooms-out" for="rooms-count">8</output><input id="rooms-count" name="rooms" type="range" min="1" max="24" value="8"><div class="windows" aria-hidden="true">${"<i></i>".repeat(24)}</div></div>
 ${field("name", t.name, `<input ${attrs("name")} autocomplete="name">`)}
 ${field("email", t.email, `<input ${attrs("email")} type="email" autocomplete="email">`)}
 ${field("message", t.message, `<textarea ${attrs("message")} rows="4"></textarea>`)}
@@ -83,12 +82,12 @@ ${field("message", t.message, `<textarea ${attrs("message")} rows="4"></textarea
 <button class="btn" type="submit">${t.send}</button>
 <p id="status" role="status"></p>
 </form></div>
-<aside class="col-5"><div class="card"><h2>${t.infoTitle}</h2><ul>${t.info.map((i) => `<li>${i}</li>`).join("")}</ul></div></aside>
+<aside class="info glass"><h2 class="h3">${t.infoTitle}</h2><ul>${t.info.map((i) => `<li>${i}</li>`).join("")}</ul></aside>
 </div></section>`;
   },
   notFound(lang, root) {
     const t = content[lang].notFound;
-    return `<section class="section"><div class="wrap band"><h1>${t.h1}</h1><p class="muted">${t.lead}</p>${button(root + path(lang, "home"), t.back)}${lang === "tr" ? englishNote(root) : ""}</div></section>`;
+    return `<section class="lost"><img src="${root}assets/rooms/0-0.webp" alt="" width="960" height="640"><div class="wrap"><h1>${t.h1}</h1><p>${t.lead}</p><div class="actions"><button class="btn" type="button" data-lamp aria-pressed="false" data-on="${t.lampOn}" data-off="${t.lampOff}">${t.lampOn}</button>${button(root + path(lang, "home"), t.back, true)}</div>${lang === "tr" ? englishNote(root) : ""}</div></section>`;
   },
 };
 
@@ -98,7 +97,10 @@ function layout(lang, key) {
   // 404 her derinlikte acilabildigi icin tam yol kullanir
   const root = key === "notFound" ? new URL(SITE).pathname : lang === "en" ? "../" : "./";
   const url = SITE + path(lang, key);
-  const schema = { "@context": "https://schema.org", "@type": "Organization", name: "Akıllı Klinik", url: SITE, description: content[lang].home.description };
+  const schema = { "@context": "https://schema.org", "@graph": [
+    { "@type": "Organization", name: "Akıllı Klinik", url: SITE, description: content[lang].home.description },
+    { "@type": "WebPage", name: t.title, url, inLanguage: lang, description: t.description },
+  ] };
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -114,16 +116,16 @@ ${key === "notFound" ? '<meta name="robots" content="noindex">' : `<link rel="ca
 <meta property="og:description" content="${t.description}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${SITE}assets/og.jpg">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%230b63bd'/></svg>">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Source+Sans+3:wght@400;700&display=swap">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M3 30V8l13-6 13 6v22z' fill='%23241c2c'/><path d='M17 11h6v7h-6z' fill='%23ffc27a'/><path d='M9 11h6v7H9zM9 20h6v6H9zM17 20h6v6h-6z' fill='%236d6076'/></svg>">
+<meta name="theme-color" content="#17121c">
+<link rel="preload" href="${root}assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}assets/tokens.css">
 <link rel="stylesheet" href="${root}assets/style.css">
-<script>document.documentElement.classList.add("js")</script>
+<script>document.documentElement.classList.add("js", ...(matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData ? [] : ["scrub"]))</script>
 <script type="module" src="${root}assets/app.js"></script>
 <script type="application/ld+json">${JSON.stringify(schema)}</script>
 </head>
-<body>
+<body class="page-${key}">
 ${header(lang, key, root)}
 <main id="main">
 ${pages[key](lang, root)}

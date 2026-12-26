@@ -4,77 +4,83 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Akıllı Klinik | Smart clinic management system</title>
-<meta name="description" content="Control your clinic's lights, climate, door and appointments remotely from a single screen.">
+<meta name="description" content="Run your clinic's lights, air, staff, appointments and medicine stock from a single screen.">
 <link rel="canonical" href="https://b3ratyd.github.io/akilli-klinik/en/">
 <link rel="alternate" hreflang="tr" href="https://b3ratyd.github.io/akilli-klinik/">
 <link rel="alternate" hreflang="en" href="https://b3ratyd.github.io/akilli-klinik/en/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Akıllı Klinik | Smart clinic management system">
-<meta property="og:description" content="Control your clinic's lights, climate, door and appointments remotely from a single screen.">
+<meta property="og:description" content="Run your clinic's lights, air, staff, appointments and medicine stock from a single screen.">
 <meta property="og:url" content="https://b3ratyd.github.io/akilli-klinik/en/">
 <meta property="og:image" content="https://b3ratyd.github.io/akilli-klinik/assets/og.jpg">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%230b63bd'/></svg>">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Source+Sans+3:wght@400;700&display=swap">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M3 30V8l13-6 13 6v22z' fill='%23241c2c'/><path d='M17 11h6v7h-6z' fill='%23ffc27a'/><path d='M9 11h6v7H9zM9 20h6v6H9zM17 20h6v6h-6z' fill='%236d6076'/></svg>">
+<meta name="theme-color" content="#17121c">
+<link rel="preload" href="../assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/tokens.css">
 <link rel="stylesheet" href="../assets/style.css">
-<script>document.documentElement.classList.add("js")</script>
+<script>document.documentElement.classList.add("js", ...(matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData ? [] : ["scrub"]))</script>
 <script type="module" src="../assets/app.js"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Akıllı Klinik","url":"https://b3ratyd.github.io/akilli-klinik/","description":"Control your clinic's lights, climate, door and appointments remotely from a single screen."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Akıllı Klinik","url":"https://b3ratyd.github.io/akilli-klinik/","description":"Run your clinic's lights, air, staff, appointments and medicine stock from a single screen."},{"@type":"WebPage","name":"Akıllı Klinik | Smart clinic management system","url":"https://b3ratyd.github.io/akilli-klinik/en/","inLanguage":"en","description":"Run your clinic's lights, air, staff, appointments and medicine stock from a single screen."}]}</script>
 </head>
-<body>
+<body class="page-home">
 <a class="skip" href="#main">Skip to content</a>
 <header class="header"><div class="wrap">
-<a class="logo" href="../en/">Akıllı Klinik</a>
+<a class="logo" href="../en/"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path class="frame" d="M5 28V8l11-5 11 5v20z"/><path class="pane" d="M10 11h5v6h-5zM17 19h5v6h-5z"/><path class="pane on" d="M17 11h5v6h-5z"/><path class="pane" d="M10 19h5v6h-5z"/></svg>Akıllı Klinik</a>
 <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <nav class="nav" id="nav" aria-label="Menu"><ul class="main">
-<li><a href="../en/" aria-current="page">Home</a></li><li><a href="../en/doktorlar.html">Our team</a></li><li><a href="../en/iletisim.html">Contact</a></li>
-<li><a href="../" hreflang="tr" lang="tr">Türkçe</a></li>
+<li><a href="../en/" aria-current="page">Home</a></li><li><a href="../en/teknoloji.html">Technology</a></li><li><a href="../en/demo.html">Dashboard</a></li><li><a href="../en/iletisim.html">Contact</a></li>
+<li class="lang"><a href="../" hreflang="tr" lang="tr">Türkçe</a></li>
 </ul>
-<div class="sub"><p id="sub-title">Dashboard</p><ul aria-labelledby="sub-title"><li><a href="../en/demo.html#clinic" data-section="clinic">Clinic</a></li><li><a href="../en/demo.html#doctors" data-section="doctors">Doctors</a></li><li><a href="../en/demo.html#patients" data-section="patients">Patients</a></li><li><a href="../en/demo.html#exams" data-section="exams">Examinations</a></li><li><a href="../en/demo.html#finance" data-section="finance">Finance</a></li><li><a href="../en/demo.html#systems" data-section="systems">Smart Systems</a></li></ul></div></nav>
+<div class="sub"><p id="sub-title">Dashboard</p><ul aria-labelledby="sub-title"><li><a href="../en/demo.html#overview" data-section="overview">Overview</a></li><li><a href="../en/demo.html#clinic" data-section="clinic">Clinic</a></li><li><a href="../en/demo.html#doctors" data-section="doctors">Doctors</a></li><li><a href="../en/demo.html#staff" data-section="staff">Staff</a></li><li><a href="../en/demo.html#patients" data-section="patients">Patients</a></li><li><a href="../en/demo.html#exams" data-section="exams">Examinations</a></li><li><a href="../en/demo.html#supplies" data-section="supplies">Supplies</a></li><li><a href="../en/demo.html#finance" data-section="finance">Finance</a></li><li><a href="../en/demo.html#systems" data-section="systems">Smart Systems</a></li></ul></div></nav>
 </div></header>
 <main id="main">
-<section class="hero"><picture><source media="(min-width: 1024px)" srcset="../assets/hero.webp" width="1760" height="800"><img src="../assets/hero-m.webp" alt="Exterior of the two-storey Akıllı Klinik building with its lights on" width="960" height="720" fetchpriority="high"></picture>
-<div class="wrap"><div class="hero-text"><h1>Your clinic in your pocket.</h1><p>Manage lights, climate, door and appointment status from one screen, wherever you are.</p>
-<p class="now" data-live-status></p>
-<div class="actions"><a class="btn" href="../en/demo.html">Try the demo</a><a class="btn btn--ghost" href="../en/iletisim.html">Request a call</a></div></div></div></section>
-<section class="section night" aria-label="Smart assistant"><div class="wrap"><div class="card assistant" data-assistant>
-<div><h2 class="h3">Smart assistant</h2><p class="muted">It watches the clinic and tells you what needs attention. Apply a tip with one tap or type what you want.</p>
-<form class="command" novalidate><label for="command">Tell the assistant</label><div><input id="command" autocomplete="off"><button class="btn" type="submit">Apply</button></div></form>
-<div class="tries"><button type="button" data-try>Turn off the lights</button><button type="button" data-try>Ventilate the waiting area</button><button type="button" data-try>Set temperature to 21</button></div>
-<p class="reply" role="status"></p></div>
-<ul class="tips" aria-live="polite"></ul></div></div></section>
-<section class="section" aria-labelledby="rooms"><div class="wrap"><div class="intro"><h2 id="rooms">Every room at your fingertips</h2><p class="muted">Light, temperature and air quality are measured room by room. The panel warns you when a value crosses the limit.</p></div>
-<ul class="rooms"><li class="room"><img src="../assets/rooms/0-0.webp" alt="" width="960" height="640" loading="lazy">
-<div><h3>Reception & Registration</h3><p>22.4 °C · 640 ppm · Light on</p></div></li>
-<li class="room"><img src="../assets/rooms/0-1.webp" alt="" width="960" height="640" loading="lazy">
-<div><h3>Examination Room 1</h3><p>22.1 °C · 710 ppm · Light on</p></div></li>
-<li class="room"><img src="../assets/rooms/0-2.webp" alt="" width="960" height="640" loading="lazy">
-<div><h3>Waiting Area</h3><p>23.2 °C · 1080 ppm · Ventilate</p></div></li>
-<li class="room"><img src="../assets/rooms/1-2.webp" alt="" width="960" height="640" loading="lazy">
-<div><h3>Staff Room</h3><p>22.8 °C · 830 ppm · Light on</p></div></li>
-<li class="room"><img src="../assets/rooms/1-3.webp" alt="" width="960" height="640" loading="lazy">
-<div><h3>Triage & ECG</h3><p>21 °C · 490 ppm · Light off</p></div></li></ul>
-<a class="btn btn--ghost" href="../en/demo.html#clinic">Manage rooms</a></div></section>
-<section class="section explore" aria-labelledby="explore"><div class="wrap grid grid--12">
-<div class="col-4"><h2 id="explore">Step inside the clinic</h2><p class="muted">Pick a floor, tap a room, switch off the lights. The same model waits in the live demo with every setting.</p>
-<ul class="chips"><li><span>Lights</span><strong>All lit</strong></li><li><span>Climate</span><strong>22 °C</strong></li><li><span>Entrance</span><strong>Secured</strong></li></ul>
-<div class="actions"><button class="btn" type="button" data-all data-on="Turn all lights on" data-off="Turn all lights off">Turn all lights off</button><a class="btn btn--ghost" href="../en/demo.html">Open live demo</a></div></div>
-<div class="col-8"><div class="stage" data-names='[["Reception & Registration","Examination Room 1","Waiting Area","Examination Room 2"],["Vaccination, Dressing & Samples","Consultation Room","Staff Room","Triage & ECG"]]'>
-<div class="floors" role="group" aria-label="Choose floor"><button type="button" data-floor="-1" aria-pressed="true">Whole building</button><button type="button" data-floor="0" aria-pressed="false">Ground</button><button type="button" data-floor="1" aria-pressed="false">Floor 1</button></div>
+<section class="hero" data-seq="../assets/seq/"><div class="hero-pin">
+<picture><source media="(min-width: 768px)" srcset="../assets/hero.webp" width="1760" height="990"><img src="../assets/hero-m.webp" alt="The two-storey Akıllı Klinik building at dusk with its lights on" width="720" height="1080" fetchpriority="high"></picture>
+<canvas aria-hidden="true"></canvas>
+<div class="wrap"><div class="beat on"><h1>The whole clinic on one screen.</h1><p>Its light, air, team, appointments and medicine stock. See it from anywhere and change it with one tap.</p><div class="actions"><a class="btn" href="../en/demo.html">Try the dashboard</a><a class="btn btn--ghost" href="../en/iletisim.html">Request a call</a></div></div>
+<div class="beat"><p class="beat-title">Lift the roof and look inside.</p><p>Each floor is a layer of its own. Which room is busy and where the lights are on, all in front of you.</p></div><div class="beat"><p class="beat-title">Eight rooms in one glance.</p><p>Tap a room and its temperature, light and air open on that room's card.</p></div></div></div></section>
+
+<section class="section live" aria-labelledby="live"><div class="wrap"><div class="head"><h2 id="live">Type it and the clinic does it.</h2><p class="muted">Tell the assistant “turn off the lights” and watch the building. Pick a floor, tap a room, drag to turn it.</p></div>
+<div class="grid grid--12"><div class="col-8"><div class="stage" data-names='[["Reception & Registration","Examination Room 1","Waiting Area","Examination Room 2"],["Vaccination, Dressing & Samples","Consultation Room","Staff Room","Triage & ECG"]]'>
+<div class="floors seg" role="group" aria-label="Choose floor"><button type="button" data-floor="-1" aria-pressed="true">Whole building</button><button type="button" data-floor="0" aria-pressed="false">Ground</button><button type="button" data-floor="1" aria-pressed="false">Floor 1</button></div>
 <div class="canvas" role="img" aria-label="3D model of the two-storey smart clinic building"><img src="../assets/poster.webp" alt="" width="960" height="720" loading="lazy"></div>
 <button type="button" class="btn exit" data-exit hidden>Back to floor view</button>
-<div class="turn"><button type="button" data-turn="-1" aria-label="Rotate left"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button><span>Drag to rotate</span><button type="button" data-turn="1" aria-label="Rotate right"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button></div></div></div></div></section>
-<section class="section" aria-labelledby="features"><div class="wrap"><h2 id="features">What can you control?</h2>
-<dl class="features"><div><dt>Lighting</dt><dd>Switch each room on or off and never leave a lamp on after hours.</dd></div><div><dt>Climate</dt><dd>Set the temperature room by room and see the monthly heating cost at once.</dd></div><div><dt>Door and security</dt><dd>See whether the entrance is open and lock it when the clinic closes.</dd></div><div><dt>Appointments</dt><dd>Follow today's appointments and which room is busy.</dd></div></dl></div></section>
-<section class="section" aria-labelledby="steps"><div class="wrap"><h2 id="steps">How does it work?</h2>
-<ol class="grid steps"><li class="step"><b aria-hidden="true">1</b><h3>Survey</h3><p class="muted">We list your clinic's rooms and devices together.</p></li><li class="step"><b aria-hidden="true">2</b><h3>Installation</h3><p class="muted">Smart switches and sensors connect to your existing wiring.</p></li><li class="step"><b aria-hidden="true">3</b><h3>Control</h3><p class="muted">Sign in from your phone or computer and take charge.</p></li></ol></div></section>
-<section class="section" aria-labelledby="faq"><div class="wrap faq"><h2 id="faq">Frequently asked</h2>
-<details class="card"><summary>Do I need to rewire?</summary><p class="muted">No. The smart switches and sensors are designed to fit most existing wiring; we check this during the survey.</p></details><details class="card"><summary>What if the internet goes down?</summary><p class="muted">Wall switches keep working. Remote control returns when the connection does.</p></details><details class="card"><summary>Can I use it on my phone?</summary><p class="muted">Yes. The panel is designed for phone, tablet and desktop browsers.</p></details></div></section>
-<section class="section" aria-labelledby="band"><div class="wrap"><div class="card band"><h2 id="band">Want to see it in your own clinic?</h2><p class="muted">Tell us how many rooms you have and we will explain the right setup.</p><a class="btn" href="../en/iletisim.html">Request a call</a></div></div></section>
+<div class="turn"><button type="button" data-turn="-1" aria-label="Rotate left"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button><span>Drag to rotate</span><button type="button" data-turn="1" aria-label="Rotate right"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button></div></div></div>
+<div class="col-4 live-side"><div class="card assistant" data-assistant>
+<div><h2 class="h3">Smart assistant</h2><p class="muted">It watches the clinic and tells you what needs attention. Apply a tip with one tap or type what you want.</p>
+<form class="command" novalidate><label for="command">Tell the assistant</label><div><input id="command" autocomplete="off"><button class="btn" type="submit">Apply</button></div></form>
+<div class="tries"><button type="button" data-try>Turn off the lights</button><button type="button" data-try>Clean the waiting area</button><button type="button" data-try>Order low items</button><button type="button" data-try>Set temperature to 21</button></div>
+<p class="reply" role="status"></p></div>
+<ul class="tips" aria-live="polite"></ul></div><p class="now" data-live-status></p><button class="btn btn--ghost" type="button" data-all data-on="Turn all lights on" data-off="Turn all lights off">Turn all lights off</button></div></div></div></section>
+
+<section class="section" aria-labelledby="rooms"><div class="wrap"><div class="head"><h2 id="rooms">Know the room without entering it.</h2><p class="muted">Choose a room and the dashboard opens straight on its settings.</p></div>
+<ul class="fan"><li><a href="../en/demo.html?oda=0-0#clinic"><img src="../assets/rooms/0-0.webp" alt="" width="960" height="640" loading="lazy"><span class="cap"><strong>Reception & Registration</strong><span>22.4 °C, 640 ppm. Light on</span></span></a></li>
+<li><a href="../en/demo.html?oda=0-1#clinic"><img src="../assets/rooms/0-1.webp" alt="" width="960" height="640" loading="lazy"><span class="cap"><strong>Examination Room 1</strong><span>22.1 °C, 710 ppm. Light on</span></span></a></li>
+<li><a href="../en/demo.html?oda=0-2#clinic"><img src="../assets/rooms/0-2.webp" alt="" width="960" height="640" loading="lazy"><span class="cap"><strong>Waiting Area</strong><span>23.2 °C, 1,080 ppm. Ventilate</span></span></a></li>
+<li><a href="../en/demo.html?oda=1-0#clinic"><img src="../assets/rooms/1-0.webp" alt="" width="960" height="640" loading="lazy"><span class="cap"><strong>Vaccination, Dressing & Samples</strong><span>22 °C, 690 ppm. Light on</span></span></a></li>
+<li><a href="../en/demo.html?oda=1-1#clinic"><img src="../assets/rooms/1-1.webp" alt="" width="960" height="640" loading="lazy"><span class="cap"><strong>Consultation Room</strong><span>21.6 °C, 560 ppm. Light off</span></span></a></li>
+<li><a href="../en/demo.html?oda=1-3#clinic"><img src="../assets/rooms/1-3.webp" alt="" width="960" height="640" loading="lazy"><span class="cap"><strong>Triage & ECG</strong><span>21 °C, 490 ppm. Light off</span></span></a></li></ul></div></section>
+
+<section class="section day" aria-labelledby="day"><div class="wrap grid grid--12"><div class="col-4 day-head"><h2 id="day">A day at the clinic</h2><p class="muted">What happens in the background while you look after your patients.</p></div>
+<ol class="col-8 hours"><li><time>08:30</time><div><h3>Doors open, the building wakes</h3><p class="muted">The morning scene lights the rooms and brings them to 22 °C.</p></div></li><li><time>09:00</time><div><h3>First patient is in</h3><p class="muted">Once an exam starts the room shows as busy and cannot be booked twice.</p></div></li><li><time>11:20</time><div><h3>The waiting area fills up</h3><p class="muted">Air passes the 1,000 ppm limit and the assistant suggests ventilating.</p></div></li><li><time>12:40</time><div><h3>The room goes to cleaning</h3><p class="muted">A finished exam room joins the list and goes to the cleaner on duty.</p></div></li><li><time>15:10</time><div><h3>Vaccines at the door</h3><p class="muted">You receive the delivery; stock and this month's costs update themselves.</p></div></li><li><time>19:00</time><div><h3>Closing with one tap</h3><p class="muted">Lights go out, heating drops and the entrance locks.</p></div></li></ol></div></section>
+
+<section class="section" aria-labelledby="ops"><div class="wrap"><div class="head"><h2 id="ops">It does not stop at lights. Team and stock live here too.</h2></div>
+<div class="grid grid--12"><div class="col-7 tile tile--photo"><img src="../assets/katlar.webp" alt="" width="1600" height="900" loading="lazy"><div class="glass"><h3>Today's team</h3><p class="muted">Shifts, tasks and salaries from reception to cleaning, in one list.</p>
+<ul class="crew"><li><span class="face small initials" aria-hidden="true">HG</span><strong>Hatice Güneş</strong><span class="muted">Cleaner</span><span class="shift">07:00–15:00</span></li><li><span class="face small initials" aria-hidden="true">OK</span><strong>Osman Kaya</strong><span class="muted">Cleaner</span><span class="shift">12:00–20:00</span></li><li><span class="face small initials" aria-hidden="true">DŞ</span><strong>Derya Şahin</strong><span class="muted">Receptionist</span><span class="shift">08:30–17:30</span></li><li><span class="face small initials" aria-hidden="true">BÇ</span><strong>Burak Çelik</strong><span class="muted">Nurse</span><span class="shift">09:00–18:00</span></li><li><span class="face small initials" aria-hidden="true">GA</span><strong>Gül Arslan</strong><span class="muted">Nurse, sample collection</span><span class="shift">09:00–18:00</span></li></ul>
+<a class="btn btn--ghost" href="../en/demo.html#staff">Open staff</a></div></div>
+<div class="col-5 tile tile--ship"><h3>Delivery on the way</h3><p class="readout">40 <small>doses</small></p><p><strong>Flu vaccine</strong><br><span class="muted">SV-1041</span></p>
+<ol class="route" style="--v:.5"><li class="past">Ordered</li><li class="past" aria-current="step">On the way</li><li class="">Delivered</li></ol>
+<p class="muted">Follow each order from placed to delivered. The system tells you what is running out.</p><ul class="lows" aria-label="Below minimum"><li><span>Flu vaccine</span><strong>14 doses</strong></li><li><span>Saline solution</span><strong>9 bottles</strong></li><li><span>Nitrile gloves</span><strong>6 boxes</strong></li></ul>
+<a class="btn btn--ghost" href="../en/demo.html#supplies">Open supplies</a></div></div></div></section>
+
+<section class="section" aria-labelledby="steps"><div class="wrap grid grid--12"><div class="col-5"><h2 id="steps">How does it work?</h2>
+<ol class="steps"><li><b aria-hidden="true">1</b><div><h3>Survey</h3><p class="muted">We list your clinic's rooms and devices together.</p></div></li><li><b aria-hidden="true">2</b><div><h3>Installation</h3><p class="muted">Smart switches and sensors connect to your existing wiring.</p></div></li><li><b aria-hidden="true">3</b><div><h3>Control</h3><p class="muted">Sign in from your phone or computer and take charge.</p></div></li></ol></div>
+<section class="col-7 faq" aria-labelledby="faq"><h2 id="faq">Frequently asked</h2>
+<details><summary>Do I need to rewire?</summary><p class="muted">No. The smart switches and sensors are designed to fit most existing wiring; we check this during the survey.</p></details><details><summary>What if the internet goes down?</summary><p class="muted">Wall switches keep working. Remote control returns when the connection does.</p></details><details><summary>Can I use it on my phone?</summary><p class="muted">Yes. The panel is designed for phone, tablet and desktop browsers.</p></details><details><summary>Can my staff sign in too?</summary><p class="muted">Yes. Salaries and finance stay with you; staff see their own tasks.</p></details></section></div></section>
+<section class="cta" aria-labelledby="band"><img src="../assets/aksam.webp" alt="" width="1600" height="900" loading="lazy"><div class="wrap"><h2 id="band">Want to see it in your own clinic?</h2><p>Tell us how many rooms you have and we will explain the right setup.</p><div class="actions"><a class="btn" href="../en/iletisim.html">Request a call</a><a class="btn btn--ghost" href="../en/demo.html">Try the dashboard</a></div></div></section>
 </main>
 <footer class="footer"><div class="wrap">
-<p><a href="../en/">Home</a><a href="../en/doktorlar.html">Our team</a><a href="../en/demo.html">Dashboard</a><a href="../en/iletisim.html">Contact</a></p>
+<ul><li><a href="../en/">Home</a></li><li><a href="../en/teknoloji.html">Technology</a></li><li><a href="../en/demo.html">Dashboard</a></li><li><a href="../en/iletisim.html">Contact</a></li></ul>
 <p>This is a course project. The company, data and contact details are fictional.</p>
 </div></footer>
 </body>
