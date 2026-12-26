@@ -6,7 +6,7 @@ import { FLOORS, ROOMS } from "../docs/assets/data.js";
 const extra = {
   tr: {
     kicker: "Akıllı klinik sistemi",
-    chips: [["Işıklar", "Akıllı mod"], ["Klima", "22 °C"], ["Giriş kapısı", "Güvende"]],
+    chips: [["Işıklar", "Tümü açık"], ["Klima", "22 °C"], ["Giriş kapısı", "Güvende"]],
     allOn: "Tüm ışıkları aç", allOff: "Tüm ışıkları kapat",
     stats: [["2", "kat tek ekranda"], ["8", "akıllı oda"], ["1", "dokunuşla kapanış"]],
     heroAlt: "Işıkları yanan iki katlı Akıllı Klinik binasının dıştan görünümü",
@@ -22,7 +22,7 @@ const extra = {
   },
   en: {
     kicker: "Smart clinic system",
-    chips: [["Lights", "Smart mode"], ["Climate", "22 °C"], ["Entrance", "Secured"]],
+    chips: [["Lights", "All lit"], ["Climate", "22 °C"], ["Entrance", "Secured"]],
     allOn: "Turn all lights on", allOff: "Turn all lights off",
     stats: [["2", "floors on one screen"], ["8", "smart rooms"], ["1", "tap to close up"]],
     heroAlt: "Exterior of the two-storey Akıllı Klinik building with its lights on",
