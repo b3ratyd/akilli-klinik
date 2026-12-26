@@ -20,7 +20,7 @@
   --glow: radial-gradient(900px 500px at 80% 20%, #d6eafd, transparent 70%), radial-gradient(600px 400px at 0 100%, #dcf3ee, transparent 70%);
   --scale-light: linear-gradient(90deg, #5f6f84, #e2bd8a);
   --scale-heat: linear-gradient(90deg, #3a93e3, #37d9c0, #6be337, #e3cf37, #e34a37);
-  --veil: linear-gradient(transparent, rgb(10 24 38 / .88) 60%);
+  --veil: linear-gradient(transparent, rgb(10 24 38 / .84) 75%);
   --hero-veil: linear-gradient(90deg, rgb(244 248 252 / .96) 20%, rgb(244 248 252 / .78) 36%, rgb(244 248 252 / .3) 48%, transparent 62%);
   --shadow-lift: 0 18px 40px rgb(18 38 58 / .14);
   --shadow: 0 10px 30px rgb(18 38 58 / .08);

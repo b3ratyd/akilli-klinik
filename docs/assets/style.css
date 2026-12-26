@@ -62,7 +62,7 @@ img, canvas { max-width: 100%; display: block; }
 .room { position: relative; overflow: hidden; border-radius: var(--r2); min-height: 240px; box-shadow: var(--shadow); }
 .room img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale .6s; }
 .room:hover img { scale: 1.05; }
-.room div { position: absolute; inset: auto 0 0; padding: var(--s5) var(--s3) var(--s2); color: var(--on-accent); background: var(--veil); }
+.room div { position: absolute; inset: auto 0 0; padding: var(--s4) var(--s3) var(--s2); color: var(--on-accent); background: var(--veil); }
 .room h3 { margin: 0; }
 .explore .grid { align-items: center; }
 .explore { background: linear-gradient(180deg, var(--soft), transparent); }
