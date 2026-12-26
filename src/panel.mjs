@@ -1,5 +1,6 @@
 // Demo paneli: Klinik, Doktorlar, Hastalar, Muayeneler, Finans. Tum veriler temsilidir.
 import { stage } from "./plan.mjs";
+import { assistant } from "./assistant.mjs";
 import { smart } from "./smart.mjs";
 import { portrait } from "./portraits.mjs";
 import { FLOORS, ROOMS, DOCTORS, PATIENTS, VISITS, INCOME, COSTS, roomCost } from "../docs/assets/data.js";
@@ -100,6 +101,7 @@ ${info([[t.salary, money(salary)], [t.shift, shift], [t.exp, `${years} ${t.years
   return `<div class="wrap panel" data-panel data-busy="${t.busy}" data-free="${t.free}" data-done="${t.done}" data-finish="${t.finish}">
 <ul class="grid stats">${stats.join("")}</ul>
 <dialog id="zoom" aria-labelledby="zoom-title"><img alt="" width="960" height="640"><p id="zoom-title"></p><form method="dialog"><button class="btn">${t.close}</button></form></dialog>
+${assistant(lang)}
 <div class="scenes" role="group" aria-label="${t.sceneTitle}">${t.scenes.map((s, n) => `<button class="btn btn--ghost" type="button" data-scene="${n}">${s}</button>`).join("")}<button class="btn" type="button" data-play data-start="${t.play}" data-stop="${t.stop}">${t.play}</button></div>
 <div class="tabs" role="tablist" aria-label="${t.tabsLabel}">${t.tabs.map((label, n) => `<button type="button" role="tab" id="tab-${t.ids[n]}" aria-controls="${t.ids[n]}" data-other="${text[i ? "tr" : "en"].ids[n]}" aria-selected="${n === 0}">${label}</button>`).join("")}</div>
 ${views.map((html, n) => `<div class="view" role="tabpanel" id="${t.ids[n]}" aria-labelledby="tab-${t.ids[n]}" tabindex="0">${html}</div>`).join("\n")}

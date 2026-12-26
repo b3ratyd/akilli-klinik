@@ -285,3 +285,31 @@ input, textarea { caret-color: var(--accent); accent-color: var(--accent); }
 .devices button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--field-line); }
 .devices button[aria-pressed="true"]::before { background: var(--ok); }
 .devices button[aria-pressed="false"] { color: var(--muted); border-style: dashed; }
+
+/* Akilli asistan */
+.assistant { display: grid; gap: var(--s4); margin-block: var(--s2); }
+.command { display: grid; gap: var(--s1); margin-top: var(--s3); }
+.command > div { display: flex; gap: var(--s1); }
+.command input { flex: 1; min-width: 0; }
+.tries { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s2); }
+.tries button { min-height: 44px; padding: 0 var(--s2); border: 1px solid var(--line); border-radius: var(--pill); background: none; color: inherit; font: var(--small); cursor: pointer; }
+.tries button:hover { border-color: var(--lit); }
+.reply { margin-top: var(--s2); min-height: 1.75rem; font-weight: 700; color: var(--teal); }
+.tips { display: grid; gap: var(--s2); align-content: start; }
+.tips li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--r2); animation: tip .4s ease-out; }
+@keyframes tip { from { opacity: 0; translate: 0 8px; } }
+.night { background: var(--night); color: var(--on-accent); }
+.night .assistant { background: none; border: 0; box-shadow: none; padding: 0; }
+.night .muted, .night label { color: var(--night-muted); }
+.night .tries button, .night .tips li { border-color: var(--night-line); }
+.night .tips li { background: var(--night-card); }
+.night .reply { color: var(--lit); }
+.now { font-weight: 700; color: var(--teal); min-height: 1.75rem; font-variant-numeric: tabular-nums; }
+@media (min-width: 1024px) { .night .assistant, .panel .assistant { grid-template-columns: 5fr 7fr; } }
+/* Acilis: binanin isiklari yanar */
+@media (prefers-reduced-motion: no-preference) {
+  .hero img { animation: lights-on 2.4s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes lights-on { from { filter: brightness(.22) saturate(.4) hue-rotate(20deg); scale: 1.06; } }
+}
+@media (prefers-reduced-motion: reduce) { .tips li { animation: none; } }
+.hero { overflow: hidden; }

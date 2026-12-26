@@ -14,6 +14,10 @@
   --text: #12263a;
   --muted: #4b6075;
   --error: #b42318;
+  --night: #0d1b2e;
+  --night-card: #14263f;
+  --night-line: #2a4466;
+  --night-muted: #b3c6de;
   --lit: #e0a32e;
   --ok: #17a673;
   --sky: linear-gradient(#cfe6fb, #f4f9ff 70%);

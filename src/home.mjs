@@ -1,6 +1,7 @@
 // Ana sayfa
 import { stage } from "./plan.mjs";
 import { button, band } from "./ui.mjs";
+import { assistant } from "./assistant.mjs";
 import { FLOORS, ROOMS } from "../docs/assets/data.js";
 
 const extra = {
@@ -51,7 +52,9 @@ export function home(lang, content, links) {
   const hero = `${links.root}assets/hero`;
   return `<section class="hero"><picture><source media="(min-width: 1024px)" srcset="${hero}.webp" width="1760" height="800"><img src="${hero}-m.webp" alt="${x.heroAlt}" width="960" height="720" fetchpriority="high"></picture>
 <div class="wrap"><div class="hero-text"><h1>${t.h1}</h1><p>${t.lead}</p>
+<p class="now" data-live-status></p>
 <div class="actions">${button(links.demo, t.demoBtn)}${button(links.contact, t.talkBtn, true)}</div></div></div></section>
+<section class="section night" aria-label="${lang === "tr" ? "Akıllı asistan" : "Smart assistant"}"><div class="wrap">${assistant(lang)}</div></section>
 <section class="section" aria-labelledby="rooms"><div class="wrap"><div class="intro"><h2 id="rooms">${x.roomsTitle}</h2><p class="muted">${x.roomsLead}</p></div>
 <ul class="rooms">${gallery.map((room) => roomCard(lang, x, links.root, room)).join("\n")}</ul>
 ${button(links.demo + (lang === "tr" ? "#klinik" : "#clinic"), x.manage, true)}</div></section>

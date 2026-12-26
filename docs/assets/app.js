@@ -1,5 +1,6 @@
 import { FLOORS, DOCTORS, ROOMS, DEVICES, ROOM_KIND, roomCost } from "./data.js";
 import "./smart.js";
+import { initAssistant } from "./assistant.js";
 
 const lang = document.documentElement.lang;
 const li = lang === "tr" ? 0 : 1;
@@ -26,6 +27,8 @@ const state = {
   rooms: ROOMS.map((list) => list.map(([on, level, temp, hum, co2]) => ({ on: !!on, level, temp, target: 22, hum, co2, vent: 0, blinds: 70, purifier: false, music: false, lock: false, clean: false, off: new Set() }))),
   mode: "light", close: false, room: 0, floor: -1, door: false, paused: false, busy: [], waiting: 4,
 };
+// Panel varsa asagida daha genis bir guncelleme ve kapi kontrolu baglanir
+let refreshAll = null, lockDoor = null;
 const shown = () => Math.max(state.floor, 0);
 let clinic = null, loading = null;
 const sync = () => {
@@ -225,6 +228,8 @@ if (panel) {
     paintRooms();
     sync();
   };
+  refreshAll = update;
+  lockDoor = (open) => { setDoor(open); syncPeople(); };
   const setDoor = (open) => {
     if (open === state.door) return;
     state.door = open;
@@ -402,6 +407,14 @@ if (panel) {
   refresh();
   update();
 }
+
+// Akilli asistan (ana sayfa ve panel)
+initAssistant({
+  state, lang, money,
+  used: (f, r) => state.busy.some(([a, b]) => a === f && b === r) || (f === 0 && r === 2 && state.waiting > 0),
+  refresh: () => { if (refreshAll) refreshAll(); else { paintRooms(); load3d()?.then(sync); } },
+  setDoor: (open) => { if (lockDoor) lockDoor(open); else { state.door = open; syncPeople(); } },
+});
 
 // Iletisim formu: dogrulama (gercek gonderim yok)
 const form = one("form[data-demo]");

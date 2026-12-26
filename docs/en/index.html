@@ -36,7 +36,14 @@
 <main id="main">
 <section class="hero"><picture><source media="(min-width: 1024px)" srcset="../assets/hero.webp" width="1760" height="800"><img src="../assets/hero-m.webp" alt="Exterior of the two-storey Akıllı Klinik building with its lights on" width="960" height="720" fetchpriority="high"></picture>
 <div class="wrap"><div class="hero-text"><h1>Your clinic in your pocket.</h1><p>Manage lights, climate, door and appointment status from one screen, wherever you are.</p>
+<p class="now" data-live-status></p>
 <div class="actions"><a class="btn" href="../en/demo.html">Try the demo</a><a class="btn btn--ghost" href="../en/iletisim.html">Request a call</a></div></div></div></section>
+<section class="section night" aria-label="Smart assistant"><div class="wrap"><div class="card assistant" data-assistant>
+<div><h2 class="h3">Smart assistant</h2><p class="muted">It watches the clinic and tells you what needs attention. Apply a tip with one tap or type what you want.</p>
+<form class="command" novalidate><label for="command">Tell the assistant</label><div><input id="command" autocomplete="off"><button class="btn" type="submit">Apply</button></div></form>
+<div class="tries"><button type="button" data-try>Turn off the lights</button><button type="button" data-try>Ventilate the lounge</button><button type="button" data-try>Set temperature to 21</button></div>
+<p class="reply" role="status"></p></div>
+<ul class="tips" aria-live="polite"></ul></div></div></section>
 <section class="section" aria-labelledby="rooms"><div class="wrap"><div class="intro"><h2 id="rooms">Every room at your fingertips</h2><p class="muted">Light, temperature and air quality are measured room by room. The panel warns you when a value crosses the limit.</p></div>
 <ul class="rooms"><li class="room"><img src="../assets/rooms/0-0.webp" alt="" width="960" height="640" loading="lazy">
 <div><h3>Reception</h3><p>22.4 °C · 640 ppm · Light on</p></div></li>
