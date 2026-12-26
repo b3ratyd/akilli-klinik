@@ -1,4 +1,4 @@
-// Akilli Sistemler sayfasi: kaydirdikca onceden cizilmis 3B sahneler arasinda gecilir (zayif ekran kartinda da akici)
+// Akilli Sistemler sayfasi: kaydirdikca oda fotograflari ve sensor isaretleri degisir (zayif ekran kartinda da akici)
 const lang = document.documentElement.lang;
 const tour = document.querySelector(".tour");
 const host = tour.querySelector(".tour-stage");
@@ -6,14 +6,14 @@ const steps = [...tour.querySelectorAll(".tour-step")];
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const size = matchMedia("(min-width: 768px)").matches ? "d" : "m";
 
-// Sira: bekleme alani (iki adim), isik, sicaklik, hava, EKG odasi, kapanis
+// Sira: danisma odasi (iki adim), isik, sicaklik, hava, muayene, kapanis
+const names = ["room", "room", "light", "heat", "air", "exam", "night"];
+const marks = [...host.querySelectorAll(".marks")];
 let stills = null;
 const load = () => {
   if (stills) return;
-  stills = Array.from({ length: 7 }, (_, n) => {
-    const label = lang === "en" && n >= 2 && n <= 4 ? "-en" : ""; // oda etiketli sahnelerin Ingilizcesi ayri
-    const file = n < 2 ? "rooms/0-2" : n === 5 ? "rooms/1-3" : `tour/${size}${n}${label}`;
-    const img = Object.assign(new Image(), { src: new URL(`${file}.webp`, import.meta.url).href, alt: "", className: "tour-still" });
+  stills = names.map((name) => {
+    const img = Object.assign(new Image(), { src: new URL(`tour/${size}-${name}.webp`, import.meta.url).href, alt: "", className: "tour-still" });
     host.append(img);
     img.decode().catch(() => {}); // gecis aninda takilmasin
     return img;
@@ -35,7 +35,7 @@ function paint() {
   const at = progress(), n = Math.max(0, Math.min(Math.floor(at), steps.length - 1));
   steps.forEach((s, k) => s.classList.toggle("on", k === n));
   if (!stills) return;
-  host.classList.toggle("marked", n < 2);
+  marks.forEach((list, k) => list.classList.toggle("on", k === Math.max(0, n - 1)));
   if (n === shown) return;
   // Ayni gorseli paylasan adimlar arasinda gecis efekti oynamaz
   const same = (shown === 0 && n === 1) || (shown === 1 && n === 0);

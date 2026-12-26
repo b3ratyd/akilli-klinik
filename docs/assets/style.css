@@ -662,14 +662,11 @@ dialog p { margin-block: var(--s2); font: var(--label); }
 /* Teknoloji girisi: odadaki cihaz isaretleri (gorselle ayni 3:2 kirpma) */
 .marks { display: none; }
 @media (min-width: 1024px) {
-  .marks { display: block; position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: max(100%, 150svh); aspect-ratio: 3 / 2; z-index: 1; opacity: 0; transition: opacity .5s; pointer-events: none; }
-  .marked .marks { opacity: 1; }
+  .marks { display: block; position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: max(100%, 177.78svh); aspect-ratio: 16 / 9; z-index: 1; opacity: 0; transition: opacity .5s; pointer-events: none; }
+  .marks.on { opacity: 1; }
   .marks li { position: absolute; display: flex; align-items: center; gap: var(--s1); translate: -8px -50%; font: var(--label); color: var(--text); white-space: nowrap; }
   .marks li::before { content: ""; width: 16px; height: 16px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 0 8px var(--halo); }
-  .marks li { text-shadow: 0 1px 6px var(--ink), 0 0 2px var(--ink); }
-  .marks li:nth-child(1) { left: 78%; top: 17%; }
-  .marks li:nth-child(2) { left: 61%; top: 40%; }
-  .marks li:nth-child(3) { left: 77%; top: 63%; }
+  .marks li { padding: 6px 14px 6px 8px; border-radius: 99px; background: var(--bar-bg); border: 1px solid var(--line); }
 }
 body:has(.tour) .header .wrap { background: var(--bar-bg); border-color: var(--line); }
 

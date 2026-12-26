@@ -2,24 +2,26 @@
 import { button, band } from "./ui.mjs";
 import { FLOORS } from "../docs/assets/data.js";
 
+const SPOTS = [[[68,22],[73,49],[44,62]],[[53,15],[61,66]],[[41,36],[66,66]],[[52,22],[69,50]],[[29,30],[72,31]],[[51,61],[70,80]]]; // isaret konumlari (% sol, % ust), foto sirasiyla
+
 export const techText = {
   tr: {
-    marks: ["Klima", "Sensör paneli", "Hava temizleyici"],
-    title: "Akıllı sistemler: sensörler ve otomasyon | Akıllı Klinik", description: "Akıllı Klinik nasıl ölçer, nasıl karar verir? Işık, sıcaklık, hava ve güvenlik sistemlerini 3B binada adım adım gezin.",
-    h1: "Bina kendini dinler, siz karar verirsiniz.", lead: "Aşağı kaydırın. Önce odadaki sensör ve cihazları, sonra ışık, ısı ve hava haritalarını göreceksiniz.",
-    stageAlt: "Sensörleri işaretlenmiş klinik odası ve kaydırdıkça değişen ölçüm haritaları",
+    marks: [["Işık · %80","İklim sensörü · 22,4 °C","Hareket sensörü: oda dolu"],["Tavan ışığı · %60","Hareket: oda dolu"],["Pencere: kapalı","Oda 22,8 °C · hedef 22"],["Havalandırma · %40","CO₂ 910 ppm"],["Tansiyon ölçer","Hasta ekranı: hazır"],["Işıklar kapalı","Isıtma 18 °C · giriş kilitli"]],
+    title: "Akıllı sistemler: sensörler ve otomasyon | Akıllı Klinik", description: "Akıllı Klinik nasıl ölçer, nasıl karar verir? Işık, sıcaklık, hava ve güvenlik sistemlerini oda oda gezin.",
+    h1: "Bina kendini dinler, siz karar verirsiniz.", lead: "Aşağı kaydırın. Işığın, ısının, havanın ve güvenliğin her odada nasıl yönetildiğini göreceksiniz.",
+    stageAlt: "Kaydırdıkça değişen klinik odaları ve üzerlerinde sensör değerleri",
     steps: [
       ["Sekiz oda, tek ağ", "Her odada küçük bir sensör kutusu var. Isıyı, nemi, havayı ve hareketi ölçer; hepsi binadaki tek bir merkeze bağlanır.", "8 oda", "24 sensör"],
-      ["Işık doluluğa uyar", "Boş oda karanlıkta kalır, hasta girince yanar. Zemin katta şu an yalnızca kullanılan odalar aydınlık.", "%31", "daha az aydınlatma (temsili)"],
-      ["Isı oda oda görünür", "Sıcaklık haritasında soğuk oda mavimsi, sıcak oda kırmızıya yakın durur. Hedefi değiştirince renk de değişir.", "17–28 °C", "ayar aralığı"],
+      ["Işık doluluğa uyar", "Boş oda karanlıkta kalır, hasta girince yanar. Oda boşalınca ışık kendiliğinden söner.", "%31", "daha az aydınlatma (temsili)"],
+      ["Isı oda oda görünür", "Her odanın sıcaklığını ayrı görür, hedefi tek dokunuşla değiştirirsiniz.", "17–28 °C", "ayar aralığı"],
       ["Hava ağırlaşmadan yenilenir", "Bekleme alanı kalabalıklaştıkça CO₂ yükselir. Sınır aşılmadan fan devreye girer, siz fark etmezsiniz.", "1.000 ppm", "uyarı sınırı"],
-      ["Odanın içinden bakın", "EKG odasında cihazlar, perde, ışık ve hava temizleyici aynı karttan yönetilir. Panelde her odaya böyle girebilirsiniz.", "6 ayar", "her odada"],
+      ["Odanın içinden bakın", "Muayene odasında cihazlar, perde, ışık ve hava temizleyici aynı karttan yönetilir. Panelde her odaya böyle girebilirsiniz.", "6 ayar", "her odada"],
       ["Kapanışta tek dokunuş", "Işıklar söner, ısıtma 18 °C'ye iner, giriş kilitlenir. Aşı dolabı ve kilit gece boyunca izlenmeye devam eder.", "1 dokunuş", "tüm bina"],
     ],
     ruleTitle: "Kuralı kendiniz deneyin", ruleLead: "Bir ölçüm sensörden cihaza saniyeler içinde ulaşır. CO₂ değerini değiştirin, sistemin ne yapacağını görün.",
     co2: "Odada ölçülen CO₂", chain: ["Sensör ölçer", "Merkez karşılaştırır", "Fan çalışır", "Siz haberdar olursunuz"],
     rule: { good: ["Sınırın altında", "Kapalı", "Bildirim yok"], mid: ["Sınıra yaklaşıyor", "%40 hız", "Panelde not"], bad: ["Sınır aşıldı", "%90 hız", "Asistan uyarır"] },
-    tableTitle: "Neyi, ne sıklıkta ölçüyoruz?", tableNote: "Değerler bu ders projesi için hazırlanmış temsili teknik bilgilerdir.",
+    tableTitle: "Neyi, ne sıklıkta ölçüyoruz?", tableNote: "Değerler ve oda fotoğrafları bu ders projesi için temsilidir.",
     head: ["Sensör", "Ölçtüğü", "Sıklık", "Sınır aşılınca"],
     rows: [["İklim", "Sıcaklık ve nem", "30 saniye", "Klima hedefe döner"], ["Hava", "CO₂", "30 saniye", "Fan açılır"], ["Hareket", "Doluluk", "Anlık", "Işık yanar ya da söner"], ["Soğuk zincir", "Aşı dolabı ısısı", "10 saniye", "Size ve hemşireye bildirim"], ["Kapı", "Açık, kapalı, kilitli", "Anlık", "Mesai dışında uyarı"], ["Stok", "Ürün adedi", "Her kullanımda", "Sipariş önerisi"]],
     safeTitle: "Kontrol sizde kalır",
@@ -27,22 +29,22 @@ export const techText = {
     bandTitle: "Şimdi sıra sizde.", bandText: "Aynı bina panelde sizi bekliyor. Işığını kapatın, odasına girin, siparişini verin.", demo: "Paneli dene", talk: "Görüşme iste",
   },
   en: {
-    marks: ["Air conditioner", "Sensor panel", "Air purifier"],
-    title: "Smart systems: sensors and automation | Akıllı Klinik", description: "How does Akıllı Klinik measure and decide? Explore the light, heat, air and security systems step by step in a 3D building.",
-    h1: "The building listens. You decide.", lead: "Scroll down. First the sensors and devices in a room, then the light, heat and air maps.",
-    stageAlt: "A clinic room with its sensors marked, followed by measurement maps as you scroll",
+    marks: [["Light · 80%","Climate sensor · 22.4 °C","Motion sensor: occupied"],["Ceiling light · 60%","Motion: occupied"],["Window: closed","Room 22.8 °C · target 22"],["Ventilation · 40%","CO₂ 910 ppm"],["Blood pressure monitor","Patient screen: ready"],["Lights off","Heating 18 °C · entrance locked"]],
+    title: "Smart systems: sensors and automation | Akıllı Klinik", description: "How does Akıllı Klinik measure and decide? Explore the light, heat, air and security systems room by room.",
+    h1: "The building listens. You decide.", lead: "Scroll down. See how light, heat, air and security are managed in every room.",
+    stageAlt: "Clinic rooms that change as you scroll, with sensor readings on them",
     steps: [
       ["Eight rooms, one network", "Every room has a small sensor box. It measures heat, humidity, air and movement, and all of them report to one hub in the building.", "8 rooms", "24 sensors"],
-      ["Light follows people", "An empty room stays dark and lights up when a patient walks in. On the ground floor only the rooms in use are lit right now.", "31%", "less lighting (illustrative)"],
-      ["See heat room by room", "On the temperature map a cool room looks bluish and a warm one leans to red. Change the target and the colour follows.", "17–28 °C", "setting range"],
+      ["Light follows people", "An empty room stays dark and lights up when a patient walks in. When the room empties, the light goes off by itself.", "31%", "less lighting (illustrative)"],
+      ["See heat room by room", "You see each room's temperature separately and change its target with one tap.", "17–28 °C", "setting range"],
       ["Fresh air before it gets stuffy", "CO₂ climbs as the waiting area fills. The fan starts before the limit is passed and you never notice.", "1,000 ppm", "alert limit"],
-      ["Look from inside the room", "In the ECG room, devices, blinds, light and air purifier share one card. You can step into every room like this in the dashboard.", "6 settings", "in every room"],
+      ["Look from inside the room", "In the examination room, devices, blinds, light and air purifier share one card. You can step into every room like this in the dashboard.", "6 settings", "in every room"],
       ["One tap to close", "Lights go out, heating drops to 18 °C and the entrance locks. The vaccine fridge and lock stay monitored all night.", "1 tap", "whole building"],
     ],
     ruleTitle: "Try the rule yourself", ruleLead: "A reading travels from sensor to device in seconds. Change the CO₂ value and see what the system would do.",
     co2: "CO₂ measured in the room", chain: ["Sensor measures", "Hub compares", "Fan responds", "You are informed"],
     rule: { good: ["Below the limit", "Off", "No notification"], mid: ["Getting close", "40% speed", "Note on the panel"], bad: ["Limit passed", "90% speed", "Assistant alerts you"] },
-    tableTitle: "What we measure and how often", tableNote: "These are illustrative specifications prepared for this course project.",
+    tableTitle: "What we measure and how often", tableNote: "Readings and room photos are illustrative, prepared for this course project.",
     head: ["Sensor", "Measures", "Interval", "Past the limit"],
     rows: [["Climate", "Temperature, humidity", "30 seconds", "AC returns to target"], ["Air", "CO₂", "30 seconds", "Fan starts"], ["Motion", "Occupancy", "Instant", "Light goes on or off"], ["Cold chain", "Vaccine fridge temperature", "10 seconds", "You and the nurse are notified"], ["Door", "Open, closed, locked", "Instant", "After-hours alert"], ["Stock", "Item count", "On every use", "Order suggestion"]],
     safeTitle: "You stay in control",
@@ -54,7 +56,7 @@ export const techText = {
 export function techPage(lang, root, links) {
   const t = techText[lang], i = lang === "tr" ? 0 : 1;
   const names = FLOORS.map((f) => f.rooms.map((r) => r[i]));
-  return `<section class="tour" data-names='${JSON.stringify(names)}'><div class="tour-stage" role="img" aria-label="${t.stageAlt}"><img src="${root}assets/rooms/0-2.webp" alt="" width="1440" height="960" fetchpriority="high"><ul class="marks">${t.marks.map((m) => `<li>${m}</li>`).join("")}</ul></div>
+  return `<section class="tour" data-names='${JSON.stringify(names)}'><div class="tour-stage" role="img" aria-label="${t.stageAlt}"><picture><source media="(max-width: 767px)" srcset="${root}assets/tour/m-room.webp" width="720" height="1280"><img src="${root}assets/tour/d-room.webp" alt="" width="1920" height="1080" fetchpriority="high"></picture>${t.marks.map((g, k) => `<ul class="marks${k ? "" : " on"}">${g.map((m, j) => `<li style="left:${SPOTS[k][j][0]}%;top:${SPOTS[k][j][1]}%">${m}</li>`).join("")}</ul>`).join("")}</div>
 <div class="wrap tour-steps"><div class="tour-step tour-intro" data-step="0"><h1>${t.h1}</h1><p>${t.lead}</p></div>
 ${t.steps.map(([h, p, big, small], n) => `<article class="tour-step" data-step="${n + 1}"><div class="glass"><h2>${h}</h2><p>${p}</p><p class="readout">${big} <small>${small}</small></p></div></article>`).join("\n")}</div></section>
 
