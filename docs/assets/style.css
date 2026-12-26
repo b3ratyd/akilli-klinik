@@ -48,7 +48,7 @@ img, canvas { max-width: 100%; display: block; }
 .step b { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--accent); color: var(--on-accent); margin-bottom: var(--s2); }
 .hero-bg { background: var(--glow); }
 .turn button:hover, .burger:hover, .roomlist button:hover { border-color: var(--accent); color: var(--accent); }
-.modes button:hover, .drop > button:hover { color: var(--accent); }
+.modes button:hover { color: var(--accent); }
 .hero { position: relative; background: var(--soft); }
 .hero img { width: 100%; height: auto; }
 .hero-text { padding-block: var(--s4); }
@@ -123,16 +123,6 @@ dd { font-weight: 700; text-align: right; }
 .stock { display: grid; gap: var(--s2); }
 
 /* Akilli Klinik acilir menusu */
-.drop > button { display: flex; align-items: center; justify-content: space-between; gap: var(--s1); width: 100%; min-height: 48px; background: none; border: 0; color: var(--text); font: 700 1.125rem var(--font-body); cursor: pointer; }
-.drop > button::after { content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
-.drop.open > button::after { transform: translateY(2px) rotate(225deg); }
-.drop > button.current { color: var(--accent); }
-.js .nav .drop > ul { display: none; }
-.js .nav .drop.open > ul { display: grid; }
-.nav .drop > ul { gap: 4px; padding: var(--s1); background: var(--soft); border-radius: var(--r2); }
-.nav .drop ul a { display: grid; align-content: center; min-height: 56px; padding: var(--s1) var(--s2); border-radius: var(--r1); }
-.nav .drop ul a:hover { background: var(--card); color: var(--accent); }
-.nav .drop ul span { font: var(--small); color: var(--muted); }
 
 /* Oda yonetimi */
 .map { display: grid; gap: var(--s2); align-content: start; }
@@ -224,12 +214,8 @@ input, textarea { width: 100%; min-height: 48px; padding: var(--s1) var(--s2); b
   .section { padding-block: var(--s6); }
   .burger { display: none; }
   .nav, .js .nav { display: block; width: auto; }
-  .nav > ul { flex-direction: row; gap: var(--s3); padding: 0; }
-  .drop { position: relative; }
-  .nav .drop > ul { position: absolute; top: calc(100% + 8px); left: 50%; width: 560px; translate: -50% 0; grid-template-columns: 1fr 1fr; padding: var(--s2); background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-lift); }
-  .nav .drop ul a:hover { background: var(--soft); }
-  .js .nav .drop:hover > ul { display: grid; }
-  .drop::after { content: ""; position: absolute; inset: 100% 0 auto; height: 10px; }
+  .nav, .js .nav { display: contents; }
+  .nav .main { flex-direction: row; gap: var(--s3); padding: 0; }
   .team { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid--12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   .col-4 { grid-column: span 4; }
@@ -273,3 +259,18 @@ h1, h2, h3 { text-wrap: balance; }
 ::selection { background: var(--accent); color: var(--on-accent); }
 input, textarea { caret-color: var(--accent); accent-color: var(--accent); }
 .sensors, .stat strong, .bars strong, .roomlist span { font-variant-numeric: tabular-nums; }
+
+/* Panel bolumleri: mobilde menu icinde baslikli liste, genis ekranda ikinci satir */
+.sub p { padding-block: var(--s2) var(--s1); border-top: 1px solid var(--line); font: var(--small); color: var(--muted); }
+.view { scroll-margin-top: 160px; }
+.nav a[data-current] { color: var(--accent); }
+@media (min-width: 1024px) {
+  .sub { display: flex; align-items: center; gap: var(--s3); width: 100%; border-top: 1px solid var(--line); }
+  .sub p { padding: 0; border: 0; }
+  .sub ul { flex-direction: row; gap: var(--s4); padding: 0; }
+  .sub a { font-weight: 400; min-height: 44px; border-bottom: 3px solid transparent; border-top: 3px solid transparent; }
+  .sub a:hover { color: var(--accent); }
+  .sub a[data-current] { border-bottom-color: var(--accent); font-weight: 700; }
+  .tabs { display: none; }
+}
+@media (max-width: 1023px) { .nav.open { max-height: calc(100dvh - 80px); overflow-y: auto; } }

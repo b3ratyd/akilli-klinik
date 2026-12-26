@@ -18,14 +18,8 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && nav.classList.contains("open")) { setMenu(false); burger.focus(); }
 });
 
-// Akilli Klinik acilir menusu
-const drop = one(".drop");
-const dropButton = drop.querySelector("button");
-const setDrop = (open) => { drop.classList.toggle("open", open); dropButton.setAttribute("aria-expanded", String(open)); };
-dropButton.addEventListener("click", () => setDrop(!drop.classList.contains("open")));
-drop.addEventListener("click", (e) => { if (e.target.closest("a")) { setDrop(false); setMenu(false); } });
-document.addEventListener("click", (e) => { if (!drop.contains(e.target)) setDrop(false); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && drop.classList.contains("open")) { setDrop(false); dropButton.focus(); } });
+// Ust menudeki panel bolumune tiklayinca mobil menu kapanir
+all("[data-section]").forEach((a) => a.addEventListener("click", () => setMenu(false)));
 
 // Klinigin durumu; 3D sahne yuklenince buradan beslenir
 const state = {
@@ -176,7 +170,9 @@ if (panel) {
     if (t === tab) langLink.href = langPage + "#" + t.dataset.other; // dil degisince ayni bolum acilir
     t.setAttribute("aria-selected", String(t === tab));
     t.tabIndex = t === tab ? 0 : -1;
-    document.getElementById(t.getAttribute("aria-controls")).hidden = t !== tab;
+    const id = t.getAttribute("aria-controls");
+    document.getElementById(id).hidden = t !== tab;
+    one(`[data-section="${id}"]`)?.toggleAttribute("data-current", t === tab);
   });
   tabs.forEach((tab, i) => {
     tab.addEventListener("click", () => show(tab));
@@ -190,7 +186,7 @@ if (panel) {
   });
   const fromHash = () => tabs.find((t) => t.getAttribute("aria-controls") === location.hash.slice(1));
   show(fromHash() || tabs[0]);
-  addEventListener("hashchange", () => { const tab = fromHash(); if (tab) { show(tab); tab.scrollIntoView(); setMenu(false); } });
+  addEventListener("hashchange", () => { const tab = fromHash(); if (tab) { show(tab); document.getElementById(tab.getAttribute("aria-controls")).scrollIntoView(); setMenu(false); } });
 
   const log = (message) => {
     const item = document.createElement("li");

@@ -10,7 +10,7 @@ import { writePortraits } from "./portraits.mjs";
 writePortraits();
 for (const lang of ["tr", "en"]) {
   content[lang].doctors = doctorsText[lang];
-  content[lang].nav.doctors = lang === "tr" ? "Doktorlar" : "Doctors";
+  content[lang].nav.doctors = lang === "tr" ? "Kadromuz" : "Our team";
 }
 
 const SITE = "https://b3ratyd.github.io/akilli-klinik/";
@@ -20,24 +20,24 @@ const path = (lang, key) => (lang === "en" ? "en/" : "") + (key === "home" ? "" 
 
 /* ---- Bilesenler ---- */
 const menu = {
-  tr: { label: "Yönetim Paneli", items: [["Klinik", "3D odalar: ışık, sıcaklık, hava", "klinik"], ["Doktorlar", "Kim müsait, kim muayenede", "doktorlar"], ["Hastalar", "Hızlı arama ve hasta dosyası", "hastalar"], ["Muayeneler", "Günün akışını yönetin", "muayeneler"], ["Finans", "Maaş ve gelir özeti", "finans"], ["Akıllı Sistemler", "Sıra, aşı dolabı, stok, bakım", "sistemler"]] },
-  en: { label: "Dashboard", items: [["Clinic", "3D rooms: light, temperature, air", "clinic"], ["Doctors", "Who is free, who is busy", "doctors"], ["Patients", "Quick search and patient files", "patients"], ["Examinations", "Run the day's flow", "exams"], ["Finance", "Salary and income summary", "finance"], ["Smart Systems", "Queue, vaccine fridge, stock, service", "systems"]] },
+  tr: { label: "Yönetim paneli", items: [["Klinik", "klinik"], ["Doktorlar", "doktorlar"], ["Hastalar", "hastalar"], ["Muayeneler", "muayeneler"], ["Finans", "finans"], ["Akıllı Sistemler", "sistemler"]] },
+  en: { label: "Dashboard", items: [["Clinic", "clinic"], ["Doctors", "doctors"], ["Patients", "patients"], ["Examinations", "exams"], ["Finance", "finance"], ["Smart Systems", "systems"]] },
 };
 const header = (lang, key, root) => {
   const t = content[lang];
   const other = lang === "tr" ? "en" : "tr";
   const link = (k) => `<li><a href="${root}${path(lang, k)}"${k === key ? ' aria-current="page"' : ""}>${t.nav[k]}</a></li>`;
   const m = menu[lang];
-  const drop = `<li class="drop"><button type="button" aria-expanded="false" aria-controls="panel-menu"${key === "demo" ? ' class="current"' : ""}>${m.label}</button>
-<ul id="panel-menu">${m.items.map(([name, text, id]) => `<li><a href="${root}${path(lang, "demo")}#${id}"><strong>${name}</strong><span>${text}</span></a></li>`).join("")}</ul></li>`;
+  const sections = m.items.map(([name, id]) => `<li><a href="${root}${path(lang, "demo")}#${id}" data-section="${id}">${name}</a></li>`).join("");
   return `<a class="skip" href="#main">${t.skip}</a>
 <header class="header"><div class="wrap">
 <a class="logo" href="${root}${path(lang, "home")}">Akıllı Klinik</a>
 <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="${t.menu}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-<nav class="nav" id="nav" aria-label="${t.menu}"><ul>
-${link("home")}${drop}${link("doctors")}${link("contact")}
+<nav class="nav" id="nav" aria-label="${t.menu}"><ul class="main">
+${link("home")}${link("doctors")}${link("contact")}
 <li><a href="${root}${path(other, key === "notFound" ? "home" : key)}" hreflang="${other}" lang="${other}">${t.switchLang}</a></li>
-</ul></nav>
+</ul>
+<div class="sub"><p id="sub-title">${m.label}</p><ul aria-labelledby="sub-title">${sections}</ul></div></nav>
 </div></header>`;
 };
 
