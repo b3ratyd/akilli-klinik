@@ -1,4 +1,4 @@
-import { FLOORS, DOCTORS, ROOMS, DEVICES, ROOM_KIND } from "./data.js";
+import { FLOORS, DOCTORS, ROOMS, DEVICES, ROOM_KIND, roomCost } from "./data.js";
 import "./smart.js";
 
 const lang = document.documentElement.lang;
@@ -30,7 +30,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && drop.cla
 // Klinigin durumu; 3D sahne yuklenince buradan beslenir
 const state = {
   rooms: ROOMS.map((list) => list.map(([on, level, temp, hum, co2]) => ({ on: !!on, level, temp, target: 22, hum, co2, vent: 0 }))),
-  mode: "light", room: 0, floor: -1, door: false, busy: [], waiting: 4,
+  mode: "light", close: false, room: 0, floor: -1, door: false, busy: [], waiting: 4,
 };
 const shown = () => Math.max(state.floor, 0);
 let clinic = null, loading = null;
@@ -69,11 +69,37 @@ if (stage) {
   all("[data-turn]").forEach((b) => b.addEventListener("click", () => load3d().then((c) => c?.turn(Number(b.dataset.turn)))));
   all("[data-floor]").forEach((b) => b.addEventListener("click", () => selectFloor(Number(b.dataset.floor))));
 }
+const exit = one("[data-exit]");
+const setClose = (close) => { state.close = close; if (exit) exit.hidden = !close; };
+function enterRoom() {
+  if (state.floor < 0) selectFloor(0);
+  setClose(true);
+  load3d().then((c) => c?.enter(shown(), state.room));
+}
+exit?.addEventListener("click", () => selectFloor(shown()));
 function selectFloor(floor) {
+  setClose(false);
   state.floor = floor;
   all("[data-floor]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.floor) === floor)));
   load3d().then((c) => { c?.setFloor(floor); sync(); });
   paintRooms();
+}
+
+const money = (n) => new Intl.NumberFormat(li ? "en-GB" : "tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 0 }).format(n);
+// Finans: isitma ve aydinlatma oda ayarlarindan hesaplanir
+function paintCosts() {
+  const box = one(".expenses");
+  if (!box) return;
+  const sum = { heat: 0, light: 0 };
+  state.rooms.flat().forEach((r) => { const c = roomCost(r.target, r.on, r.level); sum.heat += c.heat; sum.light += c.light; });
+  const total = Number(box.dataset.other) + sum.heat + sum.light;
+  for (const [id, value] of Object.entries(sum)) {
+    const row = box.querySelector(`[data-cost="${id}"]`);
+    row.querySelector("meter").value = value;
+    row.querySelector("strong").textContent = money(value) + " · " + (value / total).toLocaleString(lang, { style: "percent", maximumFractionDigits: 1 });
+  }
+  one("#money-total").textContent = money(total);
+  one("#money-net").textContent = money(Number(box.dataset.income) - total);
 }
 
 // Oda listesi ve secili odanin karti
@@ -115,6 +141,9 @@ function paintRooms() {
   const vent = one("[data-vent-room]");
   vent.disabled = room.vent > 0;
   vent.textContent = room.vent > 0 ? vent.dataset.run : vent.dataset.idle;
+  const cost = roomCost(room.target, room.on, room.level);
+  text("c-heat", money(cost.heat)); text("c-light", money(cost.light));
+  paintCosts();
   const list = DEVICES[ROOM_KIND[f][r]][li].join("|");
   const ul = one("#room-devices");
   if (ul.dataset.list !== list) { ul.dataset.list = list; ul.replaceChildren(...list.split("|").map((d) => Object.assign(document.createElement("li"), { textContent: d }))); }
@@ -196,8 +225,22 @@ if (panel) {
   all("[data-room]").forEach((b) => b.addEventListener("click", () => {
     state.room = Number(b.dataset.room);
     if (state.floor < 0) selectFloor(0);
+    else if (state.close) { paintRooms(); enterRoom(); load3d().then(sync); }
     else { paintRooms(); load3d().then(sync); }
   }));
+  one("[data-enter]").addEventListener("click", () => {
+    enterRoom();
+    stage.scrollIntoView({ block: "center" });
+    load3d().then(sync);
+  });
+  const dialog = one("#zoom");
+  one("[data-zoom]").addEventListener("click", () => {
+    const img = one("#room-img");
+    dialog.querySelector("img").src = img.src;
+    dialog.querySelector("img").alt = img.alt;
+    dialog.querySelector("p").textContent = one("#room-name").textContent + " · " + one("#s-temp").textContent + " · " + one("#s-co2").textContent;
+    dialog.showModal();
+  });
   one("[data-light]").addEventListener("click", (e) => {
     const room = current(), b = e.currentTarget;
     room.on = !room.on;

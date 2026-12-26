@@ -1,4 +1,4 @@
-# Nabız
+# Akıllı Klinik
 
 > Control your clinic's lights, climate, door and appointments remotely from a single screen. Course project with a fictional company.
 

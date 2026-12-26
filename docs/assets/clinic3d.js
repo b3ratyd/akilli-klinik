@@ -380,15 +380,56 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
   board.width = 1024; board.height = 160;
   const b = board.getContext("2d");
   b.fillStyle = "#fbf9f4"; b.fillRect(0, 0, 1024, 160);
-  b.fillStyle = "#0b63bd"; b.font = "700 96px Sora, sans-serif"; b.textAlign = "center"; b.textBaseline = "middle"; b.fillText("NABIZ KLİNİK", 512, 86);
+  b.fillStyle = "#0b63bd"; b.font = "700 96px Sora, sans-serif"; b.textAlign = "center"; b.textBaseline = "middle"; b.fillText("AKILLI KLİNİK", 512, 86);
   const boardMap = new THREE.CanvasTexture(board);
   boardMap.colorSpace = THREE.SRGBColorSpace;
   add(porch, new THREE.PlaneGeometry(3.6, 0.56), new THREE.MeshStandardMaterial({ map: boardMap, roughness: 0.6 }), 0, 2.93, 5.62, false);
+
+  // Oda ici gorunum: tam boy duvarlar, tavan ve pencere yalnizca iceri girince kurulur
+  let close = null, look = 0, lastRooms = null;
+  const shells = new Map();
+  const shell = (f, r) => {
+    const key = f + "-" + r;
+    if (shells.has(key)) return shells.get(key);
+    const [x, z] = SPOTS[r], s = Math.sign(x), g = new THREE.Group();
+    floors[f].group.add(g);
+    const wall = mat(0xf1ede4, { roughness: 0.95 }), accent = mat([0x9dbdb9, 0xd9c6a8, 0xa9bccb, 0xc9d3bf][(f * 2 + r) % 4], { roughness: 0.95 });
+    box(g, 6, 2.9, 0.08, accent, x, 0, z - 1.99, false);
+    box(g, 6, 2.9, 0.08, wall, x, 0, z + 1.99, false);
+    box(g, 0.08, 2.9, 4, wall, x - s * 2.99, 0, z, false);
+    box(g, 0.08, 2.9, 4, wall, x + s * 2.99, 0, z, false);
+    box(g, 6, 0.06, 4, mat(0xfbfaf6, { emissive: 0x555049 }), x, 2.9, z, false);
+    box(g, 0.06, 1.7, 2.8, mat(0xbfe0f2, { emissive: 0x9fcdea, emissiveIntensity: 0.7 }), x + s * 2.93, 0.7, z, false);
+    [-1.4, -0.47, 0.47, 1.4].forEach((d) => box(g, 0.09, 1.78, 0.06, dark, x + s * 2.92, 0.66, z + d, false));
+    [-1.4, 1.4].forEach((d) => box(g, 1.1, 0.03, 0.3, mat(0xffffff, { emissive: 0xfff0d2 }), x + d, 2.87, z, false));
+    shells.set(key, g);
+    return g;
+  };
+  const showClose = () => {
+    floors.forEach((floor, f) => {
+      const here = close && close[0] === f;
+      floor.interior.children.forEach((c) => (c.visible = !here || c === floor.doctors || c === floor.patients));
+      floor.glow.forEach((g, r) => { if (close) { g.inside.visible = here && close[1] === r; g.sprite.visible = false; } });
+    });
+    shells.forEach((g, key) => (g.visible = !!close && key === close.join("-")));
+    const room = close && lastRooms?.[close[0]][close[1]];
+    renderer.toneMappingExposure = room && !room.on ? 0.3 : 0.92;
+    camera.fov = close ? 68 : 30;
+    camera.updateProjectionMatrix();
+  };
 
   // Kamera ve gorunum
   let selected = -1, yaw = 0.6, targetY = 1.4, distance = 32, frame = 0;
   const view = { yaw, targetY, distance };
   const render = () => {
+    if (close) {
+      const [f, r] = close, [x, z] = SPOTS[r], s = Math.sign(x), y = f * H;
+      camera.position.set(x - s * 2.55, y + 1.85, z + 1.7);
+      const angle = Math.atan2(s * 3.1, -2.7) + look;
+      camera.lookAt(camera.position.x + Math.sin(angle) * 4, y + 0.6, camera.position.z + Math.cos(angle) * 4);
+      renderer.render(scene, camera);
+      return;
+    }
     const pitch = selected < 0 ? 0.36 : 0.85;
     const d = view.distance * Math.max(1, 1.35 / camera.aspect);
     camera.position.set(Math.sin(view.yaw) * Math.cos(pitch) * d, view.targetY + Math.sin(pitch) * d, Math.cos(view.yaw) * Math.cos(pitch) * d);
@@ -410,7 +451,18 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
   };
 
   const api = {
+    enter(floor, room) {
+      api.setFloor(floor);
+      close = [floor, room];
+      look = 0;
+      shell(floor, room);
+      floors.forEach((fl, i) => (fl.group.visible = i === floor));
+      showClose();
+      animate();
+    },
     setFloor(index) {
+      close = null;
+      showClose();
       selected = index;
       floors.forEach((floor, i) => {
         floor.group.visible = index < 0 || i <= index;
@@ -426,6 +478,7 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
     },
     // rooms[kat][oda] = { on, level, temp, co2 }; mode: light | temp | air
     setRooms(rooms, mode, active) {
+      lastRooms = rooms;
       rooms.forEach((list, f) => list.forEach((room, r) => {
         const g = floors[f].glow[r];
         const power = room.on ? 0.35 + room.level / 100 : 0;
@@ -439,6 +492,7 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
         floors[f].glass[r].emissiveIntensity = 0.45 * power;
         floors[f].glass[r].color.set(room.on ? 0x8a7a63 : 0x2f4a63);
       }));
+      if (close) showClose();
       animate();
     },
     // doctors: [[kat, oda]], busy: [[kat, oda]], waiting: bekleyen sayisi
@@ -452,7 +506,11 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
       animate();
     },
     setDoor(open) { leaves.forEach((l, i) => (l.position.x = (i ? 1 : -1) * (open ? 1.3 : 0.52))); animate(); },
-    turn(dir) { yaw += dir * Math.PI / 4; animate(); },
+    turn(dir) {
+      if (close) look = Math.min(Math.max(look - dir * 0.35, -0.7), 0.7);
+      else yaw += dir * Math.PI / 4;
+      animate();
+    },
     snapshot() { Object.assign(view, { yaw, targetY, distance }); render(); return renderer.domElement.toDataURL("image/webp", 0.86); },
   };
 
@@ -472,8 +530,8 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
   addEventListener("pointermove", (e) => {
     if (last === null) return;
     moved += Math.abs(last - e.clientX);
-    yaw += (last - e.clientX) / 150;
-    view.yaw = yaw;
+    if (close) look = Math.min(Math.max(look + (e.clientX - last) / 250, -0.7), 0.7);
+    else view.yaw = yaw += (last - e.clientX) / 150;
     last = e.clientX;
     render();
   });
@@ -482,7 +540,7 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
   // Tiklanan oda (bina gorunumunde kat) secilir
   const ray = new THREE.Raycaster();
   renderer.domElement.addEventListener("click", (e) => {
-    if (moved > 6) return;
+    if (moved > 6 || close) return;
     const b = renderer.domElement.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2), camera);
     if (selected < 0) {

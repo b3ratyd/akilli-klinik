@@ -16,6 +16,18 @@ export const DEVICES = {
 };
 export const ROOM_KIND = [["desk", "exam", "lounge", "exam"], ["exam", "desk", "desk", "lounge"]];
 
+// Aylik gelir ve sabit giderler (temsili, TL): [tr, en, tutar]
+export const INCOME = 1150000;
+export const COSTS = [
+  ["Diğer personel", "Other staff", 120000],
+  ["Tedavi ve tıbbi malzeme", "Treatment and medical supplies", 95000],
+  ["Kira", "Rent", 85000],
+  ["Cihaz bakımı", "Device maintenance", 18000],
+  ["Cihazların elektriği", "Equipment electricity", 9500],
+];
+// Bir odanin aylik isitma ve aydinlatma gideri ayarlara gore hesaplanir
+export const roomCost = (target, on, level) => ({ heat: Math.round(1800 + Math.max(0, target - 18) * 450), light: on ? 150 + level * 6 : 0 });
+
 // [ad, brans(tr,en), kat, oda, maas TL, vardiya, deneyim yili]
 export const DOCTORS = [
   ["Dr. Elif Aksoy", ["Dahiliye", "Internal medicine"], 0, 1, 185000, "09:00–17:00", 11],
