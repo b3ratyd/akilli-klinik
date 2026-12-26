@@ -33,6 +33,8 @@ Sitedeki oda fotoğrafları (açılış, oda kartları, Akıllı Sistemler, alt 
 - [Ölçüm cihazları](https://unsplash.com/photos/Wk1iiNtYAvE) · fr0ggy5
 - [Personel odası](https://unsplash.com/photos/8HRlwOui5Ig) · Raphael (Ajani Kamali Akio)
 
+Danışma, bekleme alanı, EKG ve personel odası görselleri yapay zekâ görsel üreticisiyle hazırlandı; gerçek bir yeri veya kişiyi göstermez. Kalan odalar yukarıdaki Unsplash fotoğraflarıdır.
+
 ## Kullanılan yapay zekâ araçları
 Claude Code; arayüz denetimi için `no-ui-slop`, `accessibility-review`, `design-critique`, `ux-copy` ve [impeccable](https://github.com/pbakaus/impeccable) (Apache 2.0) skill'leri (WCAG 2.1 AA: kontrast, klavye odağı, etiketler, dokunma alanı).
 

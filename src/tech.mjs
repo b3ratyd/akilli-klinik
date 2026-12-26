@@ -2,11 +2,11 @@
 import { button, band } from "./ui.mjs";
 import { FLOORS } from "../docs/assets/data.js";
 
-const SPOTS = [[[68,22],[73,49],[44,62]],[[53,15],[61,66]],[[41,36],[66,66]],[[52,22],[69,50]],[[29,30],[72,31]],[[51,61],[70,80]]]; // isaret konumlari (% sol, % ust), foto sirasiyla
+const SPOTS = [[[72,15],[46,53],[80,62]],[[66,14],[84,44]],[[48,45],[84,34]],[[80,14],[68,53]],[[76,48],[27,82]],[[45,18],[62,74]]]; // isaret konumlari (% sol, % ust), foto sirasiyla
 
 export const techText = {
   tr: {
-    marks: [["Işık · %80","İklim sensörü · 22,4 °C","Hareket sensörü: oda dolu"],["Tavan ışığı · %60","Hareket: oda dolu"],["Pencere: kapalı","Oda 22,8 °C · hedef 22"],["Havalandırma · %40","CO₂ 910 ppm"],["Tansiyon ölçer","Hasta ekranı: hazır"],["Işıklar kapalı","Isıtma 18 °C · giriş kilitli"]],
+    marks: [["Işık · %80","Danışma: görevli yerinde","Hareket sensörü: boş"],["Tavan ışığı · %60","Hareket: oda boş"],["Oda 22,8 °C · hedef 22","Pencere: kapalı"],["Havalandırma · %40","CO₂ 910 ppm"],["EKG cihazı: hazır","Boy ve kilo: hazır"],["Işıklar kapalı","Isıtma 18 °C · giriş kilitli"]],
     title: "Akıllı sistemler: sensörler ve otomasyon | Akıllı Klinik", description: "Akıllı Klinik nasıl ölçer, nasıl karar verir? Işık, sıcaklık, hava ve güvenlik sistemlerini oda oda gezin.",
     h1: "Bina kendini dinler, siz karar verirsiniz.", lead: "Aşağı kaydırın. Işığın, ısının, havanın ve güvenliğin her odada nasıl yönetildiğini göreceksiniz.",
     stageAlt: "Kaydırdıkça değişen klinik odaları ve üzerlerinde sensör değerleri",
@@ -29,7 +29,7 @@ export const techText = {
     bandTitle: "Şimdi sıra sizde.", bandText: "Aynı bina panelde sizi bekliyor. Işığını kapatın, odasına girin, siparişini verin.", demo: "Paneli dene", talk: "Görüşme iste",
   },
   en: {
-    marks: [["Light · 80%","Climate sensor · 22.4 °C","Motion sensor: occupied"],["Ceiling light · 60%","Motion: occupied"],["Window: closed","Room 22.8 °C · target 22"],["Ventilation · 40%","CO₂ 910 ppm"],["Blood pressure monitor","Patient screen: ready"],["Lights off","Heating 18 °C · entrance locked"]],
+    marks: [["Light · 80%","Reception: staffed","Motion sensor: clear"],["Ceiling light · 60%","Motion: room empty"],["Room 22.8 °C · target 22","Window: closed"],["Ventilation · 40%","CO₂ 910 ppm"],["ECG machine: ready","Height and weight: ready"],["Lights off","Heating 18 °C · entrance locked"]],
     title: "Smart systems: sensors and automation | Akıllı Klinik", description: "How does Akıllı Klinik measure and decide? Explore the light, heat, air and security systems room by room.",
     h1: "The building listens. You decide.", lead: "Scroll down. See how light, heat, air and security are managed in every room.",
     stageAlt: "Clinic rooms that change as you scroll, with sensor readings on them",
