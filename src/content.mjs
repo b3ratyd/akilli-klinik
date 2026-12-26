@@ -8,7 +8,7 @@ export const content = {
     planAlt: "Dört odalı klinik planı",
     rooms: { r1: "Muayene 1", r2: "Muayene 2", wait: "Bekleme", office: "Ofis" },
     home: {
-      title: "Nabız | Akıllı klinik yönetim sistemi",
+      title: "Akıllı Klinik | Klinik yönetim sistemi",
       description: "Kliniğinizin ışıklarını, klimasını, kapısını ve randevularını tek ekrandan uzaktan yönetin.",
       h1: "Kliniğiniz cebinizde.",
       lead: "Işık, klima, kapı ve randevu durumunu nerede olursanız olun tek ekrandan yönetin.",
@@ -31,7 +31,7 @@ export const content = {
       bandText: "Oda sayınızı yazın, size uygun kurulumu anlatalım.",
     },
     demo: {
-      title: "Canlı demo | Nabız",
+      title: "Canlı demo | Akıllı Klinik",
       description: "Temsili klinikte odaları, doktorları, hastaları ve muayeneleri tek panelden deneyin.",
       h1: "Canlı demo",
       lead: "Muayene başlatın, ışıkları yönetin ve kliniğin anlık durumunu izleyin. Bu demo temsilidir.",
@@ -44,7 +44,7 @@ export const content = {
       warmer: "Sıcaklığı artır",
     },
     contact: {
-      title: "İletişim ve demo talebi | Nabız",
+      title: "İletişim ve demo talebi | Akıllı Klinik",
       description: "Akıllı klinik sistemi için demo talep edin.",
       h1: "Demo talep edin",
       lead: "Formu doldurun, kliniğinize uygun kurulumu konuşalım.",
@@ -56,9 +56,9 @@ export const content = {
       errors: { name: "Lütfen adınızı yazın.", email: "Geçerli bir e-posta adresi yazın.", message: "Lütfen bir mesaj yazın.", consent: "Devam etmek için onay verin." },
       success: "Teşekkürler, talebiniz alındı. (Demo form: veri gönderilmez.)",
       infoTitle: "İletişim bilgileri",
-      info: ["Telefon: 0 (212) 000 00 00", "E-posta: info@nabiz.example", "Adres: İstanbul (temsili)"],
+      info: ["Telefon: 0 (212) 000 00 00", "E-posta: info@akilliklinik.example", "Adres: İstanbul (temsili)"],
     },
-    notFound: { title: "Sayfa bulunamadı | Nabız", description: "Aradığınız sayfa bulunamadı.", h1: "404: Bu odanın ışığı kapalı", lead: "Aradığınız sayfa taşınmış ya da hiç var olmamış.", back: "Ana sayfaya dön" },
+    notFound: { title: "Sayfa bulunamadı | Akıllı Klinik", description: "Aradığınız sayfa bulunamadı.", h1: "404: Bu odanın ışığı kapalı", lead: "Aradığınız sayfa taşınmış ya da hiç var olmamış.", back: "Ana sayfaya dön" },
   },
   en: {
     skip: "Skip to content",
@@ -69,7 +69,7 @@ export const content = {
     planAlt: "Clinic floor plan with four rooms",
     rooms: { r1: "Exam 1", r2: "Exam 2", wait: "Waiting", office: "Office" },
     home: {
-      title: "Nabız | Smart clinic management system",
+      title: "Akıllı Klinik | Smart clinic management system",
       description: "Control your clinic's lights, climate, door and appointments remotely from a single screen.",
       h1: "Your clinic in your pocket.",
       lead: "Manage lights, climate, door and appointment status from one screen, wherever you are.",
@@ -92,7 +92,7 @@ export const content = {
       bandText: "Tell us how many rooms you have and we will explain the right setup.",
     },
     demo: {
-      title: "Live demo | Nabız",
+      title: "Live demo | Akıllı Klinik",
       description: "Try rooms, doctors, patients and examinations in one sample clinic panel.",
       h1: "Live demo",
       lead: "Start an examination, control the lights and watch the clinic live. This demo is illustrative.",
@@ -105,7 +105,7 @@ export const content = {
       warmer: "Raise temperature",
     },
     contact: {
-      title: "Contact and demo request | Nabız",
+      title: "Contact and demo request | Akıllı Klinik",
       description: "Request a demo of the smart clinic system.",
       h1: "Request a demo",
       lead: "Fill in the form and let's talk about the right setup for your clinic.",
@@ -117,8 +117,8 @@ export const content = {
       errors: { name: "Please enter your name.", email: "Enter a valid email address.", message: "Please write a message.", consent: "Please give consent to continue." },
       success: "Thank you, your request was received. (Demo form: no data is sent.)",
       infoTitle: "Contact details",
-      info: ["Phone: +90 212 000 00 00", "Email: info@nabiz.example", "Address: Istanbul (fictional)"],
+      info: ["Phone: +90 212 000 00 00", "Email: info@akilliklinik.example", "Address: Istanbul (fictional)"],
     },
-    notFound: { title: "Page not found | Nabız", description: "The page you are looking for could not be found.", h1: "404: The lights are off in this room", lead: "The page you want has moved or never existed.", back: "Back to home" },
+    notFound: { title: "Page not found | Akıllı Klinik", description: "The page you are looking for could not be found.", h1: "404: The lights are off in this room", lead: "The page you want has moved or never existed.", back: "Back to home" },
   },
 };

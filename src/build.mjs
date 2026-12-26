@@ -20,8 +20,8 @@ const path = (lang, key) => (lang === "en" ? "en/" : "") + (key === "home" ? "" 
 
 /* ---- Bilesenler ---- */
 const menu = {
-  tr: { label: "Akıllı Klinik", items: [["Klinik", "3D odalar: ışık, sıcaklık, hava", "klinik"], ["Doktorlar", "Kim müsait, kim muayenede", "doktorlar"], ["Hastalar", "Hızlı arama ve hasta dosyası", "hastalar"], ["Muayeneler", "Günün akışını yönetin", "muayeneler"], ["Finans", "Maaş ve gelir özeti", "finans"], ["Akıllı Sistemler", "Sıra, aşı dolabı, stok, bakım", "sistemler"]] },
-  en: { label: "Smart Clinic", items: [["Clinic", "3D rooms: light, temperature, air", "clinic"], ["Doctors", "Who is free, who is busy", "doctors"], ["Patients", "Quick search and patient files", "patients"], ["Examinations", "Run the day's flow", "exams"], ["Finance", "Salary and income summary", "finance"], ["Smart Systems", "Queue, vaccine fridge, stock, service", "systems"]] },
+  tr: { label: "Yönetim Paneli", items: [["Klinik", "3D odalar: ışık, sıcaklık, hava", "klinik"], ["Doktorlar", "Kim müsait, kim muayenede", "doktorlar"], ["Hastalar", "Hızlı arama ve hasta dosyası", "hastalar"], ["Muayeneler", "Günün akışını yönetin", "muayeneler"], ["Finans", "Maaş ve gelir özeti", "finans"], ["Akıllı Sistemler", "Sıra, aşı dolabı, stok, bakım", "sistemler"]] },
+  en: { label: "Dashboard", items: [["Clinic", "3D rooms: light, temperature, air", "clinic"], ["Doctors", "Who is free, who is busy", "doctors"], ["Patients", "Quick search and patient files", "patients"], ["Examinations", "Run the day's flow", "exams"], ["Finance", "Salary and income summary", "finance"], ["Smart Systems", "Queue, vaccine fridge, stock, service", "systems"]] },
 };
 const header = (lang, key, root) => {
   const t = content[lang];
@@ -32,7 +32,7 @@ const header = (lang, key, root) => {
 <ul id="panel-menu">${m.items.map(([name, text, id]) => `<li><a href="${root}${path(lang, "demo")}#${id}"><strong>${name}</strong><span>${text}</span></a></li>`).join("")}</ul></li>`;
   return `<a class="skip" href="#main">${t.skip}</a>
 <header class="header"><div class="wrap">
-<a class="logo" href="${root}${path(lang, "home")}">Nabız</a>
+<a class="logo" href="${root}${path(lang, "home")}">Akıllı Klinik</a>
 <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="${t.menu}">☰</button>
 <nav class="nav" id="nav" aria-label="${t.menu}"><ul>
 ${link("home")}${drop}${link("doctors")}${link("contact")}
@@ -98,7 +98,7 @@ function layout(lang, key) {
   // 404 her derinlikte acilabildigi icin tam yol kullanir
   const root = key === "notFound" ? new URL(SITE).pathname : lang === "en" ? "../" : "./";
   const url = SITE + path(lang, key);
-  const schema = { "@context": "https://schema.org", "@type": "Organization", name: "Nabız", url: SITE, description: content[lang].home.description };
+  const schema = { "@context": "https://schema.org", "@type": "Organization", name: "Akıllı Klinik", url: SITE, description: content[lang].home.description };
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -148,5 +148,5 @@ ${urls.map((u) => `<url><loc>${u}</loc></url>`).join("\n")}
 </urlset>
 `);
 writeFileSync(new URL("robots.txt", out), `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
-writeFileSync(new URL("llms.txt", out), `# Nabız\n\n> ${content.en.home.description} Course project with a fictional company.\n\n## Pages\n${urls.map((u) => `- ${u}`).join("\n")}\n`);
+writeFileSync(new URL("llms.txt", out), `# Akıllı Klinik\n\n> ${content.en.home.description} Course project with a fictional company.\n\n## Pages\n${urls.map((u) => `- ${u}`).join("\n")}\n`);
 console.log("Tamam:", urls.length + 2, "sayfa");
