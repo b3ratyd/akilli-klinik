@@ -648,3 +648,12 @@ dialog p { margin-block: var(--s2); font: var(--label); }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .tour-step { min-height: 100vh; }
 }
+
+/* Kisa ekranda yan menu tamamen sigsin */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .tabs { top: 88px; max-height: calc(100vh - 96px); }
+  .tabs button { min-height: 46px; gap: 1px; padding-block: 2px; line-height: 1.1; }
+  .tabs button svg { width: 18px; height: 18px; }
+}
+/* Acik mobil menunun arkasi gorunmesin */
+@media (max-width: 1023px) { .header .wrap:has(.nav.open) { background: var(--surface); } }
