@@ -457,7 +457,7 @@ initAssistant({
   setDoor: (open) => { if (lockDoor) lockDoor(open); else { state.door = open; syncPeople(); } },
 });
 
-// Teknoloji sayfasi: kaydirmaya bagli 3B tur
+// Akilli Sistemler sayfasi: kaydirmaya bagli 3B tur
 if (one(".tour")) import("./tour.js");
 
 // 404: odanin isigi

@@ -14,7 +14,7 @@ for (const lang of ["tr", "en"]) {
 
 const SITE = "https://b3ratyd.github.io/akilli-klinik/";
 const out = new URL("../docs/", import.meta.url);
-const files = { home: "index.html", tech: "teknoloji.html", demo: "demo.html", contact: "iletisim.html", notFound: "404.html" };
+const files = { home: "index.html", tech: "akilli-sistemler.html", demo: "demo.html", contact: "iletisim.html", notFound: "404.html" };
 const path = (lang, key) => (lang === "en" ? "en/" : "") + (key === "home" ? "" : files[key]);
 
 /* ---- Bilesenler ---- */

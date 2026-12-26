@@ -8,7 +8,7 @@ HTML, CSS, JavaScript ve [Three.js](https://threejs.org) (MIT, `docs/assets/vend
 
 ## Sayfalar (TR ve EN)
 - **Ana Sayfa:** kaydırdıkça katlarına ayrılan bina, asistan ve canlı 3D model, odalar, klinikte bir gün, ekip ve sevkiyat
-- **Teknoloji:** kaydırmaya bağlı 3D tur, denenebilir CO₂ kuralı, sensör tablosu
+- **Akıllı Sistemler:** kaydırmaya bağlı 3D tur, denenebilir CO₂ kuralı, sensör tablosu
 - **Yönetim Paneli:** genel bakış, oda yönetimi, doktorlar, personel ve temizlik görevleri, hastalar, muayeneler, sevkiyat ve stok, finans, akıllı sistemler
 - **İletişim** ve özel **404**
 

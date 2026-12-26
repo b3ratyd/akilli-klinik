@@ -2,7 +2,7 @@ export const content = {
   tr: {
     skip: "İçeriğe geç",
     menu: "Menü",
-    nav: { home: "Ana Sayfa", tech: "Teknoloji", demo: "Yönetim Paneli", contact: "İletişim" },
+    nav: { home: "Ana Sayfa", tech: "Akıllı Sistemler", demo: "Yönetim Paneli", contact: "İletişim" },
     switchLang: "English",
     footer: "Bu site ders projesidir. Şirket, veriler ve iletişim bilgileri temsilidir.",
     home: {
@@ -49,7 +49,7 @@ export const content = {
   en: {
     skip: "Skip to content",
     menu: "Menu",
-    nav: { home: "Home", tech: "Technology", demo: "Dashboard", contact: "Contact" },
+    nav: { home: "Home", tech: "Smart Systems", demo: "Dashboard", contact: "Contact" },
     switchLang: "Türkçe",
     footer: "This is a course project. The company, data and contact details are fictional.",
     home: {

@@ -4,10 +4,10 @@
 
 ## Pages
 - https://b3ratyd.github.io/akilli-klinik/
-- https://b3ratyd.github.io/akilli-klinik/teknoloji.html
+- https://b3ratyd.github.io/akilli-klinik/akilli-sistemler.html
 - https://b3ratyd.github.io/akilli-klinik/demo.html
 - https://b3ratyd.github.io/akilli-klinik/iletisim.html
 - https://b3ratyd.github.io/akilli-klinik/en/
-- https://b3ratyd.github.io/akilli-klinik/en/teknoloji.html
+- https://b3ratyd.github.io/akilli-klinik/en/akilli-sistemler.html
 - https://b3ratyd.github.io/akilli-klinik/en/demo.html
 - https://b3ratyd.github.io/akilli-klinik/en/iletisim.html

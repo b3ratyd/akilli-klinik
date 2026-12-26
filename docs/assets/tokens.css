@@ -18,6 +18,8 @@
   --text: #f8f2ec;
   --muted: #cabfce;
   /* Vurgu: lamba isigi */
+  --halo: rgb(255 190 110 / .3);
+  --ink: rgb(0 0 0 / .9);
   --lamp: #ffc27a;
   --lamp-hover: #ffd6a3;
   --on-lamp: #23160a;

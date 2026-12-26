@@ -5,7 +5,7 @@ import { FLOORS } from "../docs/assets/data.js";
 export const techText = {
   tr: {
     marks: ["Klima", "Sensör paneli", "Hava temizleyici"],
-    title: "Teknoloji: sensörler ve otomasyon | Akıllı Klinik", description: "Akıllı Klinik nasıl ölçer, nasıl karar verir? Işık, sıcaklık, hava ve güvenlik sistemlerini 3B binada adım adım gezin.",
+    title: "Akıllı sistemler: sensörler ve otomasyon | Akıllı Klinik", description: "Akıllı Klinik nasıl ölçer, nasıl karar verir? Işık, sıcaklık, hava ve güvenlik sistemlerini 3B binada adım adım gezin.",
     h1: "Bina kendini dinler, siz karar verirsiniz.", lead: "Aşağı kaydırın. Önce odadaki sensör ve cihazları, sonra ışık, ısı ve hava haritalarını göreceksiniz.",
     stageAlt: "Sensörleri işaretlenmiş klinik odası ve kaydırdıkça değişen ölçüm haritaları",
     steps: [
@@ -28,7 +28,7 @@ export const techText = {
   },
   en: {
     marks: ["Air conditioner", "Sensor panel", "Air purifier"],
-    title: "Technology: sensors and automation | Akıllı Klinik", description: "How does Akıllı Klinik measure and decide? Explore the light, heat, air and security systems step by step in a 3D building.",
+    title: "Smart systems: sensors and automation | Akıllı Klinik", description: "How does Akıllı Klinik measure and decide? Explore the light, heat, air and security systems step by step in a 3D building.",
     h1: "The building listens. You decide.", lead: "Scroll down. First the sensors and devices in a room, then the light, heat and air maps.",
     stageAlt: "A clinic room with its sensors marked, followed by measurement maps as you scroll",
     steps: [
