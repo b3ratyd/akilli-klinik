@@ -6,8 +6,8 @@ import { FLOORS, ROOMS, STAFF, STOCK, SHIPMENTS } from "../docs/assets/data.js";
 
 const extra = {
   tr: {
-    heroAlt: "Akşam vakti ışıkları yanan iki katlı Akıllı Klinik binası",
-    beats: [["Çatıyı kaldırın, içeri bakın.", "Her kat ayrı bir katman. Hangi oda dolu, hangisinin ışığı açık, hepsi önünüzde."], ["Sekiz oda, tek bakış.", "Bir odaya dokunun; sıcaklığı, ışığı ve havası o odanın kartında açılır."]],
+    heroAlt: "Akıllı Klinik danışma ve görüşme odası",
+    beats: [["Her odayı tek yerden görün.", "Hangi oda dolu, hangisinin ışığı açık, hangi cihaz hazır: hepsi önünüzde."], ["Sekiz oda, tek bakış.", "Bir odaya dokunun; sıcaklığı, ışığı ve havası o odanın kartında açılır."]],
     liveTitle: "Yazın, klinik yapsın.", liveLead: "Asistana “ışıkları kapat” deyin ve yandaki binaya bakın. Kat seçin, odaya dokunun, sürükleyip çevirin.",
     allOn: "Tüm ışıkları aç", allOff: "Tüm ışıkları kapat",
     roomsTitle: "Odaya girmeden odayı bilin.", roomsLead: "Bir odayı seçin, panelde doğrudan onun ayarları açılır.",
@@ -33,8 +33,8 @@ const extra = {
     ],
   },
   en: {
-    heroAlt: "The two-storey Akıllı Klinik building at dusk with its lights on",
-    beats: [["Lift the roof and look inside.", "Each floor is a layer of its own. Which room is busy and where the lights are on, all in front of you."], ["Eight rooms in one glance.", "Tap a room and its temperature, light and air open on that room's card."]],
+    heroAlt: "The Akıllı Klinik reception and consultation room",
+    beats: [["See every room from one place.", "Which room is busy, where the lights are on, which device is ready: all in front of you."], ["Eight rooms in one glance.", "Tap a room and its temperature, light and air open on that room's card."]],
     liveTitle: "Type it and the clinic does it.", liveLead: "Tell the assistant “turn off the lights” and watch the building. Pick a floor, tap a room, drag to turn it.",
     allOn: "Turn all lights on", allOff: "Turn all lights off",
     roomsTitle: "Know the room without entering it.", roomsLead: "Choose a room and the dashboard opens straight on its settings.",
@@ -73,9 +73,8 @@ export function home(lang, content, links) {
     const [on, , temp, , co2] = ROOMS[f][r];
     return `<li><a href="${links.demo}?oda=${f}-${r}#${i ? "clinic" : "klinik"}"><img src="${links.root}assets/rooms/${f}-${r}.webp" alt="" width="960" height="640" loading="lazy"><span class="cap"><strong>${FLOORS[f].rooms[r][i]}</strong><span>${temp.toLocaleString(lang)} °C, ${co2.toLocaleString(lang)} ppm. ${co2 > 1000 ? x.stuffy : on ? x.lit : x.dark}</span></span></a></li>`;
   });
-  return `<section class="hero" data-seq="${links.root}assets/seq/"><div class="hero-pin">
-<picture><source media="(min-width: 768px)" srcset="${hero}.webp" width="1920" height="1080"><img src="${hero}-m.webp" alt="${x.heroAlt}" width="720" height="1080" fetchpriority="high"></picture>
-<canvas aria-hidden="true"></canvas>
+  return `<section class="hero"><div class="hero-pin">
+${[0, 1, 2].map((k) => `<picture class="shot${k ? "" : " on"}"><source media="(min-width: 768px)" srcset="${hero}${k || ""}.webp" width="1920" height="1080"><img src="${hero}${k || ""}-m.webp" alt="${k ? "" : x.heroAlt}" width="720" height="1080" ${k ? 'loading="lazy"' : 'fetchpriority="high"'}></picture>`).join("\n")}
 <div class="wrap"><div class="beat on"><h1>${t.h1}</h1><p>${t.lead}</p><div class="actions">${button(links.demo, t.demoBtn)}${button(links.contact, t.talkBtn, true)}</div></div>
 ${x.beats.map(([h, p]) => `<div class="beat"><p class="beat-title">${h}</p><p>${p}</p></div>`).join("")}</div></div></section>
 

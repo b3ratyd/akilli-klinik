@@ -20,7 +20,7 @@ Bina ve oda görselleri ile giriş animasyonunun kareleri (`docs/assets/seq`) bu
 - [ambientCG](https://ambientcg.com): Grass004 (çim), LeafSet024 (yaprak)
 - [MakeHuman](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) CC0 varlık paketi: kişi modelleri, kıyafet ve saçlar (duruş ve renkler bu projede verildi)
 
-Akıllı Sistemler sayfasındaki oda fotoğrafları [Unsplash](https://unsplash.com/license) lisanslıdır:
+Sitedeki oda fotoğrafları (açılış, oda kartları, Akıllı Sistemler, alt bantlar) [Unsplash](https://unsplash.com/license) lisanslıdır:
 
 - [Danışma odası](https://unsplash.com/photos/bdeLBIPYUrE) · Irshad Pathan
 - [Işık](https://unsplash.com/photos/-i6kaig732w) · Marios Gkortsilas
@@ -28,6 +28,10 @@ Akıllı Sistemler sayfasındaki oda fotoğrafları [Unsplash](https://unsplash.
 - [Hava](https://unsplash.com/photos/LacQuwrta3I) · Raphael (Ajani Kamali Akio)
 - [Muayene](https://unsplash.com/photos/717W1DqDka0) · fr0ggy5
 - [Kapanış](https://unsplash.com/photos/hWWrF-XyQWk) · Timofey Radkevich
+- [Danışma ve kayıt](https://unsplash.com/photos/xvQOYgPhDCI) · Birk Enwald
+- [Muayene yatağı](https://unsplash.com/photos/ao2sh0uLUis) · fr0ggy5
+- [Ölçüm cihazları](https://unsplash.com/photos/Wk1iiNtYAvE) · fr0ggy5
+- [Personel odası](https://unsplash.com/photos/8HRlwOui5Ig) · Raphael (Ajani Kamali Akio)
 
 ## Kullanılan yapay zekâ araçları
 Claude Code; arayüz denetimi için `no-ui-slop`, `accessibility-review`, `design-critique`, `ux-copy` ve [impeccable](https://github.com/pbakaus/impeccable) (Apache 2.0) skill'leri (WCAG 2.1 AA: kontrast, klavye odağı, etiketler, dokunma alanı).
