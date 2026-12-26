@@ -7,10 +7,10 @@ const FILES = new URL("./3d/", import.meta.url).href;
 const SUN = new THREE.Vector3(-0.62, 0.3, 0.55); // batan gunes: alcak ve yandan
 const SAMPLES = 48; // goruntu durunca biriktirilen kare sayisi
 
-export function createClinic(host, names, { lang = "tr", calm = false, onPick = () => {} } = {}) {
+export function createClinic(host, names, { lang = "tr", calm = false, onPick = () => {}, samples = 16 } = {}) { // samples: ekranda duran goruntu icin biriktirilen kare (0: hic)
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia("(pointer: coarse)").matches ? 1.5 : 2));
-  renderer.shadowMap.enabled = true;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25));
+  renderer.shadowMap.enabled = samples > 0; // kaydirmali turda golge yok: akicilik icin
   renderer.shadowMap.autoUpdate = false; // golge yalnizca sahne degisince hesaplanir
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -762,12 +762,12 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
         const diff = goal - view[key];
         if (!calm && Math.abs(diff) > 0.005) { view[key] += diff * 0.16; moving = true; } else view[key] = goal;
       }
-      if (moving || !done) { render(); if (!moving && slow < 3 && loaded && last === null) refine(); }
+      if (moving || !done) { render(); if (!moving && samples && slow < 3 && loaded && last === null) refine(); }
       else refine();
       // yavas cihazda biriktirme birakilir
       if (done === 2) began = performance.now();
       if (done === 8 && performance.now() - began > 1100) { slow++; done = 0; render(); return; }
-      if (moving || (done && done < SAMPLES)) frame = requestAnimationFrame(step);
+      if (moving || (done && done < samples)) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
   };
@@ -821,7 +821,7 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
       spill.forEach((l, i) => (l.intensity = 9 * (rooms[0][i + 2]?.on ? 0.35 + rooms[0][i + 2].level / 100 : 0)));
       showClose();
       // gorunum ayniysa yalnizca etiketler tazelenir
-      if (key === looks && done >= 12) redraw(); else if (key !== looks) refresh();
+      if (key === looks && done >= 12) redraw(); else if (key !== looks || !samples) refresh();
       looks = key;
     },
     // doctors: [[kat, oda]], busy: [[kat, oda]], waiting: bekleyen sayisi
@@ -879,7 +879,7 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
     const { width, height } = host.getBoundingClientRect();
     if (!width || !height) return;
     // buyuk ekranda piksel sayisi sinirlanir
-    renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia("(pointer: coarse)").matches ? 1.5 : 2, Math.max(1, Math.sqrt(2.4e6 / (width * height)))));
+    renderer.setPixelRatio(samples ? Math.min(devicePixelRatio, 1.25, Math.max(1, Math.sqrt(1.1e6 / (width * height)))) : Math.min(1, Math.sqrt(4.5e5 / (width * height))));
     renderer.setSize(width, height, false);
     const { width: w, height: h } = renderer.domElement;
     shot.setSize(w, h); sum.setSize(w, h);

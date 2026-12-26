@@ -1,26 +1,24 @@
-// Teknoloji sayfasi: kaydirdikca 3B bina katlarina ayrilir, olcum haritalarina gecer ve bir odaya girer
-import { ROOMS, DOCTORS } from "./data.js";
-
+// Teknoloji sayfasi: kaydirdikca onceden cizilmis 3B sahneler arasinda gecilir (zayif ekran kartinda da akici)
 const lang = document.documentElement.lang;
-const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const tour = document.querySelector(".tour");
 const host = tour.querySelector(".tour-stage");
 const steps = [...tour.querySelectorAll(".tour-step")];
-const wide = matchMedia("(min-width: 1024px)");
-let api = null, loading = false, current = -1, queued = false;
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const size = matchMedia("(min-width: 768px)").matches ? "d" : "m";
 
-const rooms = (change = () => ({})) => ROOMS.map((list, f) => list.map(([, level, temp, hum, co2], r) => ({ on: true, level, temp, hum, co2, ...change(f, r) })));
-const busy = [[0, 1]];
-// Her adimin sahnesi: kat, harita turu, oda degerleri
-const SCENES = [
-  { floor: -1, mode: "light", rooms: rooms() },
-  { floor: -1, mode: "light", rooms: rooms() },
-  { floor: 0, mode: "light", rooms: rooms((f, r) => ({ on: r === 1 || r === 2, level: 95 })) },
-  { floor: 1, mode: "temp", rooms: rooms((f, r) => ({ temp: [18.6, 22, 26.4, 20.4][r] })) },
-  { floor: 0, mode: "air", rooms: rooms((f, r) => ({ co2: [620, 760, 1180, 520][r] })) },
-  { room: [1, 3], mode: "light", rooms: rooms() },
-  { floor: -1, mode: "light", rooms: rooms(() => ({ on: false })) },
-];
+// Sira: kapali bina, ayrilan katlar, isik, sicaklik, hava, oda ici, kapanis
+let stills = null;
+const load = () => {
+  if (stills) return;
+  stills = Array.from({ length: 7 }, (_, n) => {
+    const label = lang === "en" && n >= 2 && n <= 4 ? "-en" : ""; // oda etiketli sahnelerin Ingilizcesi ayri
+    const img = Object.assign(new Image(), { src: new URL(`tour/${size}${n}${label}.webp`, import.meta.url).href, alt: "", className: "tour-still" });
+    host.append(img);
+    return img;
+  });
+  paint();
+};
+
 const ease = (x) => { x = Math.min(Math.max(x, 0), 1); return x * x * (3 - 2 * x); };
 const progress = () => { // ekranin ortasindaki adim, kesirli
   const mid = innerHeight * 0.55;
@@ -29,41 +27,21 @@ const progress = () => { // ekranin ortasindaki adim, kesirli
   return at;
 };
 
+let queued = false;
 function paint() {
   queued = false;
-  const at = progress(), n = Math.min(Math.floor(at), steps.length - 1), scene = SCENES[n];
+  const at = progress(), n = Math.max(0, Math.min(Math.floor(at), steps.length - 1));
   steps.forEach((s, k) => s.classList.toggle("on", k === n));
-  if (!api) return;
-  if (n !== current) {
-    current = n;
-    if (scene.room) { api.enter(...scene.room); api.setPeople([], [], 0); }
-    else { api.setFloor(scene.floor); api.setPeople(DOCTORS.map((d) => [d[2], d[3]]), n === 6 ? [] : busy, n === 6 ? 0 : 3); }
-    api.setRooms(scene.rooms, scene.mode, null);
-    api.setDoor(n < 6);
-  }
-  if (scene.room) return;
-  // Ilk iki adimda bina kaydirmayla birlikte acilir; digerlerinde yavasca doner
-  const apart = n === 0 ? ease((at - 0.35) / 0.65) : n === 1 ? 1 : 0;
-  const side = wide.matches ? [-0.17, 0] : [0, 0.2];
-  if (n < 2) api.setView({ apart, yaw: 0.62 - at * 0.6, pitch: 0.06 + apart * 0.46, distance: 27 + apart * 13, targetY: 3 + apart * 2.4, shift: side });
-  else if (n === 6) api.setView({ yaw: -0.4 + (at - 6) * 0.5, pitch: 0.08, distance: 29, targetY: 3, shift: side });
-  else api.setView({ yaw: 0.35 + (at - n) * 0.5, pitch: 0.8, distance: wide.matches ? 26 : 32, targetY: n === 3 ? 3.2 : 0, shift: side });
+  if (!stills) return;
+  // Ilk adimda katlar kaydirmayla birlikte ayrilir
+  const open = ease((at - 0.35) / 0.65);
+  stills.forEach((img, k) => {
+    img.style.opacity = n === 0 ? (k === 0 ? 1 : k === 1 ? open : 0) : k === Math.max(n, 1) ? 1 : 0;
+    if (!calm) img.style.scale = 1 + Math.min(Math.max(at - n, 0), 1) * 0.05;
+  });
 }
 const queue = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
 
-async function load() {
-  if (loading) return;
-  loading = true;
-  try {
-    const { createClinic } = await import("./clinic3d.js");
-    const layer = Object.assign(document.createElement("div"), { className: "tour-canvas" });
-    host.append(layer);
-    api = createClinic(layer, JSON.parse(tour.dataset.names), { lang, calm });
-    await api.ready;
-    paint();
-    host.classList.add("ready");
-  } catch { api = null; } // WebGL yoksa gorsel kalir
-}
 ["scroll", "pointermove", "touchstart", "keydown"].forEach((type) => addEventListener(type, load, { once: true, passive: true }));
 addEventListener("scroll", queue, { passive: true });
 addEventListener("resize", queue);
