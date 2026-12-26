@@ -18,8 +18,9 @@
   --night-card: #14263f;
   --night-line: #2a4466;
   --night-muted: #b3c6de;
-  --tint: rgb(11 99 190 / .12);
-  --gridline: rgb(11 99 190 / .06);
+  --aurora-blue: rgb(56 140 235 / .28);
+  --aurora-teal: rgb(32 190 180 / .24);
+  --aurora-sky: rgb(120 180 255 / .22);
   --lit: #e0a32e;
   --ok: #17a673;
   --sky: linear-gradient(#cfe6fb, #f4f9ff 70%);

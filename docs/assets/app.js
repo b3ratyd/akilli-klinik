@@ -1,5 +1,6 @@
 import { FLOORS, DOCTORS, ROOMS, DEVICES, ROOM_KIND, roomCost } from "./data.js";
 import "./smart.js";
+import "./bg.js";
 import { initAssistant } from "./assistant.js";
 import { initManage } from "./manage.js";
 
