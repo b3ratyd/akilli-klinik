@@ -1,11 +1,14 @@
-import { FLOORS, DOCTORS, ROOMS, DEVICES, ROOM_KIND, roomCost } from "./data.js";
+import { FLOORS, DOCTORS, ROOMS, DEVICES, ROOM_KIND, COSTS, INCOME, roomCost } from "./data.js";
 import "./smart.js";
 import "./fx.js";
 import { initAssistant } from "./assistant.js";
 import { initManage } from "./manage.js";
+import { createOps } from "./ops.js";
+import { initCharts } from "./charts.js";
 
 const lang = document.documentElement.lang;
 const li = lang === "tr" ? 0 : 1;
+const moving = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const all = (s) => [...document.querySelectorAll(s)];
 const one = (s) => document.querySelector(s);
 
@@ -26,9 +29,11 @@ all("[data-section]").forEach((a) => a.addEventListener("click", () => setMenu(f
 
 // Klinigin durumu; 3D sahne yuklenince buradan beslenir
 const state = {
-  rooms: ROOMS.map((list) => list.map(([on, level, temp, hum, co2]) => ({ on: !!on, level, temp, target: 22, hum, co2, vent: 0, blinds: 70, purifier: false, music: false, lock: false, clean: false, off: new Set() }))),
+  rooms: ROOMS.map((list) => list.map(([on, level, temp, hum, co2]) => ({ on: !!on, level, temp, target: 22, hum, co2, vent: 0, blinds: 70, purifier: false, music: false, lock: false, clean: false, dirty: false, off: new Set() }))),
   mode: "light", close: false, room: 0, floor: -1, door: false, paused: false, busy: [], waiting: 4,
 };
+const ops = createOps({ lang, state });
+const ledger = { doctors: DOCTORS.reduce((s, d) => s + d[4], 0) }; // doktor maaslari toplami
 // Panel varsa asagida daha genis bir guncelleme ve kapi kontrolu baglanir
 let refreshAll = null, lockDoor = null;
 const shown = () => Math.max(state.floor, 0);
@@ -47,6 +52,7 @@ const syncPeople = () => {
 const stage = one(".stage");
 function load3d() {
   if (!stage || loading) return loading;
+  if (!stage.offsetParent) return Promise.resolve(null); // gizli bolumde yuklenmez
   loading = import("./clinic3d.js").then(({ createClinic }) => {
     const host = stage.querySelector(".canvas");
     const names = JSON.parse(stage.dataset.names);
@@ -56,6 +62,7 @@ function load3d() {
       onPick: (floor, room) => { if (room !== null) state.room = room; selectFloor(floor); },
     });
     clinic.setFloor(state.floor);
+    if (state.close) clinic.enter(shown(), state.room);
     sync();
     syncPeople();
     clinic.ready.then(() => host.querySelector("img")?.remove()); // dokular gelene dek onizleme kalir
@@ -64,7 +71,8 @@ function load3d() {
   return loading;
 }
 if (stage) {
-  ["pointermove", "pointerdown", "touchstart", "scroll", "keydown"].forEach((type) => addEventListener(type, load3d, { once: true, passive: true }));
+  // Yalnizca sahne ekrana yaklasinca yuklenir (gizli sekmede beklemede kalir)
+  new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) load3d()?.then(sync); }, { rootMargin: "150px" }).observe(stage);
   all("[data-turn]").forEach((b) => b.addEventListener("click", () => load3d().then((c) => c?.turn(Number(b.dataset.turn)))));
   all("[data-floor]").forEach((b) => b.addEventListener("click", () => selectFloor(Number(b.dataset.floor))));
 }
@@ -89,16 +97,18 @@ const money = (n) => new Intl.NumberFormat(li ? "en-GB" : "tr-TR", { style: "cur
 function paintCosts() {
   const box = one(".expenses");
   if (!box) return;
-  const sum = { heat: 0, light: 0 };
+  const sum = { doctors: ledger.doctors, staff: ops.payroll(), supplies: ops.spent(), heat: 0, light: 0 };
+  COSTS.forEach((c, n) => (sum["c" + n] = c[2]));
   state.rooms.flat().forEach((r) => { const c = roomCost(r.target, r.on, r.level); sum.heat += c.heat; sum.light += c.light; });
-  const total = Number(box.dataset.other) + sum.heat + sum.light;
-  for (const [id, value] of Object.entries(sum)) box.querySelector(`[data-cost="${id}"] meter`).value = value;
-  for (const row of box.querySelectorAll(".bars li")) {
-    const value = row.querySelector("meter").value;
+  const total = Object.values(sum).reduce((a, b) => a + b, 0);
+  for (const [id, value] of Object.entries(sum)) {
+    const row = box.querySelector(`[data-cost="${id}"]`);
+    row.querySelector("meter").value = value;
+    box.querySelector(`[data-part="${id}"]`).style.flexGrow = value / total;
     row.querySelector("strong").textContent = money(value) + " · " + (value / total).toLocaleString(lang, { style: "percent", maximumFractionDigits: 1 });
   }
   one("#money-total").textContent = money(total);
-  one("#money-net").textContent = money(Number(box.dataset.income) - total);
+  one("#money-net").textContent = money(INCOME - total);
 }
 
 // Oda listesi ve secili odanin karti
@@ -114,14 +124,12 @@ function paintRooms() {
   if (!card) return;
   const f = shown(), r = state.room, room = state.rooms[f][r], name = FLOORS[f].rooms[r][li];
   const text = (id, value) => { const el = document.getElementById(id); if (el.textContent !== value) el.textContent = value; };
-  text("floor-name", FLOORS[f][lang]);
-  all("[data-room]").forEach((b, n) => {
-    const it = state.rooms[f][n];
-    b.setAttribute("aria-pressed", String(n === r));
+  all("[data-room]").forEach((b) => {
+    const bf = Number(b.dataset.at), n = Number(b.dataset.room), it = state.rooms[bf][n];
+    b.setAttribute("aria-pressed", String(bf === f && n === r));
     b.classList.toggle("lit", it.on);
     b.classList.toggle("stuffy", airLevel(it.co2) === "bad");
-    b.querySelector("strong").textContent = FLOORS[f].rooms[n][li];
-    b.querySelector("span").textContent = num(it.temp) + "° · " + Math.round(it.co2) + " ppm";
+    b.querySelector("span").textContent = num(it.temp) + "°, " + Math.round(it.co2) + " ppm";
   });
   text("room-name", name);
   const src = one("#room-img").getAttribute("src").replace(/\d-\d\.webp$/, f + "-" + r + ".webp");
@@ -131,8 +139,12 @@ function paintRooms() {
   text("room-use", used ? card.dataset.used : card.dataset.empty);
   one("#room-use").classList.toggle("is-busy", used);
   setSwitch(one("[data-light]"), room.on);
+  one(".dial").style.setProperty("--v", room.on ? room.level : 0);
+  one(".ruler").style.setProperty("--v", (room.target - 17) / 11);
+  one(".airbar").style.setProperty("--v", Math.min(Math.max((room.co2 - 400) / 1000, 0), 1));
+  one(".airbar").dataset.air = airLevel(room.co2);
   one("#level").value = room.level; one("#level").disabled = !room.on; text("level-out", percent(room.level));
-  one("#target").value = room.target; text("target-out", num(room.target) + " °C");
+  one("#target").value = room.target; text("target-out", num(room.target) + "°");
   text("s-temp", num(room.temp) + " °C"); text("s-hum", percent(room.hum)); text("s-co2", Math.round(room.co2) + " ppm");
   const air = airLevel(room.co2);
   text("s-air", card.dataset[air]);
@@ -171,8 +183,7 @@ if (allLights) {
     on = !on;
     state.rooms.flat().forEach((r) => (r.on = on));
     allLights.textContent = on ? allLights.dataset.off : allLights.dataset.on;
-    one(".chips strong").textContent = on ? (li ? "All lit" : "Tümü açık") : li ? "All off" : "Tümü kapalı";
-    load3d().then(sync);
+    load3d()?.then(sync);
   });
 }
 
@@ -186,7 +197,13 @@ if (panel) {
   const tabs = all('[role="tab"]');
   const langLink = one(".nav a[hreflang]");
   const langPage = langLink.getAttribute("href");
-  const show = (tab) => tabs.forEach((t) => {
+  const clinicTab = tabs[1];
+  const show = (tab) => {
+    const same = tab.getAttribute("aria-selected") === "true" && !document.getElementById(tab.getAttribute("aria-controls")).hidden;
+    if (moving && !same && document.startViewTransition && panel.dataset.ready) document.startViewTransition(() => paintTabs(tab)); else paintTabs(tab);
+    tab.scrollIntoView({ block: "nearest", inline: "center" });
+  };
+  const paintTabs = (tab) => tabs.forEach((t) => {
     if (t === tab) langLink.href = langPage + "#" + t.dataset.other; // dil degisince ayni bolum acilir
     t.setAttribute("aria-selected", String(t === tab));
     t.tabIndex = t === tab ? 0 : -1;
@@ -195,18 +212,23 @@ if (panel) {
     one(`[data-section="${id}"]`)?.toggleAttribute("data-current", t === tab);
   });
   tabs.forEach((tab, i) => {
-    tab.addEventListener("click", () => show(tab));
+    tab.addEventListener("click", () => { show(tab); history.replaceState(null, "", location.pathname + "#" + tab.getAttribute("aria-controls")); });
     tab.addEventListener("keydown", (e) => {
-      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
       if (!step) return;
+      e.preventDefault();
       const next = tabs[(i + step + tabs.length) % tabs.length];
       show(next);
       next.focus();
     });
   });
   const fromHash = () => tabs.find((t) => t.getAttribute("aria-controls") === location.hash.slice(1));
+  // Ana sayfadaki oda kartindan gelindiyse o oda secili acilir
+  const wanted = new URLSearchParams(location.search).get("oda")?.match(/^([01])-([0-3])$/);
+  if (wanted) { state.floor = Number(wanted[1]); state.room = Number(wanted[2]); all("[data-floor]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.floor === wanted[1]))); }
   show(fromHash() || tabs[0]);
-  addEventListener("hashchange", () => { const tab = fromHash(); if (tab) { show(tab); document.getElementById(tab.getAttribute("aria-controls")).scrollIntoView(); setMenu(false); } });
+  panel.dataset.ready = "1";
+  addEventListener("hashchange", () => { const tab = fromHash(); if (tab) { show(tab); scrollTo({ top: 0 }); setMenu(false); } });
 
   const log = (message) => {
     const item = document.createElement("li");
@@ -216,9 +238,10 @@ if (panel) {
     const list = document.getElementById("log");
     list.querySelector("[data-empty]")?.remove();
     list.prepend(item);
-    while (list.children.length > 5) list.lastChild.remove();
+    while (list.children.length > 6) list.lastChild.remove();
   };
 
+  const charts = initCharts({ lang, state, moving });
   // Temsili enerji hesabi ve sayaclar
   const update = () => {
     const rooms = state.rooms.flat();
@@ -226,7 +249,10 @@ if (panel) {
     const kw = 0.3 + rooms.reduce((sum, r) => sum + (r.on ? r.level * 0.003 : 0) + Math.abs(r.target - r.temp) * 0.15 + 0.12 + (r.vent > 0 ? 0.2 : 0), 0);
     set("stat-lit", `${lit}/${rooms.length}`);
     set("kw", kw.toLocaleString(lang, { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + " kW");
-    one("meter[low]").value = kw;
+    one("#kw-meter").value = kw;
+    state.kw = kw;
+    ops.paint();
+    charts.paint();
     paintRooms();
     sync();
   };
@@ -241,10 +267,10 @@ if (panel) {
   const roomName = () => FLOORS[shown()].short[li] + " " + FLOORS[shown()].rooms[state.room][li];
   const current = () => state.rooms[shown()][state.room];
   all("[data-room]").forEach((b) => b.addEventListener("click", () => {
+    const f = Number(b.dataset.at), inside = state.close;
     state.room = Number(b.dataset.room);
-    if (state.floor < 0) selectFloor(0);
-    else if (state.close) { paintRooms(); enterRoom(); load3d().then(sync); }
-    else { paintRooms(); load3d().then(sync); }
+    if (state.floor !== f) selectFloor(f); else { paintRooms(); load3d().then(sync); }
+    if (inside) enterRoom();
   }));
   one("[data-enter]").addEventListener("click", () => {
     enterRoom();
@@ -256,7 +282,7 @@ if (panel) {
     const img = one("#room-img");
     dialog.querySelector("img").src = img.src;
     dialog.querySelector("img").alt = img.alt;
-    dialog.querySelector("p").textContent = one("#room-name").textContent + " · " + one("#s-temp").textContent + " · " + one("#s-co2").textContent;
+    dialog.querySelector("p").textContent = one("#room-name").textContent + ", " + one("#s-temp").textContent + ", " + one("#s-co2").textContent;
     dialog.showModal();
   });
   one("#blinds").addEventListener("input", (e) => { current().blinds = Number(e.target.value); update(); });
@@ -264,16 +290,16 @@ if (panel) {
     const room = current(), key = b.dataset.toggle;
     room[key] = !room[key];
     update();
-    log(roomName() + ": " + b.firstElementChild.textContent + " · " + (room[key] ? b.dataset.on : b.dataset.off));
+    log(roomName() + ": " + b.firstElementChild.textContent + ", " + (room[key] ? b.dataset.on : b.dataset.off));
   }));
-  one("[data-clean]").addEventListener("click", (e) => { current().clean = true; update(); log(roomName() + ": " + e.currentTarget.dataset.done); });
+  one("[data-clean]").addEventListener("click", (e) => { const done = e.currentTarget.dataset.done, who = ops.clean(shown(), state.room); update(); log(roomName() + ": " + done + (who ? " (" + who + ")" : "")); });
   one("#room-devices").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
     const off = current().off, n = Number(b.dataset.device);
     if (!off.delete(n)) off.add(n);
     update();
-    log(roomName() + ": " + b.textContent + " · " + (off.has(n) ? one("[data-light]").dataset.off : one("[data-light]").dataset.on));
+    log(roomName() + ": " + b.textContent + ", " + (off.has(n) ? one("[data-light]").dataset.off : one("[data-light]").dataset.on));
   });
   one("[data-light]").addEventListener("click", (e) => {
     const room = current(), b = e.currentTarget;
@@ -304,7 +330,7 @@ if (panel) {
 
   // Canli sensor benzetimi: dolu odada CO2 artar, havalandirinca duser, sicaklik hedefe yaklasir
   setInterval(() => {
-    if (state.paused || document.hidden || document.getElementById(tabs[0].getAttribute("aria-controls")).hidden) return;
+    if (state.paused || document.hidden) return;
     state.rooms.forEach((list, f) => list.forEach((room, r) => {
       const used = state.busy.some(([a, b]) => a === f && b === r) || (f === 0 && r === 2 && state.waiting > 0);
       room.temp += (room.target - room.temp) * 0.12;
@@ -363,6 +389,11 @@ if (panel) {
     button.disabled = false;
     const cancel = visit.querySelector(".cancel");
     if (cancel) cancel.hidden = status !== "waiting";
+    if (status === "done") { // muayene malzeme harcar, oda temizlik bekler
+      const [f, r] = visit.dataset.at.split("-").map(Number);
+      state.rooms[f][r].dirty = true;
+      ops.use();
+    }
     if (status === "busy") {
       const [f, r] = visit.dataset.at.split("-").map(Number);
       state.rooms[f][r].on = true;
@@ -378,7 +409,8 @@ if (panel) {
     load3d();
   });
   visits.forEach(bindVisit);
-  initManage({ lang, money, log, visits, bindVisit, refresh, update });
+  initManage({ lang, money, log, visits, bindVisit, refresh, update, ledger });
+  ops.bind({ log, money, update });
 
   // "Gunu canlandir": acilis, muayeneler (kat kat), kapanis
   const play = one("[data-play]");
@@ -390,7 +422,7 @@ if (panel) {
   };
   play.addEventListener("click", () => {
     if (timers.length) return stop();
-    show(tabs[0]);
+    show(clinicTab);
     visits.forEach((v) => move(v, "waiting"));
     const [open, noon, close] = all("[data-scene]");
     const steps = [() => { selectFloor(-1); open.click(); }];
@@ -419,11 +451,33 @@ if (panel) {
 
 // Akilli asistan (ana sayfa ve panel)
 initAssistant({
-  state, lang, money,
+  state, lang, money, ops,
   used: (f, r) => state.busy.some(([a, b]) => a === f && b === r) || (f === 0 && r === 2 && state.waiting > 0),
   refresh: () => { if (refreshAll) refreshAll(); else { paintRooms(); load3d()?.then(sync); } },
   setDoor: (open) => { if (lockDoor) lockDoor(open); else { state.door = open; syncPeople(); } },
 });
+
+// Teknoloji sayfasi: kaydirmaya bagli 3B tur
+if (one(".tour")) import("./tour.js");
+
+// 404: odanin isigi
+one("[data-lamp]")?.addEventListener("click", (e) => {
+  const b = e.currentTarget, on = one(".lost").classList.toggle("lit");
+  b.setAttribute("aria-pressed", String(on));
+  b.textContent = on ? b.dataset.off : b.dataset.on;
+});
+
+// Iletisim: oda sayisina gore isiklari yanan pencere cizimi
+const count = one("#rooms-count");
+if (count) {
+  const wall = one(".windows");
+  const draw = () => {
+    one("#rooms-out").textContent = count.value;
+    [...wall.children].forEach((w, n) => w.classList.toggle("lit", n < Number(count.value)));
+  };
+  count.addEventListener("input", draw);
+  draw();
+}
 
 // Iletisim formu: dogrulama (gercek gonderim yok)
 const form = one("form[data-demo]");
@@ -439,6 +493,6 @@ if (form) {
     const invalid = [...form.querySelectorAll("[required]")].filter((input) => !validate(input));
     document.getElementById("status").textContent = invalid.length ? "" : form.dataset.success;
     if (invalid.length) invalid[0].focus();
-    else form.reset();
+    else { form.reset(); count?.dispatchEvent(new Event("input")); }
   });
 }

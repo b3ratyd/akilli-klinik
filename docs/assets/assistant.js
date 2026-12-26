@@ -1,11 +1,15 @@
 // Akilli asistan: klinik durumunu yorumlar, oneri uretir ve yazili komutlari uygular
 import { FLOORS, roomCost } from "./data.js";
+import { plain } from "./ops.js";
 
 const WORDS = {
   tr: {
     air: (n, v) => `${n}: hava ağırlaştı (${v} ppm)`, airDo: "Havalandır",
     empty: (n, v) => `Boş ${n} odada ışık açık, ayda ${v} boşa gidiyor`, emptyDo: "Kapat",
     heat: (v) => `Isıtmayı 21 °C'ye çekerseniz ayda ${v} tasarruf edersiniz`, heatDo: "21 °C yap",
+    low: (n, list) => `${n} ürün alt sınırın altında: ${list}`, lowDo: "Sipariş ver", dirty: (n) => `Muayene sonrası temizlik bekliyor: ${n}`, dirtyDo: "Görevlendir",
+    ordered: (n) => `Sipariş verildi: ${n}.`, noLow: "Eksik ürün yok, sipariş gerekmiyor.", received: (n) => `${n} sevkiyat teslim alındı, stok güncellendi.`, noShip: "Teslim alınacak sevkiyat yok.",
+    cleaning: (n, p) => (p ? `${n}: temizlik ${p} adlı görevliye verildi.` : `${n}: temizlik listeye alındı, görevde temizlikçi yok.`), whichRoom: "Hangi oda? Örnek: “Bekleme alanını temizle”.",
     fine: "Her şey yolunda. Şu an yapılacak bir şey yok.",
     on: (n) => `${n}: ışık açıldı.`, off: (n) => `${n}: ışık kapatıldı.`, vent: (n) => `${n}: havalandırma başladı.`,
     temp: (n, v) => `${n}: hedef sıcaklık ${v} °C.`, locked: "Giriş kapısı kilitlendi.", opened: "Giriş kapısı açıldı.",
@@ -17,6 +21,9 @@ const WORDS = {
     air: (n, v) => `${n}: the air is getting stuffy (${v} ppm)`, airDo: "Ventilate",
     empty: (n, v) => `Lights are on in ${n} empty rooms, wasting ${v} a month`, emptyDo: "Turn off",
     heat: (v) => `Lower the heating to 21 °C and save ${v} a month`, heatDo: "Set 21 °C",
+    low: (n, list) => `${n} items are below their minimum: ${list}`, lowDo: "Order now", dirty: (n) => `Needs cleaning after an exam: ${n}`, dirtyDo: "Assign",
+    ordered: (n) => `Order placed: ${n}.`, noLow: "Nothing is low, no order needed.", received: (n) => `${n} delivery received, stock updated.`, noShip: "No delivery is waiting.",
+    cleaning: (n, p) => (p ? `${n}: cleaning assigned to ${p}.` : `${n}: cleaning listed, but no cleaner is on duty.`), whichRoom: "Which room? Try “clean the waiting area”.",
     fine: "All good. Nothing needs your attention.",
     on: (n) => `${n}: lights on.`, off: (n) => `${n}: lights off.`, vent: (n) => `${n}: ventilating.`,
     temp: (n, v) => `${n}: target temperature ${v} °C.`, locked: "Entrance locked.", opened: "Entrance unlocked.",
@@ -26,9 +33,7 @@ const WORDS = {
   },
 };
 
-const plain = (s) => s.toLocaleLowerCase("tr").replace(/ı/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
-export function initAssistant({ state, lang, used, money, refresh, setDoor }) {
+export function initAssistant({ state, lang, used, money, refresh, setDoor, ops }) {
   const li = lang === "tr" ? 0 : 1, w = WORDS[lang];
   const rooms = () => state.rooms.flatMap((list, f) => list.map((room, r) => ({ room, f, r, name: FLOORS[f].rooms[r][li] })));
   const empty = () => rooms().filter((x) => x.room.on && !used(x.f, x.r));
@@ -37,11 +42,15 @@ export function initAssistant({ state, lang, used, money, refresh, setDoor }) {
   const tips = () => {
     const out = [];
     rooms().filter((x) => x.room.co2 > 1000 && !x.room.vent).forEach((x) => out.push([w.air(x.name, Math.round(x.room.co2)), w.airDo, () => (x.room.vent = 6)]));
+    const low = ops.low();
+    if (low.length) out.push([w.low(low.length, low.map((s) => s.name).join(", ")), w.lowDo, () => ops.order(low)]);
+    const dirty = rooms().filter((x) => x.room.dirty && !x.room.clean && !used(x.f, x.r));
+    if (dirty.length) out.push([w.dirty(dirty.map((x) => x.name).join(", ")), w.dirtyDo, () => dirty.forEach((x) => ops.clean(x.f, x.r))]);
     const idle = empty();
     if (idle.length) out.push([w.empty(idle.length, money(sum("light", idle))), w.emptyDo, () => idle.forEach((x) => (x.room.on = false))]);
     const save = sum("heat") - rooms().reduce((s, x) => s + roomCost(Math.min(x.room.target, 21), false, 0).heat, 0);
     if (save > 0) out.push([w.heat(money(save)), w.heatDo, () => rooms().forEach((x) => (x.room.target = Math.min(x.room.target, 21)))]);
-    return out;
+    return out.slice(0, 4);
   };
 
   const boxes = [...document.querySelectorAll("[data-assistant]")];
@@ -78,6 +87,14 @@ export function initAssistant({ state, lang, used, money, refresh, setDoor }) {
     const target = named.length ? named : rooms();
     const who = named.length ? named.map((x) => x.name).join(", ") : w.all;
     const degree = Number(c.match(/\b(1[7-9]|2[0-8])\b/)?.[1]);
+    if (/teslim al|receive/.test(c)) { const n = ops.receiveAll(); return n ? w.received(n) : w.noShip; }
+    if (/siparis|order/.test(c)) { const items = ops.find(c); if (!items.length) return w.noLow; ops.order(items); return w.ordered(items.map((s) => s.name).join(", ")); }
+    if (/temizl|temizle|clean/.test(c)) {
+      const list = named.length ? named : rooms().filter((x) => x.room.dirty);
+      if (!list.length) return w.whichRoom;
+      const who = list.map((x) => ops.clean(x.f, x.r));
+      return w.cleaning(list.map((x) => x.name).join(", "), who.find(Boolean));
+    }
     if (/kilit|lock|kapi/.test(c)) { const open = /kilidi ac|unlock|kapiyi ac/.test(c); setDoor(open); return open ? w.opened : w.locked; }
     if (/gider|tasarruf|maliyet|cost|expense/.test(c)) return w.cost(money(sum("heat")), money(sum("light")));
     if (degree) { target.forEach((x) => (x.room.target = degree)); return w.temp(who, degree); }

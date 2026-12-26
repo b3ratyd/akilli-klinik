@@ -24,10 +24,12 @@ q("[data-fridge]")?.addEventListener("click", (e) => {
   button.textContent = bad ? button.dataset.fix : button.dataset.fail;
 });
 
-q("[data-order]")?.addEventListener("click", (e) => {
-  document.querySelectorAll(".stock meter").forEach((m) => (m.value = Math.max(m.value, 90)));
-  q("#order-state").textContent = e.currentTarget.dataset.done;
-  e.currentTarget.disabled = true;
+q("[data-power]")?.addEventListener("click", (e) => {
+  const button = e.currentTarget, cut = button.getAttribute("aria-pressed") !== "true";
+  button.setAttribute("aria-pressed", String(cut));
+  button.textContent = cut ? button.dataset.fix : button.dataset.fail;
+  q("#power-state").textContent = cut ? button.dataset.bad : button.dataset.ok;
+  q("#power-state").classList.toggle("is-busy", cut);
 });
 
 q("[data-remind]")?.addEventListener("click", (e) => {

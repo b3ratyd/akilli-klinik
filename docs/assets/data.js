@@ -18,10 +18,8 @@ export const DEVICES = {
 export const ROOM_KIND = [["desk", "exam", "lounge", "exam"], ["exam", "desk", "desk", "ecg"]];
 
 // Aylik gelir ve sabit giderler (temsili, TL): [tr, en, tutar]
-export const INCOME = 1150000;
+export const INCOME = 1480000;
 export const COSTS = [
-  ["Diğer personel", "Other staff", 120000],
-  ["Tedavi ve tıbbi malzeme", "Treatment and medical supplies", 95000],
   ["Kira", "Rent", 85000],
   ["Cihaz bakımı", "Device maintenance", 18000],
   ["Cihazların elektriği", "Equipment electricity", 9500],
@@ -49,3 +47,36 @@ export const PATIENTS = [
 
 // [saat, hasta sirasi, doktor sirasi]
 export const VISITS = [["09:00", 0, 0], ["09:30", 1, 3], ["10:15", 2, 1], ["11:00", 3, 2], ["11:45", 5, 0], ["13:30", 4, 1]];
+
+// Personel: [ad, gorev(tr,en), tur, vardiya, maas TL, calisma yeri [kat, oda]]
+export const STAFF = [
+  ["Hatice Güneş", ["Temizlik görevlisi", "Cleaner"], "clean", "07:00–15:00", 36000, [1, 2]],
+  ["Osman Kaya", ["Temizlik görevlisi", "Cleaner"], "clean", "12:00–20:00", 36000, [1, 2]],
+  ["Derya Şahin", ["Resepsiyon", "Receptionist"], "desk", "08:30–17:30", 42000, [0, 0]],
+  ["Burak Çelik", ["Hemşire", "Nurse"], "nurse", "09:00–18:00", 58000, [1, 3]],
+  ["Gül Arslan", ["Hemşire, numune alma", "Nurse, sample collection"], "nurse", "09:00–18:00", 56000, [1, 0]],
+  ["Kemal Öz", ["Güvenlik görevlisi", "Security guard"], "guard", "10:00–19:00", 40000, [0, 0]],
+  ["Tolga Er", ["Teknik servis", "Technician"], "tech", "09:00–17:00", 50000, [1, 2]],
+  ["Nilay Koç", ["Satın alma ve stok", "Purchasing and stock"], "store", "09:00–17:00", 44000, [1, 2]],
+];
+
+// Bu ay teslim alinmis malzemelerin tutari; yeni teslimatlar uzerine eklenir
+export const SUPPLIES_SPENT = 95000;
+// Stok: [ad(tr,en), birim(tr,en), adet, alt sinir, hedef, birim fiyat TL, ilac mi, komut sozcukleri]
+export const STOCK = [
+  [["Grip aşısı", "Flu vaccine"], ["doz", "doses"], 14, 20, 60, 420, 1, "asi vaccine"],
+  [["Parasetamol 500 mg", "Paracetamol 500 mg"], ["kutu", "boxes"], 26, 10, 50, 48, 1, "parasetamol paracetamol"],
+  [["Serum fizyolojik", "Saline solution"], ["şişe", "bottles"], 9, 10, 40, 35, 1, "serum saline"],
+  [["Cilt antiseptiği", "Skin antiseptic"], ["şişe", "bottles"], 18, 6, 24, 130, 1, "antisepti"],
+  [["Nitril eldiven", "Nitrile gloves"], ["kutu", "boxes"], 6, 10, 40, 180, 0, "eldiven glove"],
+  [["Cerrahi maske", "Surgical masks"], ["kutu", "boxes"], 22, 10, 50, 90, 0, "maske mask"],
+  [["Steril gazlı bez", "Sterile gauze"], ["paket", "packs"], 18, 8, 40, 65, 0, "gazli gauze"],
+  [["EKG elektrodu", "ECG electrodes"], ["paket", "packs"], 11, 5, 30, 210, 0, "elektro"],
+  [["Numune tüpü", "Sample tubes"], ["adet", "pcs"], 120, 50, 300, 6, 0, "tup tube"],
+];
+// Sevkiyatlar: [no, stok sirasi, adet, durum (0 siparis, 1 yolda, 2 teslim), tedarikci, tarih]
+export const SHIPMENTS = [
+  [1041, 0, 40, 1, "Marmara Ecza (temsili)", "26.12"],
+  [1040, 7, 20, 0, "Kuzey Medikal (temsili)", "26.12"],
+  [1038, 5, 20, 2, "Kuzey Medikal (temsili)", "24.12"],
+];

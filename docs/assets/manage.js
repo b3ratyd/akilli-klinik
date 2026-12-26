@@ -22,7 +22,7 @@ const el = (tag, props = {}, ...children) => {
 const all = (s, root = document) => [...root.querySelectorAll(s)];
 const initials = (name) => el("span", { className: "face small initials", textContent: name.split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toLocaleUpperCase("tr") });
 
-export function initManage({ lang, money, log, visits, bindVisit, refresh, update }) {
+export function initManage({ lang, money, log, visits, bindVisit, refresh, update, ledger }) {
   const w = WORDS[lang];
   const doctors = all("[data-doctor]").map((badge) => badge.closest("li"));
   const view = (child) => child.closest(".view");
@@ -72,7 +72,7 @@ export function initManage({ lang, money, log, visits, bindVisit, refresh, updat
 
   const newVisit = form(w.newVisit, [["v-patient", w.patient, patientSelect], ["v-doctor", w.doctor, doctorSelect], ["v-time", w.time, el("input", { type: "time", value: "17:00" })]], w.addVisit, ([name, doc, time]) => {
     const card = all("[data-patient]", patientList).find((c) => c.querySelector("h3").textContent === name);
-        const doctor = doctors[doc];
+    const doctor = doctors[doc];
     const row = template.cloneNode(true);
     const room = doctor.querySelector("dl div:last-child dd").textContent;
     row.dataset.doc = doc;
@@ -81,7 +81,7 @@ export function initManage({ lang, money, log, visits, bindVisit, refresh, updat
     row.querySelector(".time").textContent = time;
     row.querySelector(".face").replaceWith(card.querySelector("img") ? Object.assign(card.querySelector("img").cloneNode(), { className: "face small" }) : initials(name));
     row.querySelector("h3").textContent = name;
-    row.querySelector(".muted").textContent = [card.dataset.complaint || card.querySelector(".muted").textContent.split(" · ")[1], doctor.querySelector("h3").textContent, room].join(" · ");
+    row.querySelector(".muted").textContent = [card.dataset.complaint || card.querySelector(".muted").textContent.split(" · ")[1], doctor.querySelector("h3").textContent, room.split(", ").slice(1).join(", ")].join(", ");
     visitList.insertBefore(row, visits.find((v) => v.querySelector(".time").textContent > time)?.closest("li") ?? null);
     visits.push(row);
     visits.sort((a, b) => a.querySelector(".time").textContent.localeCompare(b.querySelector(".time").textContent));
@@ -92,7 +92,7 @@ export function initManage({ lang, money, log, visits, bindVisit, refresh, updat
     log(name + ": " + w.added + " (" + time + ")");
     return name + ": " + w.added + ".";
   });
-  visitList.before(newVisit);
+  visitList.after(newVisit);
 
   // Hasta kaydi
   const newPatient = form(w.newPatient, [["p-name", w.name, el("input", { autocomplete: "off", maxLength: 40 })], ["p-age", w.age, el("input", { type: "number", min: 0, max: 120 })], ["p-complaint", w.complaint, el("input", { autocomplete: "off", maxLength: 60 })]], w.addPatient, ([name, age, complaint]) => {
@@ -105,12 +105,10 @@ export function initManage({ lang, money, log, visits, bindVisit, refresh, updat
     log(name + ": " + w.registered);
     return name + ": " + w.registered + ".";
   });
-  patientList.before(newPatient);
+  patientList.after(newPatient);
 
   // Doktor izni ve maasi
-  const box = document.querySelector(".expenses");
-  const bars = all(".bars li", box.nextElementSibling);
-  const salaryRow = box.querySelector(".bars li");
+  const bars = all("#doctor-pay li");
   doctors.forEach((card, n) => {
     const badge = card.querySelector("[data-doctor]");
     const shown = card.querySelector("dl dd");
@@ -118,11 +116,8 @@ export function initManage({ lang, money, log, visits, bindVisit, refresh, updat
       const meter = bars[n].querySelector("meter");
       const next = Math.max(meter.value + delta, 0);
       const change = next - meter.value;
-      const sum = salaryRow.querySelector("meter");
       meter.value = next;
-      sum.max += change;
-      sum.value += change;
-      box.dataset.other = Number(box.dataset.other) + change;
+      ledger.doctors += change;
       shown.textContent = bars[n].querySelector("strong").textContent = money(next);
       log(card.querySelector("h3").textContent + ": " + money(next));
       update();
