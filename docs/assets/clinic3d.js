@@ -1,41 +1,78 @@
-// Iki katli klinik binasi
+// Iki katli butik klinik binasi: gercek dokular, HDR gokyuzu ve bekleyince netlesen isik
 import * as THREE from "./vendor/three.module.min.js";
 
 const H = 3.2; // kat araligi
 const SPOTS = [[-3, -2], [3, -2], [-3, 2], [3, 2]]; // oda merkezleri (12 x 8 m)
+const FILES = new URL("./3d/", import.meta.url).href;
+const SUN = new THREE.Vector3(-0.35, 0.743, 0.57); // gokyuzu resmindeki gunesle ayni yon
+const SAMPLES = 48; // goruntu durunca biriktirilen kare sayisi
 
 export function createClinic(host, names, { lang = "tr", calm = false, onPick = () => {} } = {}) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia("(pointer: coarse)").matches ? 1.5 : 2));
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false; // golge yalnizca sahne degisince hesaplanir
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.autoClear = false;
+  renderer.debug.checkShaderErrors = false; // acilistaki beklemeyi kisaltir
   renderer.domElement.setAttribute("aria-hidden", "true");
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(30, 4 / 3, 0.1, 200);
-  const sky = new THREE.Scene();
-  const dome = new THREE.SphereGeometry(20, 32, 16);
-  const tones = [], top = new THREE.Color(0x7fb2ea), horizon = new THREE.Color(0xf6efe4), low = new THREE.Color(0x8d9284);
-  for (let i = 0; i < dome.attributes.position.count; i++) {
-    const h = dome.attributes.position.getY(i) / 20;
-    const c = horizon.clone().lerp(h > 0 ? top : low, Math.min(Math.abs(h) * 2, 1));
-    tones.push(c.r, c.g, c.b);
-  }
-  dome.setAttribute("color", new THREE.Float32BufferAttribute(tones, 3));
-  sky.add(new THREE.Mesh(dome, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(sky, 0.02).texture;
-  pmrem.dispose();
-  renderer.toneMappingExposure = 0.92;
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x8f9a8a, 0.55));
-  const sun = new THREE.DirectionalLight(0xfff2df, 2);
-  sun.position.set(12, 26, 14);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 20, bottom: -14 });
-  sun.shadow.bias = -0.0004;
-  scene.add(sun);
+  const tags = new THREE.Scene(); // oda etiketleri en uste ayri cizilir
+  const camera = new THREE.PerspectiveCamera(30, 4 / 3, 0.1, 400);
+  scene.fog = new THREE.Fog(new THREE.Color(0.5, 0.62, 0.78), 55, 230);
+
+  // Dokular
+  const manager = new THREE.LoadingManager();
+  const ready = new Promise((ok) => (manager.onLoad = ok));
+  manager.itemStart("modeller");
+  const loader = new THREE.TextureLoader(manager), textures = new Map();
+  const tex = (name, size = 1, color = true) => {
+    const key = name + size;
+    if (!textures.has(key)) {
+      const t = loader.load(FILES + name + ".webp");
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.setScalar(1 / size); // kaplama olculeri metredir
+      t.anisotropy = 8;
+      if (color) t.colorSpace = THREE.SRGBColorSpace;
+      textures.set(key, t);
+    }
+    return textures.get(key);
+  };
+  const pbr = (map, size, { normal, ...extra } = {}) => new THREE.MeshStandardMaterial({ map: map && tex(map, size), normalMap: normal ? tex(normal, size, false) : null, roughness: 0.85, ...extra });
+
+  // Gokyuzu: 1/4 parlaklikla saklandigi icin 4 kat acilir
+  const SKY = 4;
+  const reflective = []; // yansimasi ortam isigindan bagimsiz malzemeler
+  loader.load(FILES + "gok.webp", (t) => {
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.mapping = THREE.EquirectangularReflectionMapping;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromEquirectangular(t).texture;
+    scene.background = t;
+    scene.backgroundIntensity = SKY * 1.15;
+    reflective.forEach((m) => { m.envMap = scene.environment; m.needsUpdate = true; });
+    pmrem.dispose();
+  });
+  const shiny = (m, power = 1) => { m.envMapIntensity = SKY * power; reflective.push(m); return m; };
+
+  // Isiklar: gunes, gokten gelen yaygin isik, oda lambasi
+  const shade = (light, size, reach) => {
+    light.castShadow = true;
+    light.shadow.mapSize.set(size, size);
+    light.shadow.bias = -0.0005;
+    light.shadow.normalBias = 0.025;
+    if (reach) Object.assign(light.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 90 });
+    scene.add(light);
+    return light;
+  };
+  const sun = shade(new THREE.DirectionalLight(0xfff0dc, 5), 2048, 19);
+  const air = shade(new THREE.DirectionalLight(0xdfeaff, 0), 1024, 19);
+  const bulb = shade(new THREE.PointLight(0xffe2bd, 0, 9, 1.4), 1024);
+  bulb.shadow.camera.near = 0.05;
+  const fill = new THREE.HemisphereLight(0xfff6ea, 0xd8c4a8, 0);
+  scene.add(fill, sun.target, air.target);
 
   const materials = new Map();
   const mat = (color, extra = {}) => {
@@ -51,8 +88,12 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
     parent.add(m);
     return m;
   };
-  const box = (p, w, h, d, material, x, y, z, shadow) => add(p, new THREE.BoxGeometry(w, h, d), material, x, y + h / 2, z, shadow);
-  const cyl = (p, r, h, material, x, y, z, r2 = r) => add(p, new THREE.CylinderGeometry(r, r2, h, 20), material, x, y + h / 2, z);
+  const box = (p, w, h, d, material, x, y, z, shadow) => {
+    const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv;
+    [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]].forEach(([a, b], k) => { for (let i = k * 4; i < k * 4 + 4; i++) uv.setXY(i, uv.getX(i) * a + x + z, uv.getY(i) * b + y); });
+    return add(p, g, material, x, y + h / 2, z, shadow);
+  };
+  const cyl = (p, r, h, material, x, y, z, r2 = r) => add(p, new THREE.CylinderGeometry(r, r2, h, 28), material, x, y + h / 2, z);
   const ball = (p, r, material, x, y, z) => add(p, new THREE.SphereGeometry(r, 20, 16), material, x, y, z);
 
   // Kenarlari yumusatilmis kutu: mobilyalar daha gercekci durur
@@ -68,241 +109,419 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
     geometry.translate(0, b, 0);
     return add(p, geometry, material, x, y, z);
   };
-  const metal = mat(0xb9c1c9, { metalness: 0.85, roughness: 0.3 });
-  const dark = mat(0x23282e, { roughness: 0.5 });
-  const white = mat(0xf7f6f2, { roughness: 0.45 });
-  const oak = mat(0xb98f64, { roughness: 0.55 });
-  const fabric = mat(0x6f8f95, { roughness: 0.95 });
-  const screenOn = mat(0x0e1a24, { emissive: 0x3f8fb8, emissiveIntensity: 0.7, roughness: 0.2 });
-
-  const limb = (p, r, a, b, material) => {
+  const limb = (p, r, a, b, material, r2 = r) => {
     const from = new THREE.Vector3(...a), to = new THREE.Vector3(...b);
-    const m = add(p, new THREE.CapsuleGeometry(r, from.distanceTo(to), 6, 12), material, 0, 0, 0);
+    const m = add(p, new THREE.CylinderGeometry(r2, r, from.distanceTo(to), 10), material, 0, 0, 0);
     m.position.copy(from).add(to).multiplyScalar(0.5);
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.sub(from).normalize());
+    return m;
   };
-  const person = (parent, x, z, { top = 0xffffff, legs = 0x3b4a5c, hair = 0x3a2a22, skin = 0xe3b48f } = {}, sitting = false, turn = 0) => {
-    const g = new THREE.Group();
-    const cloth = mat(top, { roughness: 0.9 }), trousers = mat(legs, { roughness: 0.9 }), face = mat(skin, { roughness: 0.6 });
-    const hip = sitting ? 0.55 : 0.84;
-    const torso = add(g, new THREE.CapsuleGeometry(0.17, 0.32, 8, 18), cloth, 0, hip + 0.3, 0);
-    torso.scale.set(1.12, 1, 0.78);
-    [-1, 1].forEach((side) => {
-      const lx = side * 0.095;
-      if (sitting) { limb(g, 0.075, [lx, hip, 0], [lx, hip, 0.4], trousers); limb(g, 0.062, [lx, hip, 0.42], [lx, 0.1, 0.42], trousers); soft(g, 0.1, 0.08, 0.24, dark, lx, 0, 0.48); }
-      else { limb(g, 0.078, [lx, hip, 0], [lx, 0.12, 0], trousers); soft(g, 0.1, 0.08, 0.26, dark, lx, 0, 0.05); }
-      const hand = sitting ? [side * 0.13, hip + 0.1, 0.3] : [side * 0.25, hip + 0.02, 0.1];
-      limb(g, 0.052, [side * 0.22, hip + 0.46, 0], [side * 0.27, hip + 0.22, 0.03], cloth);
-      limb(g, 0.045, [side * 0.27, hip + 0.22, 0.03], hand, cloth);
-      ball(g, 0.05, face, ...hand);
+
+  // Ayni malzemeli parcalar tek aga birlesir: cizim cagrisi azalir, telefonda akici kalir
+  const merge = (group) => {
+    group.updateMatrixWorld(true);
+    const back = group.matrixWorld.clone().invert(), sets = new Map();
+    group.traverse((o) => {
+      if (!o.isMesh) return;
+      const key = o.material.uuid + o.castShadow;
+      if (!sets.has(key)) sets.set(key, []);
+      sets.get(key).push(o);
     });
-    if (!sitting && top === 0xffffff) { const skirt = cyl(g, 0.2, 0.36, cloth, 0, 0.55, 0, 0.235); skirt.scale.z = 0.78; }
-    cyl(g, 0.055, 0.1, face, 0, hip + 0.58, 0);
-    ball(g, 0.125, face, 0, hip + 0.78, 0.01).scale.set(0.92, 1.12, 1);
-    ball(g, 0.135, mat(hair, { roughness: 0.95 }), 0, hip + 0.83, -0.025).scale.set(0.96, 0.98, 1);
-    g.position.set(x, 0.03, z);
-    g.rotation.y = turn;
-    parent.add(g);
-    return g;
+    group.clear();
+    sets.forEach((list) => {
+      const parts = list.map((o) => (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(back.clone().multiply(o.matrixWorld)));
+      const geometry = new THREE.BufferGeometry();
+      for (const [name, { itemSize }] of Object.entries(parts[0].attributes)) {
+        const all = new Float32Array(parts.reduce((n, g) => n + g.attributes[name].array.length, 0));
+        let at = 0;
+        parts.forEach((g) => { all.set(g.attributes[name].array, at); at += g.attributes[name].array.length; });
+        geometry.setAttribute(name, new THREE.BufferAttribute(all, itemSize));
+      }
+      add(group, geometry, list[0].material, 0, 0, 0, list[0].castShadow);
+    });
+    return group;
   };
 
-  const leafy = mat(0x4c7a45, { roughness: 0.8, side: THREE.DoubleSide });
-  const plant = (p, x, z, s = 1) => {
-    cyl(p, 0.2 * s, 0.4 * s, white, x, 0.03, z, 0.15 * s);
-    cyl(p, 0.18 * s, 0.02, mat(0x4a3a2c), x, 0.42 * s, z);
-    for (let i = 0; i < 16; i++) {
-      const a = i * 2.4, tilt = 0.25 + (i % 5) * 0.17;
-      const l = add(p, new THREE.SphereGeometry(0.1 * s, 10, 8), leafy, x + Math.cos(a) * Math.sin(tilt) * 0.38 * s, (0.62 + Math.cos(tilt) * 0.42 - (i % 5) * 0.05) * s, z + Math.sin(a) * Math.sin(tilt) * 0.38 * s);
-      l.scale.set(0.55, 2.1, 0.16);
-      l.rotation.set(Math.sin(a) * tilt, -a, -Math.cos(a) * tilt);
-    }
-  };
-  const chair = (p, x, z, flip = 1, material = fabric) => {
-    soft(p, 0.52, 0.09, 0.5, material, x, 0.42, z);
-    soft(p, 0.52, 0.5, 0.08, material, x, 0.52, z + 0.24 * flip);
-    [[-0.21, -0.2], [0.21, -0.2], [-0.21, 0.2], [0.21, 0.2]].forEach(([dx, dz]) => cyl(p, 0.018, 0.42, metal, x + dx, 0.02, z + dz));
-  };
-  const officeChair = (p, x, z) => {
-    soft(p, 0.52, 0.09, 0.5, dark, x, 0.46, z); soft(p, 0.48, 0.58, 0.07, dark, x, 0.62, z + 0.25);
-    cyl(p, 0.03, 0.36, metal, x, 0.1, z);
-    for (let i = 0; i < 5; i++) { const a = i * 1.257; limb(p, 0.02, [x, 0.1, z], [x + Math.cos(a) * 0.26, 0.07, z + Math.sin(a) * 0.26], metal); }
-  };
-  const desk = (p, x, z) => {
-    soft(p, 1.6, 0.05, 0.75, oak, x, 0.73, z, 0.015);
-    [-0.72, 0.72].forEach((dx) => [-0.3, 0.3].forEach((dz) => cyl(p, 0.025, 0.71, dark, x + dx, 0.02, z + dz)));
-    soft(p, 0.4, 0.55, 0.6, white, x + 0.5, 0.05, z);
-    [0.2, 0.38].forEach((y) => box(p, 0.14, 0.015, 0.02, metal, x + 0.5, y, z + 0.31));
-    soft(p, 0.66, 0.4, 0.035, dark, x - 0.1, 0.93, z - 0.2, 0.01); box(p, 0.62, 0.36, 0.01, screenOn, x - 0.1, 0.95, z - 0.178);
-    cyl(p, 0.02, 0.18, metal, x - 0.1, 0.78, z - 0.21); cyl(p, 0.11, 0.015, metal, x - 0.1, 0.78, z - 0.21);
-    soft(p, 0.42, 0.02, 0.14, white, x - 0.1, 0.78, z + 0.12, 0.008); soft(p, 0.06, 0.025, 0.1, white, x + 0.2, 0.78, z + 0.12, 0.01);
-    box(p, 0.21, 0.012, 0.29, mat(0xffffff), x - 0.55, 0.78, z + 0.08).rotation.y = 0.2; cyl(p, 0.035, 0.09, mat(0x2f6f86), x + 0.45, 0.78, z - 0.1);
-    officeChair(p, x - 0.1, z + 0.72);
-  };
-  const bed = (p, x, z) => {
-    soft(p, 0.78, 0.1, 1.95, metal, x, 0.42, z, 0.02);
-    soft(p, 0.8, 0.13, 1.3, mat(0x5f9aa0, { roughness: 0.6 }), x, 0.52, z + 0.32, 0.05);
-    soft(p, 0.8, 0.13, 0.66, mat(0x5f9aa0, { roughness: 0.6 }), x, 0.56, z - 0.64, 0.05).rotation.x = 0.28;
-    box(p, 0.5, 0.005, 1.92, mat(0xffffff), x, 0.655, z + 0.02); soft(p, 0.5, 0.1, 0.3, white, x, 0.74, z - 0.74, 0.05);
-    [[-0.3, -0.7], [0.3, -0.7], [-0.3, 0.7], [0.3, 0.7]].forEach(([dx, dz]) => { cyl(p, 0.025, 0.36, metal, x + dx, 0.08, z + dz); ball(p, 0.045, dark, x + dx, 0.06, z + dz); });
-    // hasta monitoru ve muayene lambasi
-    cyl(p, 0.02, 1.25, metal, x + 0.75, 0.03, z - 0.95); soft(p, 0.46, 0.32, 0.07, white, x + 0.75, 1.2, z - 0.95, 0.02);
-    box(p, 0.4, 0.26, 0.01, mat(0x06140f, { emissive: 0x1fae74, emissiveIntensity: 0.6 }), x + 0.75, 1.23, z - 0.91);
-    cyl(p, 0.02, 1.7, metal, x - 0.65, 0.03, z - 0.95); limb(p, 0.015, [x - 0.65, 1.7, z - 0.95], [x - 0.15, 1.85, z - 0.5], metal);
-    cyl(p, 0.17, 0.06, white, x - 0.12, 1.79, z - 0.45, 0.13);
-    // tekerlekli tabure ve basamak
-    cyl(p, 0.17, 0.07, dark, x + 0.75, 0.46, z + 0.5); cyl(p, 0.025, 0.42, metal, x + 0.75, 0.05, z + 0.5); cyl(p, 0.18, 0.03, metal, x + 0.75, 0.03, z + 0.5);
-    soft(p, 0.45, 0.2, 0.32, metal, x, 0.03, z + 1.25);
-  };
-  const cabinet = (p, x, z, w = 1.6) => { // lavabolu tezgah ve ust dolap
-    soft(p, w, 0.82, 0.5, white, x, 0.03, z, 0.015); soft(p, w + 0.04, 0.04, 0.54, mat(0xd8d2c7, { roughness: 0.3 }), x, 0.85, z, 0.01);
-    for (let i = 1; i < 3; i++) box(p, 0.008, 0.74, 0.01, dark, x - w / 2 + (i * w) / 3, 0.07, z + 0.252);
-    soft(p, 0.42, 0.03, 0.32, metal, x + w / 4, 0.88, z, 0.01); limb(p, 0.013, [x + w / 4, 0.9, z - 0.18], [x + w / 4, 1.12, z - 0.16], metal); limb(p, 0.013, [x + w / 4, 1.12, z - 0.16], [x + w / 4, 1.1, z - 0.02], metal);
-    [0x7fb3c4, 0xe0a06a, 0xf2f2f2].forEach((c, i) => cyl(p, 0.045, 0.17, mat(c), x - w / 3 + i * 0.13, 0.89, z - 0.05));
-  };
-  const shelf = (p, x, z) => {
-    [-0.55, 0.55].forEach((dx) => box(p, 0.03, 1.75, 0.32, oak, x + dx, 0.03, z));
-    for (let k = 0; k < 5; k++) {
-      box(p, 1.1, 0.03, 0.32, oak, x, 0.05 + k * 0.42, z);
-      if (k < 4) for (let i = 0; i < 9 - (k % 2) * 3; i++) box(p, 0.06, 0.24 + ((i * 7 + k) % 4) * 0.025, 0.22, mat([0x2f6f86, 0xd9c7a8, 0x8a4f3d, 0x56707d, 0xf0ece2][(i + k * 2) % 5]), x - 0.46 + i * 0.085, 0.08 + k * 0.42, z);
-    }
-  };
-  const picture = (p, x, y, z, tone) => { box(p, 0.8, 0.56, 0.03, oak, x, y, z); box(p, 0.72, 0.48, 0.01, mat(0xf6f2ea), x, y + 0.04, z + 0.018); ball(p, 0.13, mat(tone), x - 0.1, y + 0.28, z + 0.02).scale.z = 0.05; ball(p, 0.09, mat(0x2f6f86), x + 0.13, y + 0.2, z + 0.02).scale.z = 0.05; };
-  const rug = (p, x, z, r, tone) => cyl(p, r, 0.015, mat(tone, { roughness: 1 }), x, 0.03, z);
-  // Akilli oda donanimi: klima, duvar paneli, hava sensoru
-  const smartKit = (p, x, z, back) => {
-    const wz = z < 0 ? -3.98 : 0.08;
-    if (back) { soft(p, 1, 0.26, 0.2, white, x + 1.1, 1.52, wz + 0.1, 0.03); box(p, 0.86, 0.02, 0.02, dark, x + 1.1, 1.55, wz + 0.205); }
-    soft(p, 0.16, 0.22, 0.03, dark, x - 0.45, back ? 1.15 : 0.82, wz + 0.02, 0.01); box(p, 0.12, 0.16, 0.005, screenOn, x - 0.45, back ? 1.18 : 0.85, wz + 0.037);
-  };
+  // Malzemeler
+  const plaster = (color, extra) => pbr(null, 1.2, { normal: "siva-n", color, roughness: 0.95, ...extra });
+  const metal = shiny(mat(0xc4c6c8, { metalness: 0.9, roughness: 0.32 }), 0.45);
+  const brass = shiny(mat(0xb08d57, { metalness: 0.9, roughness: 0.35 }), 0.7);
+  const dark = mat(0x24262a, { roughness: 0.5 });
+  const white = mat(0xf3efe7, { roughness: 0.45 });
+  const oak = pbr("mese", 1, { roughness: 0.5 });
+  const wood = pbr("ahsap", 1.3, { normal: "ahsap-n", roughness: 0.65 });
+  const stone = mat(0xe2dacd, { roughness: 0.25 });
+  const cloth = (color) => pbr(null, 0.3, { normal: "kumas-n", color, roughness: 1 });
+  const sage = cloth(0x8d9c84), sand = cloth(0xcbb79a), clay = cloth(0xb5745a), cream = cloth(0xe9e0d0);
 
-  function furnish(g, floor, room, x, z) {
-    const name = `${floor}-${room}`;
-    smartKit(g, x, z, z < 0);
-    if (["0-1", "0-3", "1-0"].includes(name)) {
-      bed(g, x - 1.7, z - 0.55); desk(g, x + 1.55, z + 0.1); cabinet(g, x + 0.45, z - 1.55, 1.5); plant(g, x + 2.45, z - 1.35, 0.9);
-      chair(g, x + 0.35, z + 1.25, 1); if (z < 0) picture(g, x + 0.2, 1.15, -3.97, 0xe0a06a);
-    } else if (name === "0-0") {
-      soft(g, 3, 1.02, 0.5, white, x, 0.03, z + 0.1); for (let i = 0; i < 22; i++) box(g, 0.07, 0.9, 0.03, oak, x - 1.42 + i * 0.135, 0.07, z + 0.365);
-      soft(g, 3.12, 0.05, 0.62, mat(0xe9e4da, { roughness: 0.25 }), x, 1.05, z + 0.1, 0.015); soft(g, 3, 0.05, 0.5, oak, x, 0.73, z - 0.3, 0.015);
-      [-0.75, 0.75].forEach((dx) => { soft(g, 0.6, 0.38, 0.03, dark, x + dx, 0.92, z - 0.22, 0.01); officeChair(g, x + dx, z - 1); });
-      shelf(g, x - 1.9, z - 1.75); picture(g, x + 0.1, 1.05, -3.97, 0x5f9aa0); plant(g, x + 2.45, z - 1.4, 1.1); cyl(g, 0.09, 0.2, mat(0x5f9aa0), x + 1.25, 1.1, z + 0.1); ball(g, 0.16, leafy, x + 1.25, 1.4, z + 0.1);
-    } else if (name === "0-2") {
-      rug(g, x, z + 0.1, 1.35, 0xd9cbb4);
-      for (let i = 0; i < 4; i++) chair(g, x - 1.65 + i * 1.1, z + 1.35, 1);
-      soft(g, 1.9, 0.38, 0.75, fabric, x - 0.4, 0.08, z - 1.25, 0.08); soft(g, 1.9, 0.45, 0.2, fabric, x - 0.4, 0.4, z - 1.55, 0.07); [-1.4, 0.6].forEach((dx) => soft(g, 0.18, 0.55, 0.75, fabric, x + dx, 0.08, z - 1.25, 0.07));
-      soft(g, 0.4, 0.36, 0.14, mat(0xe0a06a, { roughness: 1 }), x - 0.95, 0.47, z - 1.3, 0.06).rotation.x = -0.25;
-      cyl(g, 0.42, 0.04, oak, x, 0.4, z + 0.05); cyl(g, 0.03, 0.38, dark, x, 0.03, z + 0.05); box(g, 0.24, 0.015, 0.32, mat(0x2f6f86), x + 0.1, 0.445, z + 0.05).rotation.y = 0.5;
-      cyl(g, 0.16, 0.9, mat(0xdfeaf0, { roughness: 0.2 }), x - 2.55, 0.03, z - 1.35); cyl(g, 0.14, 0.32, mat(0x9fd0e6, { transparent: true, opacity: 0.65, roughness: 0.05 }), x - 2.55, 0.95, z - 1.35);
-      plant(g, x - 2.5, z + 1.45, 1.2);
-    } else if (name === "1-1") {
-      desk(g, x - 1.2, z); chair(g, x - 1.2, z - 1.05, -1); shelf(g, x + 0.35, z - 1.75); cabinet(g, x + 1.95, z - 1.6, 1.4);
-      [0xd9534a, 0xe8a33a, 0x79a94f, 0xd9534a, 0xe8c23a].forEach((c, i) => ball(g, 0.055, mat(c, { roughness: 0.4 }), x + 1.7 + (i % 3) * 0.09, 0.94 + (i > 2) * 0.07, z - 1.5 + (i % 2) * 0.07));
-      soft(g, 0.42, 0.06, 0.42, dark, x + 1.7, 0.03, z + 1); cyl(g, 0.025, 1.15, metal, x + 1.7, 0.09, z + 0.82); soft(g, 0.28, 0.16, 0.05, white, x + 1.7, 1.2, z + 0.84, 0.02); plant(g, x + 2.45, z + 1.4, 0.9);
-      picture(g, x - 1.5, 1.15, -3.97, 0x79a94f);
-    } else if (name === "1-2") {
-      desk(g, x - 1.2, z - 0.3); shelf(g, x - 2.2, z - 1.65); rug(g, x + 1.35, z + 0.2, 1.15, 0xcfd8dc);
-      cyl(g, 0.62, 0.05, oak, x + 1.35, 0.72, z + 0.2); cyl(g, 0.05, 0.7, dark, x + 1.35, 0.03, z + 0.2); cyl(g, 0.3, 0.03, dark, x + 1.35, 0.03, z + 0.2);
-      chair(g, x + 1.35, z + 1.05, 1); chair(g, x + 1.35, z - 0.65, -1); soft(g, 0.36, 0.02, 0.25, metal, x + 1.35, 0.78, z + 0.25, 0.008); plant(g, x + 2.45, z - 1.4, 1.1);
-    } else {
-      rug(g, x - 0.6, z + 0.2, 1.3, 0xd9cbb4);
-      soft(g, 2.2, 0.38, 0.8, mat(0x8a6f5c, { roughness: 1 }), x - 0.6, 0.08, z - 1.2, 0.08); soft(g, 2.2, 0.46, 0.2, mat(0x8a6f5c, { roughness: 1 }), x - 0.6, 0.4, z - 1.52, 0.07);
-      [-1.2, 0].forEach((dx) => soft(g, 0.42, 0.36, 0.14, mat(dx ? 0xe0a06a : 0x5f9aa0, { roughness: 1 }), x + dx, 0.47, z - 1.3, 0.06).rotation.x = -0.25);
-      cyl(g, 0.42, 0.04, oak, x - 0.6, 0.38, z + 0.2); cyl(g, 0.03, 0.36, dark, x - 0.6, 0.03, z + 0.2); cyl(g, 0.04, 0.09, white, x - 0.5, 0.42, z + 0.15);
-      cabinet(g, x + 1.85, z - 1.55, 1.5); soft(g, 0.3, 0.38, 0.32, dark, x + 1.4, 0.89, z - 1.55, 0.03); box(g, 0.1, 0.05, 0.01, screenOn, x + 1.4, 1.15, z - 1.38); plant(g, x + 2.4, z + 1.35, 1.1); plant(g, x - 2.5, z - 1.4, 1.1);
-    }
-  }
-
-  // Dokular (dosya indirmeden, canvas ile)
+  // Kucuk cizimler: ekran, tablo, gunes paneli
   let seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const texture = (base, paint, rx = 1, ry = 1) => {
-    const c = document.createElement("canvas");
-    c.width = c.height = 256;
-    const g = c.getContext("2d");
-    g.fillStyle = base; g.fillRect(0, 0, 256, 256);
-    paint(g);
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(rx, ry);
-    t.anisotropy = 8;
-    return t;
+  const drawn = (w, h, paint, extra = {}) => {
+    const c = Object.assign(document.createElement("canvas"), { width: w, height: h });
+    paint(c.getContext("2d"), w, h);
+    const map = new THREE.CanvasTexture(c);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 8;
+    return new THREE.MeshStandardMaterial({ map, roughness: 0.6, ...(extra.glow ? { emissive: 0xffffff, emissiveMap: map, emissiveIntensity: extra.glow, roughness: 0.2 } : {}) });
   };
-  const speckle = (colors, n, size) => (g) => { for (let i = 0; i < n; i++) { g.fillStyle = colors[i % colors.length]; g.fillRect(rnd() * 256, rnd() * 256, size, size); } };
-  const surface = (map, roughness = 0.9) => new THREE.MeshStandardMaterial({ map, roughness });
-  const grass = surface(texture("#6f8f55", speckle(["#5f7f47", "#82a266", "#789a5c"], 5000, 3), 5, 4));
-  const paving = surface(texture("#cfc9bf", (g) => { speckle(["#c4beb3", "#d8d3ca"], 1800, 3)(g); g.strokeStyle = "#aaa397"; g.lineWidth = 3; for (let i = 0; i <= 256; i += 64) { g.strokeRect(i, -2, 0, 260); g.strokeRect(-2, i, 260, 0); } }, 6, 2));
-  const asphalt = surface(texture("#4a4e54", speckle(["#3f4348", "#575b61"], 3500, 2), 8, 1));
-  const wood = surface(texture("#a8784d", (g) => { for (let x = 0; x < 256; x += 32) { g.fillStyle = ["#a8784d", "#9a6b43", "#b48556"][(x / 32) % 3]; g.fillRect(x, 0, 30, 256); g.fillStyle = "#5e4029"; g.fillRect(x + 30, 0, 2, 256); } speckle(["#8c5f3a55"], 500, 2)(g); }), 0.6);
+  const screenOn = drawn(256, 160, (g) => {
+    g.fillStyle = "#f4f7f9"; g.fillRect(0, 0, 256, 160); g.fillStyle = "#1f4f5e"; g.fillRect(0, 0, 44, 160);
+    g.fillStyle = "#8fb0b5"; for (let i = 0; i < 6; i++) g.fillRect(10, 14 + i * 20, 24, 6);
+    g.fillStyle = "#d9e5e6"; [[54, 12], [120, 12], [186, 12]].forEach(([x, y]) => g.fillRect(x, y, 58, 34));
+    g.strokeStyle = "#2f8f83"; g.lineWidth = 3; g.beginPath(); for (let i = 0; i < 12; i++) g.lineTo(58 + i * 16, 112 - Math.sin(i * 0.9) * 14 - i * 2); g.stroke();
+    g.fillStyle = "#c9ccd0"; for (let i = 0; i < 3; i++) g.fillRect(56, 130 + i * 9, 170 - i * 30, 4);
+  }, { glow: 0.55 });
+  const scan = drawn(200, 240, (g) => { // goruntuleme ekrani: soluk gogus filmi
+    g.fillStyle = "#0a0f14"; g.fillRect(0, 0, 200, 240); g.filter = "blur(3px)"; g.strokeStyle = "#8ea3ae"; g.lineCap = "round";
+    g.lineWidth = 12; g.beginPath(); g.moveTo(100, 20); g.lineTo(100, 220); g.stroke(); g.lineWidth = 5;
+    for (let i = 0; i < 8; i++) [-1, 1].forEach((s) => { g.beginPath(); g.moveTo(100, 50 + i * 18); g.quadraticCurveTo(100 + s * 70, 40 + i * 18, 100 + s * (58 + i * 3), 84 + i * 17); g.stroke(); });
+  }, { glow: 0.5 });
+  const arts = [["#e9ddc8", "#c07a56", "#7d8f78"], ["#efe6d6", "#7d8f78", "#d8a978"], ["#e6d9c6", "#51666b", "#c98f63"]].map(([paper, a, b]) => drawn(320, 230, (g) => {
+    g.fillStyle = "#f7f2e8"; g.fillRect(0, 0, 320, 230); g.fillStyle = paper; g.fillRect(28, 26, 264, 178);
+    g.fillStyle = b; g.beginPath(); g.arc(210, 86, 36, 0, 7); g.fill();
+    g.fillStyle = a; g.beginPath(); g.moveTo(28, 204); g.quadraticCurveTo(110, 70, 200, 204); g.fill();
+    g.globalAlpha = 0.75; g.fillStyle = "#3f4f48"; g.beginPath(); g.moveTo(120, 204); g.quadraticCurveTo(220, 110, 292, 176); g.lineTo(292, 204); g.fill();
+    g.globalAlpha = 0.06; for (let i = 0; i < 1500; i++) { g.fillStyle = i % 2 ? "#000" : "#fff"; g.fillRect(rnd() * 320, rnd() * 230, 2, 2); }
+  }));
+
+  // Yapraklar: gercek yaprak fotografindan dal kumeleri, normali disa donuk
+  const leafMat = new THREE.MeshStandardMaterial({ map: tex("yaprak"), alphaTest: 0.38, side: THREE.DoubleSide, vertexColors: true, color: 0xdfe8b8, roughness: 0.85 });
+  leafMat.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace("#include <normal_fragment_begin>", "vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;"); };
+  const bark = pbr("kabuk", 0.6);
+  const foliage = (blobs, count, size) => {
+    const pos = [], nor = [], uv = [], col = [];
+    const total = blobs.reduce((n, b) => n + b[3] ** 2, 0), c = new THREE.Vector3(), up = new THREE.Vector3(), side = new THREE.Vector3(), n = new THREE.Vector3(), v = new THREE.Vector3();
+    const low = Math.min(...blobs.map((b) => b[1] - b[3])), high = Math.max(...blobs.map((b) => b[1] + b[3]));
+    const middle = blobs.reduce((s, b) => s.add(v.set(b[0], b[1], b[2])), new THREE.Vector3()).divideScalar(blobs.length).clone();
+    blobs.forEach(([bx, by, bz, r]) => {
+      for (let i = 0; i < Math.round((count * r * r) / total); i++) {
+        const out = Math.cbrt(rnd()), s = size * (0.7 + rnd() * 0.6);
+        up.set(rnd() - 0.5, (rnd() - 0.5) * 0.9, rnd() - 0.5).normalize();
+        c.set(bx, by, bz).addScaledVector(up, r * out);
+        n.copy(c).sub(middle).normalize().multiplyScalar(0.6).addScaledVector(up, 0.5).add(v.set(0, 0.35, 0)).normalize();
+        up.add(v.set((rnd() - 0.5) * 1.3, rnd() * 0.5, (rnd() - 0.5) * 1.3)).normalize();
+        side.set(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).cross(up).normalize();
+        const light = (0.38 + 0.42 * out + 0.3 * ((c.y - low) / (high - low))) * (0.85 + rnd() * 0.25), warm = 0.9 + rnd() * 0.2;
+        [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]].forEach(([a, b]) => {
+          v.copy(c).addScaledVector(side, a * s * 0.5).addScaledVector(up, (b - 0.4) * s);
+          pos.push(v.x, v.y, v.z); nor.push(n.x, n.y, n.z); uv.push((a + 1) / 2, b); col.push(light * warm, light, light * 0.82);
+        });
+      }
+    });
+    const g = new THREE.BufferGeometry();
+    [["position", pos, 3], ["normal", nor, 3], ["uv", uv, 2], ["color", col, 3]].forEach(([k, a, s]) => g.setAttribute(k, new THREE.Float32BufferAttribute(a, s)));
+    return g;
+  };
+  const tree = (p, x, y, z, h, { cards = 900, size = 0.62, spread = 1 } = {}) => {
+    const g = new THREE.Group(), stem = h * 0.42, blobs = [];
+    g.position.set(x, y, z); g.rotation.y = rnd() * 6; p.add(g);
+    limb(g, h * 0.026, [0, 0, 0], [h * 0.015, stem, 0], bark, h * 0.018);
+    for (let i = 0; i < 8; i++) {
+      const a = i * 2.4, r = i ? h * (0.13 + rnd() * 0.09) * spread : 0, top = stem + h * (0.12 + (i ? rnd() * 0.3 : 0.36));
+      limb(g, h * 0.013, [h * 0.012, stem * (0.82 + rnd() * 0.18), 0], [Math.cos(a) * r, top, Math.sin(a) * r], bark, h * 0.004);
+      blobs.push([Math.cos(a) * r, top, Math.sin(a) * r, h * (0.12 + rnd() * 0.05)]);
+    }
+    add(g, foliage(blobs, cards, size), leafMat, 0, 0, 0);
+  };
+
+  const pot = mat(0xd9cfc0, { roughness: 0.8 });
+  const plant = (p, x, z, s = 1) => { // saksida ic mekan agaci
+    cyl(p, 0.21 * s, 0.38 * s, pot, x, 0.03, z, 0.16 * s);
+    cyl(p, 0.19 * s, 0.02, mat(0x3f3226), x, 0.4 * s, z);
+    tree(p, x, 0.38 * s, z, 1.45 * s, { cards: 95, size: 0.3 * s, spread: 0.9 });
+  };
+
+  // Hazir modeller: kisiler ve koltuk (modeller.bin), gelince yerlerine konur
+  const models = new Map();
+  let loaded = false;
+  fetch(FILES + "modeller.bin").then((r) => r.arrayBuffer()).then((buffer) => {
+    const size = new DataView(buffer).getUint32(0, true), at = 4 + size;
+    JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, size))).meshes.forEach(({ name, tex: file, n, count, lo, size: s, at: [p, q, t, i] }) => {
+      const g = new THREE.BufferGeometry(), pos = new Float32Array(n * 3);
+      new Uint16Array(buffer, at + p, n * 3).forEach((v, k) => (pos[k] = lo[k % 3] + (v / 65535) * s[k % 3]));
+      g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      g.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(new Int8Array(buffer, at + q, n * 3)).map((v) => v / 127), 3));
+      g.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(new Uint16Array(buffer, at + t, n * 2)).map((v) => v / 65535), 2));
+      g.setIndex(new THREE.BufferAttribute(new Uint16Array(buffer, at + i, count), 1));
+      const map = tex(file);
+      map.flipY = false;
+      const material = new THREE.MeshStandardMaterial({ map, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.78 });
+      models.set(name, [g, material]);
+    });
+    loaded = true;
+    waitingFor.splice(0).forEach((put) => put());
+  }).catch(() => {}).then(() => manager.itemEnd("modeller"));
+  const waitingFor = [];
+  const model = (p, name, x, y, z, turn = 0, scale = 1, tone = null) => {
+    const spot = new THREE.Group();
+    spot.position.set(x, y, z); spot.rotation.y = turn; spot.scale.setScalar(scale);
+    p.add(spot);
+    const put = () => { const [g, m] = models.get(name); add(spot, g, tone ? toned(name, m, tone) : m, 0, 0, 0); };
+    if (loaded) put(); else waitingFor.push(put);
+    return spot;
+  };
+  // Ayni modelin farkli kiyafet renklisi: dokunun kiyafet ceyregi yeniden boyanir
+  const toned = (name, base, tone) => {
+    const key = name + tone;
+    if (!models.has(key)) {
+      const c = Object.assign(document.createElement("canvas"), { width: 1024, height: 1024 }), g = c.getContext("2d"), map = new THREE.CanvasTexture(c), m = base.clone();
+      const paint = () => { g.drawImage(base.map.image, 0, 0); g.globalCompositeOperation = "color"; g.fillStyle = tone; g.fillRect(512, 0, 512, 512); g.globalCompositeOperation = "source-over"; map.needsUpdate = true; };
+      Object.assign(map, { flipY: false, colorSpace: THREE.SRGBColorSpace });
+      ready.then(() => { if (base.map.image) { paint(); refresh(); } });
+      m.map = map;
+      models.set(key, m);
+    }
+    return models.get(key);
+  };
+
+  // Mobilyalar
+  const chairs = []; // koltuklar birlesmeyen ayri grupta durur
+  const chair = (p, x, z, turn = Math.PI) => chairs.push([p, x, z, turn]);
+  const officeChair = (p, x, z, turn = 0) => {
+    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = turn; p.add(g);
+    soft(g, 0.52, 0.1, 0.5, sand, 0, 0.45, 0, 0.05); soft(g, 0.46, 0.56, 0.07, sand, 0, 0.62, 0.25, 0.035).rotation.x = 0.1; box(g, 0.05, 0.3, 0.02, dark, 0, 0.45, 0.3);
+    [-0.29, 0.29].forEach((dx) => { soft(g, 0.05, 0.03, 0.28, dark, dx, 0.66, 0.02, 0.01); box(g, 0.03, 0.2, 0.05, dark, dx, 0.47, 0.06); });
+    cyl(g, 0.028, 0.34, metal, 0, 0.11, 0);
+    for (let i = 0; i < 5; i++) { const a = i * 1.257; limb(g, 0.02, [0, 0.12, 0], [Math.cos(a) * 0.28, 0.08, Math.sin(a) * 0.28], metal, 0.013); ball(g, 0.03, dark, Math.cos(a) * 0.28, 0.05, Math.sin(a) * 0.28); }
+  };
+  const monitor = (p, x, y, z, material = screenOn) => {
+    soft(p, 0.62, 0.37, 0.03, dark, x, y + 0.13, z, 0.01); add(p, new THREE.PlaneGeometry(0.595, 0.345), material, x, y + 0.315, z + 0.017, false);
+    box(p, 0.05, 0.2, 0.02, metal, x, y, z - 0.03); soft(p, 0.22, 0.012, 0.16, metal, x, y, z - 0.02, 0.005);
+  };
+  const desk = (p, x, z) => {
+    soft(p, 1.6, 0.045, 0.75, oak, x, 0.73, z, 0.012);
+    [-0.72, 0.72].forEach((dx) => [-0.3, 0.3].forEach((dz) => limb(p, 0.014, [x + dx, 0.03, z + dz], [x + dx * 0.95, 0.74, z + dz * 0.95], oak, 0.026)));
+    soft(p, 0.4, 0.5, 0.58, white, x + 0.5, 0.06, z, 0.015); box(p, 0.4, 0.02, 0.56, oak, x + 0.5, 0.56, z);
+    [0.22, 0.4].forEach((y) => { box(p, 0.39, 0.004, 0.005, dark, x + 0.5, y + 0.06, z + 0.29); box(p, 0.12, 0.012, 0.02, brass, x + 0.5, y, z + 0.3); });
+    monitor(p, x - 0.1, 0.775, z - 0.2);
+    soft(p, 0.42, 0.016, 0.13, white, x - 0.1, 0.775, z + 0.12, 0.007); for (let i = 0; i < 4; i++) box(p, 0.39, 0.004, 0.021, mat(0xd4cec4), x - 0.1, 0.791, z + 0.077 + i * 0.028);
+    soft(p, 0.06, 0.025, 0.1, white, x + 0.2, 0.775, z + 0.12, 0.012);
+    box(p, 0.21, 0.012, 0.29, white, x - 0.55, 0.775, z + 0.08).rotation.y = 0.2; limb(p, 0.004, [x - 0.6, 0.79, z], [x - 0.5, 0.79, z + 0.11], dark);
+    cyl(p, 0.037, 0.085, mat(0xb5745a, { roughness: 0.4 }), x + 0.48, 0.775, z - 0.12);
+    // masa lambasi
+    cyl(p, 0.07, 0.015, brass, x - 0.62, 0.775, z - 0.24); limb(p, 0.007, [x - 0.62, 0.78, z - 0.24], [x - 0.66, 1.12, z - 0.24], brass); limb(p, 0.007, [x - 0.66, 1.12, z - 0.24], [x - 0.5, 1.22, z - 0.18], brass); cyl(p, 0.03, 0.09, brass, x - 0.47, 1.13, z - 0.17, 0.07);
+    officeChair(p, x - 0.1, z + 0.72, 0.15);
+  };
+  const bed = (p, x, z, tone = sage) => { // ahsap kasali muayene koltugu
+    soft(p, 0.7, 0.3, 1.7, oak, x, 0.06, z, 0.02); soft(p, 0.78, 0.06, 1.95, white, x, 0.38, z, 0.02);
+    soft(p, 0.8, 0.13, 1.32, tone, x, 0.44, z + 0.32, 0.055); const head = soft(p, 0.8, 0.13, 0.68, tone, x, 0.5, z - 0.62, 0.055); head.rotation.x = 0.34;
+    box(p, 0.55, 0.004, 1.28, cream, x, 0.571, z + 0.33); soft(p, 0.5, 0.11, 0.3, cream, x, 0.72, z - 0.76, 0.055).rotation.x = 0.34;
+    soft(p, 0.82, 0.03, 0.42, sand, x, 0.565, z + 0.72, 0.014); soft(p, 0.05, 0.13, 0.42, sand, x + 0.405, 0.45, z + 0.72, 0.012);
+    // ayakli lamba ve tabure
+    cyl(p, 0.14, 0.02, brass, x - 0.66, 0.03, z - 1.05); limb(p, 0.012, [x - 0.66, 0.04, z - 1.05], [x - 0.66, 1.62, z - 1.05], brass); limb(p, 0.01, [x - 0.66, 1.62, z - 1.05], [x - 0.22, 1.78, z - 0.66], brass);
+    cyl(p, 0.07, 0.12, white, x - 0.2, 1.67, z - 0.64, 0.16);
+    cyl(p, 0.18, 0.08, sand, x + 0.78, 0.46, z + 0.45); cyl(p, 0.025, 0.42, brass, x + 0.78, 0.05, z + 0.45); cyl(p, 0.19, 0.02, brass, x + 0.78, 0.03, z + 0.45);
+  };
+  const trolley = (p, x, z) => { // tekerlekli cihaz sehpasi, tablet ekran
+    [0.32, 0.62, 0.9].forEach((y) => soft(p, 0.46, 0.025, 0.36, oak, x, y, z, 0.01)); [[-0.2, -0.15], [0.2, -0.15], [-0.2, 0.15], [0.2, 0.15]].forEach(([dx, dz]) => { cyl(p, 0.01, 0.86, brass, x + dx, 0.07, z + dz); ball(p, 0.03, dark, x + dx, 0.05, z + dz); });
+    const t = soft(p, 0.3, 0.22, 0.015, dark, x, 0.93, z - 0.05, 0.006); t.rotation.x = -0.25; const s = add(p, new THREE.PlaneGeometry(0.27, 0.19), screenOn, x, 1.035, z - 0.062, false); s.rotation.x = -0.25;
+    [[-0.12, 0.05], [0.02, 0.07], [0.12, 0.03]].forEach(([dx, dz], i) => cyl(p, 0.03, 0.09 + i * 0.03, [white, clay, pot][i], x + dx, 0.645, z + dz)); soft(p, 0.34, 0.07, 0.26, cream, x, 0.345, z, 0.03);
+  };
+  const cabinet = (p, x, z, w = 1.6) => { // lavabolu ahsap tezgah ve acik raf
+    box(p, w - 0.06, 0.08, 0.42, dark, x, 0.03, z); soft(p, w, 0.74, 0.5, oak, x, 0.11, z, 0.008); soft(p, w + 0.04, 0.035, 0.54, stone, x, 0.85, z, 0.01);
+    const n = Math.round(w / 0.5); for (let i = 0; i < n; i++) { const c = x - w / 2 + ((i + 0.5) * w) / n; soft(p, w / n - 0.012, 0.71, 0.02, white, c, 0.125, z + 0.255, 0.005); box(p, 0.1, 0.012, 0.018, brass, c, 0.77, z + 0.27); }
+    cyl(p, 0.17, 0.09, white, x + w / 4, 0.885, z + 0.02, 0.12); limb(p, 0.011, [x + w / 4, 0.88, z - 0.2], [x + w / 4, 1.16, z - 0.2], brass); limb(p, 0.011, [x + w / 4, 1.155, z - 0.2], [x + w / 4, 1.15, z - 0.04], brass);
+    [clay, white, pot].forEach((m, i) => cyl(p, 0.038 - i * 0.004, 0.13 + (i % 2) * 0.05, m, x - w / 3 + i * 0.11, 0.885, z - 0.06)); soft(p, 0.2, 0.09, 0.16, cream, x - 0.02, 0.885, z - 0.02, 0.03);
+    box(p, w, 0.03, 0.22, oak, x, 1.42, z - 0.13); [-0.3, -0.12, 0.05].forEach((d, i) => cyl(p, 0.045, 0.1 + i * 0.04, [pot, white, sage][i], x + d * w, 1.45, z - 0.13));
+  };
+  const shelf = (p, x, z) => {
+    [-0.55, 0.55].forEach((dx) => box(p, 0.03, 1.8, 0.32, oak, x + dx, 0.03, z)); box(p, 1.1, 1.78, 0.012, oak, x, 0.03, z - 0.15);
+    for (let k = 0; k < 5; k++) {
+      box(p, 1.1, 0.028, 0.32, oak, x, 0.06 + k * 0.43, z);
+      if (k === 4) continue;
+      let at = x - 0.5;
+      while (at < x - 0.5 + (k % 2 ? 0.5 : 0.85)) { const w = 0.022 + rnd() * 0.03, h = 0.2 + rnd() * 0.09; box(p, w, h, 0.17 + rnd() * 0.06, mat([0x51666b, 0xd8c7a8, 0x9c5f49, 0x7d8f78, 0xefe8da, 0x3c4348][Math.floor(rnd() * 6)]), at + w / 2, 0.088 + k * 0.43, z + 0.02); at += w + 0.003; }
+      if (k % 2) { cyl(p, 0.06, 0.16, k > 2 ? clay : pot, x + 0.3, 0.088 + k * 0.43, z, 0.045); soft(p, 0.2, 0.1, 0.15, sand, x + 0.08, 0.088 + k * 0.43, z + 0.03, 0.02); }
+    }
+  };
+  const picture = (p, x, y, z, k) => { box(p, 0.86, 0.63, 0.03, oak, x, y, z); add(p, new THREE.PlaneGeometry(0.81, 0.58), arts[k % 3], x, y + 0.315, z + 0.017, false); };
+  const rug = (p, x, z, w, d, tone) => { soft(p, w, 0.018, d, tone, x, 0.03, z, 0.008); box(p, w - 0.2, 0.002, d - 0.2, cream, x, 0.0475, z); box(p, w - 0.26, 0.002, d - 0.26, tone, x, 0.049, z); };
+  const sofa = (p, x, z, w, tone) => {
+    soft(p, w, 0.2, 0.82, tone, x, 0.14, z, 0.05); const n = Math.round(w / 0.75), one = (w - 0.32) / n;
+    for (let i = 0; i < n; i++) { const c = x - w / 2 + 0.16 + one * (i + 0.5); soft(p, one - 0.01, 0.17, 0.66, tone, c, 0.32, z + 0.06, 0.06); soft(p, one - 0.02, 0.42, 0.18, tone, c, 0.46, z - 0.25, 0.08).rotation.x = -0.14; }
+    [-1, 1].forEach((s) => soft(p, 0.17, 0.5, 0.82, tone, x + s * (w / 2 - 0.085), 0.14, z, 0.07)); soft(p, w, 0.62, 0.14, tone, x, 0.14, z - 0.36, 0.06);
+    [-1, 1].forEach((s) => [-0.3, 0.3].forEach((dz) => cyl(p, 0.022, 0.12, oak, x + s * (w / 2 - 0.12), 0.03, z + dz)));
+    [[-0.3, clay], [0.28, cream]].forEach(([d, m]) => { const c = soft(p, 0.42, 0.4, 0.13, m, x + d * w, 0.49, z - 0.1, 0.06); c.rotation.set(-0.3, 0, d); });
+  };
+  const table = (p, x, z, r, h) => { cyl(p, r, 0.035, oak, x, h, z); [0, 2.09, 4.19].forEach((a) => limb(p, 0.013, [x + Math.cos(a) * r * 0.75, 0.03, z + Math.sin(a) * r * 0.75], [x + Math.cos(a) * r * 0.45, h, z + Math.sin(a) * r * 0.45], oak, 0.022)); };
+  const slats = (p, x, z, w, h = 2.9) => { box(p, w, h, 0.02, dark, x, 0, z, false); for (let d = -w / 2 + 0.03; d < w / 2; d += 0.075) box(p, 0.045, h, 0.03, oak, x + d, 0, z + 0.022); };
+  // Akilli oda donanimi: klima ve duvar paneli
+  const smartKit = (p, x, z, back) => {
+    const wz = z < 0 ? -3.98 : 0.08;
+    soft(p, 0.96, 0.28, 0.2, white, x + 1.1, back ? 1.95 : 2.2, wz + 0.1, 0.05); box(p, 0.84, 0.03, 0.02, dark, x + 1.1, back ? 1.98 : 2.23, wz + 0.195);
+    soft(p, 0.13, 0.19, 0.02, dark, x - 0.45, 1.25, wz + 0.02, 0.008); add(p, new THREE.PlaneGeometry(0.11, 0.165), screenOn, x - 0.45, 1.345, wz + 0.032, false);
+  };
+  // Goruntuleme odasi: ahsap tabanli masa, kolon, dedektor paneli ve kontrol masasi
+  const imaging = (g, x, z) => {
+    soft(g, 1.5, 0.5, 0.55, oak, x - 0.6, 0.03, z - 0.75, 0.03); soft(g, 2.05, 0.07, 0.78, white, x - 0.6, 0.6, z - 0.75, 0.03); box(g, 1.2, 0.08, 0.4, metal, x - 0.6, 0.53, z - 0.75); soft(g, 1.95, 0.05, 0.62, sage, x - 0.6, 0.67, z - 0.75, 0.024); soft(g, 0.36, 0.09, 0.5, cream, x - 1.35, 0.71, z - 0.75, 0.04);
+    box(g, 2.6, 0.05, 0.1, metal, x - 0.6, 0.03, z - 1.5); soft(g, 0.2, 2.5, 0.17, white, x + 0.1, 0.05, z - 1.5, 0.03); soft(g, 0.28, 0.4, 0.26, white, x + 0.1, 1.72, z - 1.48, 0.05);
+    limb(g, 0.05, [x + 0.1, 1.92, z - 1.4], [x + 0.1, 1.92, z - 0.8], metal); soft(g, 0.34, 0.24, 0.3, white, x + 0.1, 1.8, z - 0.74, 0.06); cyl(g, 0.09, 0.16, metal, x + 0.1, 1.66, z - 0.74); soft(g, 0.24, 0.13, 0.24, dark, x + 0.1, 1.54, z - 0.74, 0.02);
+    [-1, 1].forEach((s) => limb(g, 0.011, [x + 0.1 + s * 0.17, 1.86, z - 0.6], [x + 0.1 + s * 0.17, 1.72, z - 0.52], brass));
+    soft(g, 0.1, 1.9, 0.08, white, x - 2.35, 0.03, z - 1.85, 0.02); soft(g, 0.52, 0.52, 0.09, white, x - 2.35, 1.1, z - 1.76, 0.03); box(g, 0.42, 0.42, 0.006, dark, x - 2.35, 1.15, z - 1.71);
+    // cam paravan ve kontrol masasi
+    [x + 1.02, x + 2.62].forEach((px) => box(g, 0.06, 2, 0.06, oak, px, 0.03, z - 0.15)); [0.03, 0.92, 1.99].forEach((y) => box(g, 1.6, 0.05, 0.06, oak, x + 1.82, y, z - 0.15)); box(g, 1.56, 0.86, 0.03, white, x + 1.82, 0.07, z - 0.15);
+    box(g, 1.54, 1.02, 0.015, clear, x + 1.82, 0.97, z - 0.15, false);
+    soft(g, 1.4, 0.04, 0.55, oak, x + 1.85, 0.73, z + 0.35, 0.01); [-0.62, 0.62].forEach((dx) => box(g, 0.05, 0.7, 0.5, oak, x + 1.85 + dx, 0.03, z + 0.35)); officeChair(g, x + 1.8, z + 1.05, 0.2);
+    monitor(g, x + 1.6, 0.77, z + 0.2); soft(g, 0.32, 0.4, 0.03, dark, x + 2.2, 0.87, z + 0.2, 0.01); add(g, new THREE.PlaneGeometry(0.29, 0.37), scan, x + 2.2, 1.07, z + 0.217, false);
+    cyl(g, 0.05, 0.05, mat(0xffd9a0, { emissive: 0xffb45a, emissiveIntensity: 0.8 }), x + 1.02, 2.09, z - 0.15); plant(g, x + 2.45, z - 1.35, 1.05); picture(g, x - 1.2, 1.35, 0.075, 1);
+  };
+
+  const clear = shiny(new THREE.MeshStandardMaterial({ color: 0xdfe9ea, metalness: 0.9, roughness: 0.04, transparent: true, opacity: 0.16, depthWrite: false }), 1);
+  function furnish(g, floor, room, x, z) {
+    const name = `${floor}-${room}`, wall = z < 0 ? -3.98 : 0.065;
+    if (name !== "1-3") smartKit(g, x, z, z < 0);
+    if (["0-1", "0-3", "1-0"].includes(name)) {
+      bed(g, x - 1.7, z - 0.55, name === "1-0" ? sand : name === "0-3" ? cloth(0x8fa3a8) : sage); trolley(g, x - 0.82, z - 1.45); desk(g, x + 1.55, z + 0.1); plant(g, x + 2.5, z - 1.4, 1);
+      chair(g, x + 0.35, z + 1.25); picture(g, x - 1.75, 1.35, wall, floor + room);
+      if (name === "0-3") { shelf(g, x + 0.75, z - 1.78); rug(g, x + 0.1, z + 0.5, 1.4, 1.6, clay); } else cabinet(g, x + 0.75, z - 1.68, 1.5);
+      if (name === "1-0") { cyl(g, 0.3, 0.02, brass, 0, 0, 0).rotation.x = Math.PI / 2; g.children.at(-1).position.set(x + 0.4, 1.85, wall + 0.01); const m = add(g, new THREE.CircleGeometry(0.28, 40), mirror, x + 0.4, 1.85, wall + 0.024, false); m.rotation.z = 0; }
+    } else if (name === "0-0") {
+      soft(g, 3, 1.02, 0.5, white, x, 0.03, z + 0.1); for (let i = 0; i < 40; i++) box(g, 0.045, 0.96, 0.03, oak, x - 1.46 + i * 0.075, 0.05, z + 0.365);
+      soft(g, 3.12, 0.05, 0.62, stone, x, 1.05, z + 0.1, 0.015); soft(g, 3, 0.05, 0.5, oak, x, 0.73, z - 0.3, 0.015);
+      [-0.75, 0.75].forEach((dx) => { monitor(g, x + dx, 0.78, z - 0.22); officeChair(g, x + dx, z - 1, Math.PI); });
+      slats(g, x + 0.1, -3.97, 2.3, 2.85); shelf(g, x - 1.95, z - 1.78); plant(g, x + 2.45, z - 1.4, 1.15); cyl(g, 0.08, 0.2, clay, x + 1.25, 1.1, z + 0.1, 0.06); add(g, foliage([[0, 0.16, 0, 0.14]], 26, 0.2), leafMat, x + 1.25, 1.32, z + 0.1);
+      [-0.9, 0, 0.9].forEach((dx) => { limb(g, 0.004, [x + dx, 2.9, z + 0.1], [x + dx, 2.3, z + 0.1], dark); add(g, new THREE.SphereGeometry(0.11, 20, 12), bulbMat, x + dx, 2.22, z + 0.1, false); });
+      chair(g, x - 1.9, z + 1.3, 2.4); table(g, x - 1.1, z + 1.5, 0.24, 0.45);
+    } else if (name === "0-2") {
+      rug(g, x, z + 0.15, 2.9, 1.9, sage); for (let i = 0; i < 4; i++) chair(g, x - 1.65 + i * 1.1, z + 1.35);
+      sofa(g, x - 0.5, z - 1.35, 2.3, sand); table(g, x - 0.3, z + 0.05, 0.42, 0.4); box(g, 0.24, 0.015, 0.32, clay, x - 0.2, 0.437, z + 0.05).rotation.y = 0.5; cyl(g, 0.05, 0.13, white, x - 0.48, 0.435, z - 0.05, 0.035);
+      picture(g, x - 1.15, 1.35, wall, 0); picture(g, x - 0.05, 1.35, wall, 2);
+      soft(g, 0.32, 1.02, 0.32, white, x + 1.4, 0.03, z - 1.7, 0.03); box(g, 0.2, 0.2, 0.05, dark, x + 1.4, 0.72, z - 1.55); cyl(g, 0.03, 0.09, white, x + 1.4, 0.73, z - 1.53);
+      plant(g, x - 2.45, z - 1.35, 1.2); plant(g, x + 2.4, z - 1.3, 1);
+    } else if (name === "1-1") {
+      desk(g, x - 1.2, z); shelf(g, x + 0.35, z - 1.78); cabinet(g, x + 1.95, z - 1.68, 1.5); rug(g, x + 0.7, z + 0.6, 1.6, 1.8, sand); chair(g, x + 0.6, z + 1.2, 2.7);
+      cyl(g, 0.15, 0.05, oak, x + 1.65, 0.885, z - 1.6, 0.09); [0xb84a3c, 0xd98f3a, 0x8aa05a, 0xc2573f, 0xd9b24a].forEach((c, i) => ball(g, 0.045, mat(c, { roughness: 0.4 }), x + 1.61 + (i % 3) * 0.075, 0.96 + (i > 2) * 0.05, z - 1.64 + (i % 2) * 0.07));
+      soft(g, 0.4, 0.05, 0.42, oak, x + 1.75, 0.03, z + 0.9, 0.02); limb(g, 0.018, [x + 1.75, 0.08, z + 0.72], [x + 1.75, 1.2, z + 0.72], brass); soft(g, 0.24, 0.14, 0.04, white, x + 1.75, 1.18, z + 0.74, 0.02);
+      plant(g, x + 2.45, z + 0.2, 1); picture(g, x - 1.6, 1.35, wall, 1);
+    } else if (name === "1-2") {
+      slats(g, x - 0.7, wall - 0.005, 2, 2.85); desk(g, x - 1.2, z - 0.3); shelf(g, x + 1.1, z - 1.76); rug(g, x + 1.35, z + 0.2, 2, 2.1, sage);
+      table(g, x + 1.35, z + 0.2, 0.55, 0.72); chair(g, x + 1.35, z + 1.05); chair(g, x + 1.35, z - 0.7, 0); soft(g, 0.32, 0.016, 0.23, metal, x + 1.35, 0.76, z + 0.25, 0.007); plant(g, x + 2.5, z - 1.4, 1.15);
+    } else imaging(g, x, z);
+  }
+  const thin = new THREE.MeshBasicMaterial({ color: 0xe6f0f2, transparent: true, opacity: 0.05, depthWrite: false }); // iceriden bakilan cam: lamba lekesi yapmaz
+  const mirror = shiny(new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.03 }), 0.7);
+  const bulbMat = mat(0xfff1d8, { emissive: 0xffdca6, emissiveIntensity: 1.1 });
 
   // Zemin ve cevre
-  const world = new THREE.Group();
+  const world = new THREE.Group(), land = new THREE.Group();
   scene.add(world);
-  box(world, 24, 0.5, 19, grass, 0, -0.77, 0.5, false);
-  box(world, 14.5, 0.04, 10.5, paving, 0, -0.27, 0.2, false);
-  box(world, 4.4, 0.05, 2.4, paving, 0, -0.27, 6.4, false);
-  box(world, 24, 0.04, 2.6, asphalt, 0, -0.27, 8.6, false);
-  for (let x = -11; x <= 11; x += 2.4) box(world, 1.1, 0.01, 0.09, mat(0xf4f1e8), x, -0.23, 8.6, false);
-
-  const leaf = [0x4e7d42, 0x5f9150, 0x729f57, 0x3f6b39].map((c) => mat(c, { flatShading: true, roughness: 0.95 }));
-  const foliage = (p, x, y, z, r, count) => {
-    for (let i = 0; i < count; i++) add(p, new THREE.IcosahedronGeometry(r * (0.45 + rnd() * 0.3), 1), leaf[Math.floor(rnd() * 4)],
-      x + (rnd() - 0.5) * r * 1.5, y + (rnd() - 0.5) * r * 1.3, z + (rnd() - 0.5) * r * 1.5);
-  };
-  const tree = (x, z, h) => { cyl(world, 0.09, h, mat(0x6b4f3a), x, -0.27, z, 0.17); foliage(world, x, h + 0.35, z, 0.95, 14); };
-  [[-9.6, -6, 2.4], [-9.8, -1.5, 1.9], [-9.4, 3.4, 2.2], [9.6, -5.6, 2], [9.8, -0.8, 2.5], [9.5, 4.2, 1.8], [-3.5, -7.4, 2.1], [4, -7.2, 2.3]].forEach(([x, z, h]) => tree(x, z, h));
-  [-5.6, -4.7, -3.8, -2.9, 2.9, 3.8, 4.7, 5.6].forEach((x) => { box(world, 0.85, 0.3, 0.5, mat(0x8a8f95), x, -0.27, 4.85); foliage(world, x, 0.22, 4.85, 0.33, 7); });
-  [-7.4, 7.4].forEach((x) => { cyl(world, 0.05, 2.6, mat(0x2b3138, { metalness: 0.6 }), x, -0.27, 6.4); ball(world, 0.17, mat(0xfff4d6, { emissive: 0xffd98a, emissiveIntensity: 0.8 }), x, 2.45, 6.4); });
-  [-4.4, 4.4].forEach((x) => { box(world, 1.5, 0.08, 0.45, wood, x, 0.18, 6.1); box(world, 1.5, 0.4, 0.07, wood, x, 0.34, 5.88); [-0.6, 0.6].forEach((dx) => box(world, 0.08, 0.45, 0.4, mat(0x2b3138), x + dx, -0.27, 6.1)); });
-  const car = (x, z, color) => {
-    const paint = mat(color, { metalness: 0.55, roughness: 0.28 });
-    box(world, 2.3, 0.45, 1.05, paint, x, -0.05, z);
-    box(world, 1.25, 0.4, 0.98, mat(0x1c2a38, { metalness: 0.7, roughness: 0.1 }), x - 0.12, 0.4, z);
-    box(world, 1.05, 0.07, 1, paint, x - 0.15, 0.8, z);
-    [[-0.75, -0.52], [0.75, -0.52], [-0.75, 0.52], [0.75, 0.52]].forEach(([dx, dz]) => { add(world, new THREE.CylinderGeometry(0.26, 0.26, 0.18, 20), mat(0x17191c), x + dx, -0.01, z + dz).rotation.x = Math.PI / 2; });
-    box(world, 0.05, 0.12, 0.7, mat(0xfff6df, { emissive: 0xfff0c4, emissiveIntensity: 0.4 }), x + 1.16, 0.12, z);
-  };
-  car(-7.2, 8.1, 0x1f4e79); car(6.4, 9.1, 0xd9dde1);
-
-  const parquet = new THREE.CanvasTexture(Object.assign(document.createElement("canvas"), { width: 256, height: 256 }));
+  world.add(land);
+  const paving = pbr("tas", 1.6, { normal: "tas-n", color: 0xf2efe9 }), asphalt = pbr("asfalt", 3, { color: 0xb9bcc2, roughness: 0.95 }), kerb = mat(0xbdb8ae, { roughness: 0.9 });
+  const profile = shiny(mat(0x2b2f34, { metalness: 0.5, roughness: 0.4 }), 0.6);
+  const lawn = new THREE.MeshStandardMaterial({ map: tex("cim", 2.4), vertexColors: true, roughness: 1 });
+  const patch = (x, z) => 0.92 + 0.13 * Math.sin(x * 0.33 + Math.sin(z * 0.21) * 2) * Math.sin(z * 0.27 + x * 0.11) + 0.07 * Math.sin(x * 1.3 + z * 0.9);
   {
-    const g = parquet.image.getContext("2d");
-    for (let row = 0; row < 8; row++) for (let x = (row % 2) * -48; x < 256; x += 96) {
-      g.fillStyle = ["#ffffff", "#e9ded0", "#f4ece1"][(row + Math.abs(x / 48)) % 3 | 0];
-      g.fillRect(x, row * 32, 96, 32);
-      g.strokeStyle = "#b9a48a"; g.strokeRect(x, row * 32, 96, 32);
+    const g = new THREE.PlaneGeometry(420, 420, 140, 140).rotateX(-Math.PI / 2), at = g.attributes.position, col = [], uv = g.attributes.uv;
+    for (let i = 0; i < at.count; i++) { const k = patch(at.getX(i), at.getZ(i)); col.push(k * 0.84, k * 0.86, k * 0.78); uv.setXY(i, at.getX(i), at.getZ(i)); }
+    g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    add(land, g, lawn, 0, -0.29, 0, false);
+    // binaya yakin gercek cim yapraklari
+    const blades = [], normals = [], tint = [], empty = [];
+    for (let i = 0; i < 30000; i++) {
+      const x = (rnd() - 0.5) * 34, z = (rnd() - 0.5) * 24 - 1.6;
+      if ((Math.abs(x) < 7.5 && Math.abs(z - 0.2) < 5.7) || (Math.abs(x) < 2.4 && z > 0) || z > 7.9) continue;
+      const a = rnd() * 6.3, h = 0.05 + rnd() * 0.08, k = patch(x, z) * (0.8 + rnd() * 0.4), c = Math.cos(a) * 0.016, s = Math.sin(a) * 0.016;
+      blades.push(x - c, -0.29, z - s, x + c, -0.29, z + s, x + s * 3, -0.29 + h, z - c * 3);
+      for (let n = 0; n < 3; n++) { normals.push(0, 1, 0); empty.push(0, 0); const d = n < 2 ? 0.5 : 1.15; tint.push(0.1 * k * d, 0.17 * k * d, 0.035 * k * d); }
     }
+    const b = new THREE.BufferGeometry();
+    [["position", blades, 3], ["normal", normals, 3], ["uv", empty, 2], ["color", tint, 3]].forEach(([k, v, n]) => b.setAttribute(k, new THREE.Float32BufferAttribute(v, n)));
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.8 });
+    m.onBeforeCompile = leafMat.onBeforeCompile;
+    add(land, b, m, 0, 0, 0, false);
   }
-  parquet.colorSpace = THREE.SRGBColorSpace;
-  parquet.wrapS = parquet.wrapT = THREE.RepeatWrapping;
-  parquet.repeat.set(2, 1.4);
-  parquet.anisotropy = 8;
+  box(land, 14.6, 0.06, 11, paving, 0, -0.29, 0.2, false);
+  box(land, 4.4, 0.06, 3, paving, 0, -0.29, 6.9, false);
+  box(land, 420, 0.08, 2, paving, 0, -0.29, 9, false); // kaldirim, bordur ve yol
+  [10.08, 17.2].forEach((z) => box(land, 420, 0.13, 0.16, kerb, 0, -0.33, z));
+  box(land, 420, 0.03, 7, asphalt, 0, -0.3, 13.65, false);
+  for (let x = -100; x <= 100; x += 5) box(land, 2.4, 0.004, 0.11, mat(0xe9e6dc, { roughness: 0.9 }), x, -0.27, 13.65, false);
+  box(land, 14.7, 0.05, 0.12, kerb, 0, -0.26, 5.7); box(land, 12.36, 0.26, 8.36, mat(0x8f8a82, { roughness: 0.9 }), 0, -0.29, 0);
 
+  [[-10.8, -5, 5.6], [-12.6, 0.6, 4.6], [-10.6, 5.6, 4], [12.4, 2.6, 4.4], [11, -3.6, 5.6], [13.6, -8.4, 6.4], [-4.2, -9.6, 5.8], [3.2, -10.4, 6.2], [-15.5, -8, 6.6]].forEach(([x, z, h]) => tree(land, x, -0.29, z, h, { cards: 820, size: 0.17 * h ** 0.8 }));
+  for (let i = 0; i < 46; i++) { const a = i * 0.1366 + rnd() * 0.08, r = 47 + rnd() * 34, x = Math.sin(a) * r, z = Math.cos(a) * r; if (z > 6 && z < 20) continue; tree(land, x, -0.4, z, 8 + rnd() * 6, { cards: 230, size: 1.7, spread: 1.25 }); }
+  [-1, 1].forEach((s) => { // cephe onunde beton saksida cit bitkileri
+    box(land, 3.6, 0.42, 0.55, plaster(0xcfc8bc), s * 4.1, -0.24, 4.95); box(land, 3.44, 0.02, 0.42, mat(0x3f3226), s * 4.1, 0.17, 4.95);
+    add(land, foliage(Array.from({ length: 9 }, (_, i) => [s * 4.1 - 1.5 + i * 0.375, 0.36 + (i % 2) * 0.05, 4.95, 0.23]), 330, 0.24), leafMat, 0, 0, 0);
+    add(land, foliage(Array.from({ length: 12 }, (_, i) => [s * 7.75, 0.1 + (i % 3) * 0.05, -4.6 + i * 0.75, 0.42]), 520, 0.34), leafMat, 0, 0, 0);
+    // park lambasi ve bank
+    limb(land, 0.055, [s * 6.9, -0.25, 7.5], [s * 6.9, 3.7, 7.5], profile, 0.035); limb(land, 0.025, [s * 6.9, 3.66, 7.5], [s * 6.1, 3.78, 7.5], profile); soft(land, 0.5, 0.05, 0.16, profile, s * 5.95, 3.76, 7.5, 0.02); box(land, 0.4, 0.01, 0.1, mat(0xfff4dc, { emissive: 0xffe2b0, emissiveIntensity: 0.6 }), s * 5.95, 3.75, 7.5);
+    for (let i = 0; i < 4; i++) { soft(land, 1.7, 0.035, 0.09, wood, s * 4.4, 0.2, 6.55 + i * 0.11, 0.01); if (i < 3) soft(land, 1.7, 0.09, 0.03, wood, s * 4.4, 0.34 + i * 0.12, 6.44 - i * 0.025, 0.01); }
+    [-0.62, 0.62].forEach((dx) => { box(land, 0.05, 0.42, 0.42, profile, s * 4.4 + dx, -0.23, 6.7); limb(land, 0.02, [s * 4.4 + dx, 0.15, 6.48], [s * 4.4 + dx, 0.66, 6.38], profile); });
+  });
+
+  // Araba: yan profilden cikarilan govde, daralan cam kabin, jantli teker
+  const car = (x, z, color, turn = 0) => {
+    const g = new THREE.Group(); g.position.set(x, -0.27, z); g.rotation.y = turn; land.add(g);
+    const paint = shiny(mat(color, { metalness: 0.35, roughness: 0.22 }), 0.8), tint = shiny(mat(0x11161a, { metalness: 0.6, roughness: 0.05 }), 1), lamp = mat(0xf4f6f6, { emissive: 0xffffff, emissiveIntensity: 0.25, roughness: 0.1 }), red = mat(0x8e1b18, { roughness: 0.2 });
+    const hull = (points, width, material, bevel, narrow = 0) => {
+      const shape = new THREE.Shape(); shape.moveTo(...points[0]); shape.splineThru(points.slice(1).map((p) => new THREE.Vector2(...p))); shape.closePath();
+      const e = new THREE.ExtrudeGeometry(shape, { depth: width - bevel * 2, bevelEnabled: true, bevelSize: bevel * 0.7, bevelThickness: bevel, bevelSegments: 4, curveSegments: 40 });
+      e.translate(0, 0, -(width - bevel * 2) / 2); const p = e.attributes.position;
+      for (let i = 0; i < p.count; i++) { const y = p.getY(i), dx = Math.abs(p.getX(i)); p.setZ(i, p.getZ(i) * (1 - Math.max(0, y - 0.8) * narrow) * (1 - Math.max(0, dx - 1.5) * 0.14)); }
+      e.computeVertexNormals(); return add(g, e, material, 0, 0, 0);
+    };
+    hull([[-2.12, 0.32], [-2.16, 0.6], [-2.06, 0.86], [-1.7, 0.94], [-0.8, 0.95], [0.6, 0.93], [1.45, 0.82], [2.02, 0.66], [2.14, 0.45], [2.08, 0.28], [1, 0.22], [-1, 0.22]], 1.74, paint, 0.14);
+    hull([[-1.86, 0.88], [-1.5, 1.22], [-0.95, 1.4], [-0.2, 1.43], [0.42, 1.32], [1.22, 0.86], [0, 0.82]], 1.6, tint, 0.1, 0.34);
+    hull([[-1.42, 1.35], [-0.95, 1.435], [-0.2, 1.465], [0.36, 1.375], [-0.2, 1.4], [-0.95, 1.38]], 1.32, paint, 0.05, 0.1);
+    [-1, 1].forEach((s) => {
+      limb(g, 0.035, [-0.32, 0.9, s * 0.78], [-0.36, 1.41, s * 0.62], paint); limb(g, 0.045, [-1.72, 0.92, s * 0.75], [-1.15, 1.37, s * 0.6], paint); limb(g, 0.035, [1.2, 0.86, s * 0.74], [0.42, 1.36, s * 0.6], paint);
+      soft(g, 0.16, 0.12, 0.2, paint, 0.78, 0.92, s * 0.95, 0.04); [0.1, -0.85].forEach((dx) => box(g, 0.16, 0.02, 0.02, metal, dx, 0.78, s * 0.875)); box(g, 0.008, 0.5, 0.01, dark, -0.34, 0.34, s * 0.872);
+      soft(g, 0.24, 0.12, 0.42, lamp, 1.93, 0.56, s * 0.56, 0.04); soft(g, 0.14, 0.14, 0.4, red, -2.06, 0.66, s * 0.56, 0.04);
+      [-1.3, 1.32].forEach((dx) => {
+        const w = new THREE.Group(); w.position.set(dx, 0.33, s * 0.78); w.rotation.x = (s * Math.PI) / 2; g.add(w);
+        cyl(w, 0.39, 0.16, dark, 0, -0.06, 0); cyl(w, 0.33, 0.24, mat(0x15161a, { roughness: 0.95 }), 0, -0.1, 0); cyl(w, 0.23, 0.02, dark, 0, 0.135, 0); cyl(w, 0.06, 0.035, metal, 0, 0.135, 0);
+        for (let k = 0; k < 5; k++) { const a = k * 1.257; limb(w, 0.03, [0, 0.155, 0], [Math.cos(a) * 0.21, 0.15, Math.sin(a) * 0.21], metal, 0.022); }
+        const rim = add(w, new THREE.TorusGeometry(0.215, 0.018, 8, 32), metal, 0, 0.15, 0); rim.rotation.x = Math.PI / 2;
+      });
+    });
+    [2.13, -2.17].forEach((dx) => box(g, 0.02, 0.1, 0.46, white, dx, 0.4, 0)); box(g, 0.06, 0.12, 0.9, dark, 2.1, 0.32, 0);
+  };
+  car(-23, 11.3, 0x5f7480); car(19, 11.3, 0xe4e2dc); car(27, 16, 0x7a2f28, Math.PI);
+
+  // Pencere ve kapi bosluklu duvar; delikler: [merkez, genislik, alt, ust]
+  const wall = (p, side, at, from, to, h, holes, material, t = 0.12) => {
+    const put = (a, b, y, k) => b - a > 0.001 && k > 0.001 && (side ? box(p, t, k, b - a, material, at, y, (a + b) / 2) : box(p, b - a, k, t, material, (a + b) / 2, y, at));
+    let x = from;
+    holes.forEach(([c, w, low, high]) => { put(x, c - w / 2, 0, h); put(c - w / 2, c + w / 2, 0, low); put(c - w / 2, c + w / 2, high, h - high); x = c + w / 2; });
+    put(x, to, 0, h);
+  };
+  // Dogramali cam: ince profiller, gokyuzunu yansitan yari saydam yuzey
+  const pane = (p, material, side, at, c, w, low, high, n = 4) => {
+    const size = (a, h, t) => (side ? [t, h, a] : [a, h, t]), put = (a, h, t, m, o, y, s) => box(p, ...size(a, h, t), m, side ? at : c + o, y, side ? c + o : at, s);
+    put(w, high - low, 0.02, material, 0, low, false);
+    [low, high - 0.06].forEach((y) => put(w, 0.06, 0.13, profile, 0, y));
+    for (let k = 0; k <= n; k++) put(k % n ? 0.045 : 0.06, high - low, 0.12, profile, -w / 2 + 0.03 + (k * (w - 0.06)) / n, low);
+    const out = Math.sign(at) * 0.1; box(p, ...size(w + 0.2, 0.05, 0.3), stone, side ? at + out : c, low - 0.05, side ? c : at + out);
+  };
+
+  const outside = plaster(0xf1ebdf), band = plaster(0xe4dccd), roomTones = [0xb9c0ab, 0xe0d0b6, 0xdcc0a9, 0xc3cbbb];
   const floors = names.map((rooms, f) => {
     const group = new THREE.Group();
     group.position.y = f * H;
     world.add(group);
-    box(group, 12.4, 0.25, 8.4, mat(0xf4f6f9), 0, -0.25, 0);
+    box(group, 12.4, 0.25, 8.4, band, 0, -0.25, 0);
     const glow = SPOTS.map(([x, z], r) => {
-      const floorMat = new THREE.MeshStandardMaterial({ color: 0xbfcbd8, roughness: 0.55, map: parquet });
-      box(group, 5.9, 0.03, 3.9, floorMat, x, 0, z, false);
-      group.children.at(-1).userData.room = [f, r];
+      const floorMat = pbr("zemin", 2.2, { normal: "zemin-n", roughness: 0.5 });
+      box(group, 5.94, 0.03, 3.94, floorMat, x, 0, z, false);
       const lamp = new THREE.PointLight(0xffd99a, 0, 6, 1.6);
       lamp.position.set(x, 2.3, z);
       group.add(lamp);
       const inside = new THREE.Group();
       group.add(inside);
       furnish(inside, f, r, x, z);
+      merge(inside);
+      chairs.splice(0).forEach(([p, cx, cz, turn]) => model(p, "koltuk", cx, 0.03, cz, turn, 0.94));
       // Etiket: oda adi ve anlik deger
       const tag = document.createElement("canvas");
       tag.width = 512; tag.height = 128;
       const map = new THREE.CanvasTexture(tag);
       map.colorSpace = THREE.SRGBColorSpace;
       const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false, toneMapped: false }));
-      sprite.renderOrder = 5;
-      sprite.position.set(x, 2.45, z);
+      sprite.position.set(x, f * H + 2.45, z);
       sprite.scale.set(3, 0.75, 1);
-      group.add(sprite);
+      tags.add(sprite);
       let last = "";
       const label = (value, active) => {
         if (last === value + active) return;
@@ -318,64 +537,68 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
       return { floorMat, lamp, sprite, inside, label };
     });
 
-    // Ic duvarlar, supurgelik ve pencereler (yalnizca secili katta gorunur)
+    // Kesit gorunumundeki alcak ic duvarlar (yalnizca secili katta gorunur)
     const interior = new THREE.Group();
     group.add(interior);
-    const wallMat = mat(0xf3f0ea, { roughness: 0.95 }), cap = mat(0x3a4652);
+    const inner = plaster(0xf0eade), cap = mat(0x4a4a48);
     [[-4.6, 0, 2.8, 0.12], [-0.9, 0, 1.8, 0.12], [0.9, 0, 1.8, 0.12], [4.6, 0, 2.8, 0.12], [0, -3, 0.12, 2], [0, -0.6, 0.12, 1.2], [0, 0.6, 0.12, 1.2], [0, 3, 0.12, 2]]
-      .forEach(([x, z, w, d]) => { box(interior, w, 1.1, d, wallMat, x, 0, z); box(interior, w + 0.01, 0.025, d + 0.01, cap, x, 1.1, z); box(interior, w + 0.02, 0.1, d + 0.03, white, x, 0.03, z); });
-    [[0, -4.1, 12.4, 0.2], [-6.1, 0, 0.2, 8], [6.1, 0, 0.2, 8]].forEach(([x, z, w, d]) => { box(interior, w, 1.9, d, wallMat, x, 0, z); box(interior, w + 0.01, 0.03, d + 0.01, cap, x, 1.9, z); });
-    [-2, 2].forEach((z) => [-1, 1].forEach((side) => { box(interior, 0.24, 1.05, 1.9, white, side * 6.1, 0.65, z); box(interior, 0.26, 0.93, 1.78, mat(0xbfe0f2, { emissive: 0x9fcdea, emissiveIntensity: 0.35, roughness: 0.05 }), side * 6.1, 0.71, z); box(interior, 0.28, 0.93, 0.05, white, side * 6.1, 0.71, z); }));
+      .forEach(([x, z, w, d]) => { box(interior, w, 1.1, d, inner, x, 0, z); box(interior, w + 0.01, 0.025, d + 0.01, cap, x, 1.1, z); box(interior, w + 0.02, 0.1, d + 0.03, white, x, 0.03, z); });
+    wall(interior, false, -4.1, -6.2, 6.2, 1.9, [], inner, 0.2); box(interior, 12.41, 0.03, 0.21, cap, 0, 1.9, -4.1);
+    [-6.1, 6.1].forEach((x) => { wall(interior, true, x, -4, 4.1, 1.9, [[-2, 2.9, 0.5, 1.9], [2, 2.9, 0.5, 1.9]], inner, 0.2); [-2, 2].forEach((z) => pane(interior, clear, true, x, z, 2.9, 0.5, 1.9)); });
+    merge(interior);
     const doctors = new THREE.Group(), patients = new THREE.Group();
     interior.add(doctors, patients);
 
-    // Dis cephe: dogramali yansiyan camlar, kat silmesi, ahsap panel
+    // Dis cephe: siva duvar, gercek pencere bosluklari ve gorunen odalar
     const facade = new THREE.Group();
     group.add(facade);
-    const glass = SPOTS.map(() => new THREE.MeshStandardMaterial({ color: 0x2f4a63, roughness: 0.06, metalness: 0.75, emissive: 0xffc47a, emissiveIntensity: 0, envMapIntensity: 1.4 }));
-    const frame = mat(0x2b3138, { metalness: 0.7, roughness: 0.35 });
-    const render = mat(0xeeeae2, { roughness: 0.95 });
-    [[0, -3.95, 11.9, 0.1], [0, 3.95, 11.9, 0.1], [-5.95, 0, 0.1, 7.9], [5.95, 0, 0.1, 7.9]].forEach(([x, z, w, d]) => box(facade, w, 2.95, d, render, x, 0, z));
-    const pane = (material, length, x, z, side) => {
-      const size = (a, h, t) => (side ? [t, h, a] : [a, h, t]);
-      box(facade, ...size(length, 1.9, 0.06), material, x, 0.5, z, false);
-      [0.42, 2.4].forEach((y) => box(facade, ...size(length + 0.16, 0.09, 0.14), frame, x, y, z));
-      for (let k = 0; k <= 4; k++) { const o = -length / 2 + (k * length) / 4; box(facade, ...size(0.07, 1.95, 0.14), frame, x + (side ? 0 : o), 0.47, z + (side ? o : 0)); }
-      box(facade, ...size(length + 0.3, 0.08, 0.3), mat(0xd8d3c9), x, 0.34, z);
-    };
+    const glass = SPOTS.map(() => shiny(new THREE.MeshStandardMaterial({ color: 0xc9dade, metalness: 1, roughness: 0.03, transparent: true, opacity: 0.34, depthWrite: false }), 1));
+    const cozy = SPOTS.map((_, r) => plaster(roomTones[(f * 2 + r) % 4], { emissive: 0xffc58a, emissiveIntensity: 0 }));
+    const lights = SPOTS.map(() => new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffdcae, emissiveIntensity: 0 }));
+    const front = f ? 3.35 : 3.95, wide = f ? 4.4 : 3.4;
+    wall(facade, false, 3.99, -6, 6, 2.95, [[-front, wide, 0.5, 2.45], ...(f ? [] : [[0, 2.2, 0, 2.4]]), [front, wide, 0.5, 2.45]], outside, 0.16);
+    wall(facade, false, -3.99, -6, 6, 2.95, [[-3.35, 4.4, 0.5, 2.45], [3.35, 4.4, 0.5, 2.45]], outside, 0.16);
+    [-5.99, 5.99].forEach((x) => wall(facade, true, x, -3.9, 3.9, 2.95, [[-2, 2.9, 0.5, 2.45], [2, 2.9, 0.5, 2.45]], outside, 0.16));
     SPOTS.forEach(([x, z], r) => {
-      pane(glass[r], f === 0 && z > 0 ? 3.5 : 4.4, Math.sign(x) * (f === 0 && z > 0 ? 3.9 : 3.35), Math.sign(z) * 4.02, false);
-      pane(glass[r], 2.9, Math.sign(x) * 6.02, z, true);
+      const s = Math.sign(x);
+      pane(facade, glass[r], false, Math.sign(z) * 3.99, z > 0 ? s * front : s * 3.35, z > 0 ? wide : 4.4, 0.5, 2.45);
+      pane(facade, glass[r], true, s * 5.99, z, 2.9, 0.5, 2.45, 3);
+      box(facade, 5.9, 2.92, 0.05, cozy[r], x, 0, Math.sign(z) * 0.03); box(facade, 0.05, 2.92, 3.9, cozy[r], s * 0.03, 0, z); box(facade, 5.9, 0.04, 3.9, cozy[r], x, 2.88, z);
+      [-1.4, 1.4].forEach((d) => box(facade, 1.5, 0.03, 0.14, lights[r], x + d, 2.85, z, false));
     });
-    box(facade, 12.5, 0.22, 8.5, mat(0xfbf9f4), 0, 2.9, 0);
-    if (f > 0) { box(facade, 2, 2.9, 0.16, wood, 0, 0, 4.03); for (let x = -0.85; x <= 0.86; x += 0.34) box(facade, 0.07, 2.9, 0.12, wood, x, 0, 4.16); }
-    return { group, glow, interior, facade, doctors, patients, glass };
+    box(facade, 12.5, 0.24, 8.5, band, 0, 2.9, 0); box(facade, 12.56, 0.04, 8.56, profile, 0, 3.12, 0);
+    if (f > 0) for (let x = -0.98; x <= 1; x += 0.115) box(facade, 0.065, 2.9, 0.1, wood, x, 0, 4.12); // ahsap lamel
+    if (f > 0) box(facade, 2.1, 2.9, 0.03, dark, 0, 0, 4.08);
+    merge(facade);
+    return { group, glow, interior, facade, doctors, patients, glass, cozy, lights };
   });
 
-  // Cati: parapet, gunes panelleri, teras bitkileri
+  // Cati: parapet, gunes panelleri, teras bitkileri, klima dis uniteleri
   const roof = new THREE.Group();
   roof.position.y = floors.length * H;
   world.add(roof);
-  box(roof, 12.5, 0.18, 8.5, mat(0xbdb8ae), 0, -0.25, 0);
-  [[0, -4.15, 12.5, 0.18], [0, 4.15, 12.5, 0.18], [-6.15, 0, 0.18, 8.5], [6.15, 0, 0.18, 8.5]].forEach(([x, z, w, d]) => box(roof, w, 0.55, d, mat(0xfbf9f4), x, -0.1, z));
-  const solar = mat(0x17304d, { metalness: 0.85, roughness: 0.15 });
-  for (let x = -4.6; x <= -0.4; x += 1.4) for (let z = -2.4; z <= 0.1; z += 2) { box(roof, 1.25, 0.06, 1.5, solar, x, 0.28, z).rotation.x = 0.32; box(roof, 0.08, 0.3, 0.08, mat(0x8a8f95), x, -0.07, z); }
-  box(roof, 1.8, 0.55, 1.3, mat(0xd7dade, { metalness: 0.4 }), 3.6, -0.07, -2.2);
-  box(roof, 4.6, 0.3, 2, wood, 2.8, -0.07, 1.8);
-  [1.2, 2.3, 3.4, 4.5].forEach((x) => foliage(roof, x, 0.5, 1.8, 0.4, 9));
+  box(roof, 12.3, 0.18, 8.3, pbr("cakil", 1.4, { color: 0xd8d2c8 }), 0, -0.25, 0);
+  [[0, -4.15, 12.5, 0.2], [0, 4.15, 12.5, 0.2], [-6.15, 0, 0.2, 8.1], [6.15, 0, 0.2, 8.1]].forEach(([x, z, w, d]) => { box(roof, w, 0.55, d, outside, x, -0.1, z); box(roof, w + 0.08, 0.04, d + 0.08, profile, x, 0.45, z); });
+  const solar = shiny(drawn(256, 384, (g) => { g.fillStyle = "#0d1a2c"; g.fillRect(0, 0, 256, 384); g.strokeStyle = "#5f7488"; g.lineWidth = 1.5; for (let i = 0; i <= 6; i++) { g.strokeRect(i * 42.6, -2, 0, 390); } for (let i = 0; i <= 10; i++) g.strokeRect(-2, i * 38.4, 260, 0); g.strokeStyle = "#c3c9ce"; g.lineWidth = 7; g.strokeRect(0, 0, 256, 384); }), 0.8);
+  Object.assign(solar, { metalness: 0.5, roughness: 0.12 });
+  for (let x = -4.8; x <= -0.4; x += 1.12) for (let z = -2.4; z <= 0.6; z += 2) {
+    const g = new THREE.Group(); g.position.set(x, 0.24, z); g.rotation.x = 0.36; roof.add(g);
+    box(g, 1.06, 0.035, 1.6, metal, 0, 0, 0); add(g, new THREE.PlaneGeometry(1.04, 1.58).rotateX(-Math.PI / 2), solar, 0, 0.037, 0); [-0.4, 0.4].forEach((dx) => limb(roof, 0.018, [x + dx, -0.07, z - 0.65], [x + dx, 0.48, z - 0.65], metal));
+  }
+  [2.6, 4.1].forEach((x) => { soft(roof, 1.1, 0.75, 0.42, mat(0xdedbd4, { roughness: 0.5 }), x, -0.02, -2.6, 0.03); const fan = add(roof, new THREE.TorusGeometry(0.26, 0.012, 6, 32), profile, x - 0.18, 0.36, -2.38); for (let i = 1; i < 5; i++) add(roof, new THREE.TorusGeometry(i * 0.055, 0.005, 4, 24), profile, fan.position.x, 0.36, -2.38); });
+  box(roof, 4.8, 0.05, 2.6, wood, 2.9, -0.07, 1.9); [1.2, 4.6].forEach((x) => { box(roof, 1.5, 0.42, 0.5, plaster(0xcfc8bc), x, -0.02, 3); add(roof, foliage([-0.5, -0.15, 0.2, 0.52].map((d) => [x + d, 0.62, 3, 0.3]), 220, 0.32), leafMat, 0, 0, 0); });
+  merge(roof);
 
   // Giris: sacak, kolonlar, surgulu cam kapi, tabela
   const entry = floors[0].group;
   const porch = new THREE.Group();
   entry.add(porch);
-  box(porch, 4.2, 0.16, 1.7, mat(0xfbf9f4), 0, 2.55, 4.75);
-  box(porch, 4.22, 0.07, 1.72, wood, 0, 2.48, 4.75);
-  [-1.95, 1.95].forEach((x) => cyl(porch, 0.06, 2.55, mat(0x2b3138, { metalness: 0.7 }), x, -0.25, 5.45));
-  box(porch, 2.3, 2.4, 0.08, mat(0x1b2733, { metalness: 0.5, roughness: 0.2 }), 0, 0, 4.02);
-  const door = new THREE.Group();
-  entry.add(door);
-  const doorGlass = mat(0x9fc4dc, { metalness: 0.6, roughness: 0.05, transparent: true, opacity: 0.72 });
-  const leaves = [-0.52, 0.52].map((x) => { const l = new THREE.Group(); l.position.x = x; door.add(l); box(l, 1, 2.25, 0.05, doorGlass, 0, 0, 4.12); box(l, 0.05, 0.6, 0.05, mat(0xd7dade, { metalness: 0.9, roughness: 0.2 }), x < 0 ? 0.36 : -0.36, 0.85, 4.17); return l; });
+  box(porch, 4.2, 0.16, 1.8, outside, 0, 2.62, 4.95); box(porch, 4.24, 0.03, 1.84, profile, 0, 2.77, 4.95); box(porch, 4.1, 0.04, 1.7, wood, 0, 2.58, 4.95);
+  [-1.2, 0, 1.2].forEach((x) => cyl(porch, 0.06, 0.012, bulbMat, x, 2.57, 5.1));
+  [-1.95, 1.95].forEach((x) => cyl(porch, 0.05, 2.85, profile, x, -0.25, 5.7));
+  soft(porch, 1.8, 0.02, 0.9, mat(0x4b4742, { roughness: 1 }), 0, -0.23, 4.85, 0.008);
+  [-1.07, 1.07].forEach((x) => box(porch, 0.07, 2.4, 0.16, profile, x, 0, 4.02)); box(porch, 2.2, 0.08, 0.16, profile, 0, 2.34, 4.02);
+  [-1.55, 1.55].forEach((x) => { cyl(porch, 0.24, 0.5, pot, x, -0.24, 4.6, 0.18); add(porch, foliage([[x, 0.5, 4.6, 0.26], [x, 0.85, 4.6, 0.2]], 130, 0.26), leafMat, 0, 0, 0); });
   const board = document.createElement("canvas");
   board.width = 1024; board.height = 160;
   const b = board.getContext("2d");
@@ -383,59 +606,146 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
   b.fillStyle = "#0b63bd"; b.font = "700 96px Sora, sans-serif"; b.textAlign = "center"; b.textBaseline = "middle"; b.fillText("AKILLI KLİNİK", 512, 86);
   const boardMap = new THREE.CanvasTexture(board);
   boardMap.colorSpace = THREE.SRGBColorSpace;
-  add(porch, new THREE.PlaneGeometry(3.6, 0.56), new THREE.MeshStandardMaterial({ map: boardMap, roughness: 0.6 }), 0, 2.93, 5.62, false);
+  soft(porch, 3.7, 0.62, 0.08, profile, 0, 2.81, 5.74, 0.015);
+  add(porch, new THREE.PlaneGeometry(3.6, 0.56), new THREE.MeshStandardMaterial({ map: boardMap, roughness: 0.6 }), 0, 3.12, 5.785, false);
+  merge(porch);
+  const door = new THREE.Group();
+  entry.add(door);
+  const leaves = [-0.52, 0.52].map((x) => {
+    const l = new THREE.Group(); l.position.x = x; door.add(l);
+    box(l, 0.98, 2.2, 0.02, floors[0].glass[2], 0, 0.04, 4.1, false); [-0.49, 0.49].forEach((dx) => box(l, 0.05, 2.28, 0.05, profile, dx, 0, 4.1)); [0, 2.24].forEach((y) => box(l, 1, 0.06, 0.05, profile, 0, y, 4.1));
+    limb(l, 0.014, [x < 0 ? 0.36 : -0.36, 0.75, 4.16], [x < 0 ? 0.36 : -0.36, 1.45, 4.16], metal); return l;
+  });
+  merge(land);
 
-  // Oda ici gorunum: tam boy duvarlar, tavan ve pencere yalnizca iceri girince kurulur
+  // Oda ici gorunum: tam boy duvarlar, tavan, perde ve pencere yalnizca iceri girince kurulur
   let close = null, look = 0, lastRooms = null;
-  const shells = new Map();
+  const shells = new Map(), ceiling = mat(0xf7f3ea, { roughness: 0.95 }), strip = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffe0b4, emissiveIntensity: 1.6 });
+  const tulle = mat(0xf3ece0, { roughness: 1, side: THREE.DoubleSide, transparent: true, opacity: 0.86 });
   const shell = (f, r) => {
     const key = f + "-" + r;
     if (shells.has(key)) return shells.get(key);
-    const [x, z] = SPOTS[r], s = Math.sign(x), g = new THREE.Group();
+    const [x, z] = SPOTS[r], s = Math.sign(x), g = new THREE.Group(), front = new THREE.Group();
+    const plain = plaster(0xf0e9dc), accent = plaster(roomTones[(f * 2 + r) % 4]), backZ = z < 0 ? -4.03 : 0.01, outer = x + s * 3.04;
+    wall(g, false, backZ, x - 3, x + 3, 2.9, [], accent, 0.1);
+    wall(front, false, z + 2, x - 3, x + 3, 2.9, [], plain, 0.08);
+    wall(g, true, x - s * 2.98, z - 2.1, z + 2.05, 2.9, [], plain, 0.08);
+    wall(g, true, outer, z - 2.1, z + 2.05, 2.9, [[z, 2.9, 0.5, 2.45]], plain, 0.16);
+    pane(g, thin, true, outer, z, 2.9, 0.5, 2.45, 3); box(g, 0.22, 0.03, 3, oak, outer - s * 0.16, 0.5, z);
+    box(g, 6.2, 0.06, 4.2, ceiling, x, 2.9, z); box(g, 6, 0.09, 0.02, white, x, 0.03, backZ + 0.06); box(g, 0.02, 0.09, 4, white, outer - s * 0.09, 0.03, z); box(g, 0.02, 0.09, 4, white, x - s * 2.93, 0.03, z);
+    [-0.95, 0.95].forEach((d) => { box(g, 4.4, 0.025, 0.09, strip, x, 2.877, z + d, false); box(g, 4.44, 0.03, 0.13, dark, x, 2.88, z + d, false); });
+    [-1.62, 1.62].forEach((d) => { // kivrimli tul perde
+      const c = new THREE.PlaneGeometry(0.62, 2.45, 60, 1), p = c.attributes.position;
+      for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 62) * 0.035);
+      c.rotateY(Math.PI / 2); c.computeVertexNormals(); add(g, c, tulle, outer - s * 0.2, 1.4, z + d);
+    });
+    limb(g, 0.012, [outer - s * 0.2, 2.65, z - 1.95], [outer - s * 0.2, 2.65, z + 1.95], brass);
+    merge(g); g.add(merge(front)); g.front = front;
     floors[f].group.add(g);
-    const wall = mat(0xf1ede4, { roughness: 0.95 }), accent = mat([0x9dbdb9, 0xd9c6a8, 0xa9bccb, 0xc9d3bf][(f * 2 + r) % 4], { roughness: 0.95 });
-    box(g, 6, 2.9, 0.08, accent, x, 0, z - 1.99, false);
-    box(g, 6, 2.9, 0.08, wall, x, 0, z + 1.99, false);
-    box(g, 0.08, 2.9, 4, wall, x - s * 2.99, 0, z, false);
-    box(g, 0.08, 2.9, 4, wall, x + s * 2.99, 0, z, false);
-    box(g, 6, 0.06, 4, mat(0xfbfaf6, { emissive: 0x555049 }), x, 2.9, z, false);
-    box(g, 0.06, 1.7, 2.8, mat(0xbfe0f2, { emissive: 0x9fcdea, emissiveIntensity: 0.7 }), x + s * 2.93, 0.7, z, false);
-    [-1.4, -0.47, 0.47, 1.4].forEach((d) => box(g, 0.09, 1.78, 0.06, dark, x + s * 2.92, 0.66, z + d, false));
-    [-1.4, 1.4].forEach((d) => box(g, 1.1, 0.03, 0.3, mat(0xffffff, { emissive: 0xfff0d2 }), x + d, 2.87, z, false));
     shells.set(key, g);
     return g;
   };
+  const roomOn = () => close && lastRooms?.[close[0]][close[1]];
   const showClose = () => {
     floors.forEach((floor, f) => {
       const here = close && close[0] === f;
       floor.interior.children.forEach((c) => (c.visible = !here || c === floor.doctors || c === floor.patients));
-      floor.glow.forEach((g, r) => { if (close) { g.inside.visible = here && close[1] === r; g.sprite.visible = false; } });
+      floor.glow.forEach((g, r) => {
+        const paint = close ? g.tones : g.map; // olcum renkleri yalnizca kat planinda gorunur
+        if (paint) { g.floorMat.color.copy(paint[0]); g.floorMat.emissive.copy(paint[1]); }
+        if (close) { g.inside.visible = here && close[1] === r; g.lamp.visible = g.sprite.visible = false; }
+      });
     });
     shells.forEach((g, key) => (g.visible = !!close && key === close.join("-")));
-    const room = close && lastRooms?.[close[0]][close[1]];
-    renderer.toneMappingExposure = room && !room.on ? 0.3 : 0.92;
-    camera.fov = close ? 68 : 30;
+    if (close) floors[close[0]].facade.visible = false;
+    camera.fov = close ? 64 : 30;
     camera.updateProjectionMatrix();
+    door.visible = !close;
+  };
+
+  // Isik duzeni: fine=true iken gok isigi ve lamba her karede baska noktadan gelir
+  const jitter = (i, base) => { let r = 0, k = 1 / base; for (let n = i + 1; n; n = Math.floor(n / base), k /= base) r += (n % base) * k; return r; };
+  const light = (fine, i = 0) => {
+    const room = roomOn(), on = !room || room.on, level = room ? 0.35 + room.level / 130 : 1;
+    const u = jitter(i, 2), v = jitter(i, 3), a = v * Math.PI * 2;
+    // odada gunes pencerenin oldugu yandan girer
+    const from = close ? new THREE.Vector3(Math.sign(SPOTS[close[1]][0]) * 0.76, 0.52, 0.34) : SUN.clone();
+    if (fine) from.add(new THREE.Vector3(jitter(i, 5) - 0.5, jitter(i, 7) - 0.5, jitter(i, 11) - 0.5).multiplyScalar(0.035));
+    sun.position.copy(from.normalize().multiplyScalar(42));
+    sun.intensity = close ? 4.2 : 5;
+    air.intensity = fine ? (close ? 3.4 : 1.75) : 0;
+    const up = 0.06 + 0.94 * u, flat = Math.sqrt(1 - up * up);
+    air.position.set(Math.cos(a) * flat * 42, up * 42, Math.sin(a) * flat * 42);
+    scene.environmentIntensity = SKY * (close ? (fine ? 0.13 : 0.2) : fine ? 0.42 : 1);
+    fill.intensity = close ? (on ? (fine ? 0.72 : 1.05) * level + 0.25 : 0.62) : 0;
+    bulb.visible = !!close;
+    if (close) {
+      const [x, z] = SPOTS[close[1]];
+      // her uc kareden biri lambanin yerden ve duvardan seken isigidir (renk yansimasi)
+      const bounce = fine && i % 3 === 2, spread = jitter(i, 5) - 0.5;
+      bulb.position.set(x + (fine ? spread * (bounce ? 5 : 4.2) : 0.4), close[0] * H + (bounce ? 0.45 + u * 1.1 : 2.72), z + (bounce ? (v - 0.5) * 3 : fine ? (i % 2 ? 0.95 : -0.95) : 0.3));
+      bulb.color.set(bounce ? 0xf0b47c : 0xffe2bd);
+      bulb.intensity = (on ? 9 * level : 0) * (bounce ? 1.1 : fine ? 1.5 : 1) + (bounce ? 2 : 0);
+      strip.emissiveIntensity = on ? 1.1 + level : 0.03;
+    }
+    renderer.toneMappingExposure = close ? (on ? 0.92 : 1) : selected < 0 ? 0.98 : 0.9;
+    renderer.shadowMap.needsUpdate = true;
   };
 
   // Kamera ve gorunum
-  let selected = -1, yaw = 0.6, targetY = 1.4, distance = 32, frame = 0;
+  let selected = -1, yaw = 0.6, targetY = 2.5, distance = 31, frame = 0;
   const view = { yaw, targetY, distance };
-  const render = () => {
+  const aim = () => {
     if (close) {
       const [f, r] = close, [x, z] = SPOTS[r], s = Math.sign(x), y = f * H;
-      camera.position.set(x - s * 2.55, y + 1.85, z + 1.7);
-      const angle = Math.atan2(s * 3.1, -2.7) + look;
-      camera.lookAt(camera.position.x + Math.sin(angle) * 4, y + 0.6, camera.position.z + Math.cos(angle) * 4);
-      renderer.render(scene, camera);
+      camera.position.set(x - s * 2.6, y + 1.62, z + 1.75);
+      const angle = Math.atan2(s * 3.1, -2.5) + look;
+      camera.lookAt(camera.position.x + Math.sin(angle) * 4, y + 0.95, camera.position.z + Math.cos(angle) * 4);
       return;
     }
-    const pitch = selected < 0 ? 0.36 : 0.85;
+    const pitch = selected < 0 ? 0.2 : 0.85;
     const d = view.distance * Math.max(1, 1.35 / camera.aspect);
     camera.position.set(Math.sin(view.yaw) * Math.cos(pitch) * d, view.targetY + Math.sin(pitch) * d, Math.cos(view.yaw) * Math.cos(pitch) * d);
     camera.lookAt(0, view.targetY, 0);
-    renderer.render(scene, camera);
   };
+
+  // Kare biriktirme: goruntu durunca yumusak golge ve ortam golgesi (AO) icin kareler ortalanir
+  const target = (depthBuffer) => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer });
+  const shot = target(true), sum = target(false);
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), flatCam = new THREE.Camera(), stageQuad = new THREE.Scene().add(quad);
+  quad.frustumCulled = false;
+  const pass = (map, tail, extra) => new THREE.ShaderMaterial({ uniforms: { map: { value: map.texture }, k: { value: 1 } }, depthTest: false, depthWrite: false, ...extra,
+    vertexShader: "varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0., 1.); }",
+    fragmentShader: `uniform sampler2D map; uniform float k; varying vec2 at; void main() { gl_FragColor = vec4(min(texture2D(map, at).rgb, vec3(12.)), k);\n${tail}\n}` });
+  const blend = pass(shot, "", { transparent: true, toneMapped: false }), show = pass(sum, "#include <tonemapping_fragment>\n#include <colorspace_fragment>", {});
+  const paint = (material, to) => { quad.material = material; renderer.setRenderTarget(to); renderer.render(stageQuad, flatCam); renderer.setRenderTarget(null); };
+  const overlay = () => { if (!close && selected >= 0) { renderer.clearDepth(); renderer.render(tags, camera); } };
+
+  let last = null, moved = 0; // surukleme durumu
+  let done = 0, fresh = false, slow = 0, began = 0;
+  const render = () => { // hareket sirasinda tek kare
+    aim();
+    if (!fresh) { light(false); fresh = true; }
+    renderer.clear();
+    renderer.render(scene, camera);
+    overlay();
+    done = 0;
+  };
+  const refine = () => {
+    light(true, done);
+    fresh = false;
+    const { width: w, height: h } = shot;
+    camera.setViewOffset(w, h, jitter(done, 2) - 0.5, jitter(done, 3) - 0.5, w, h);
+    renderer.setRenderTarget(shot);
+    renderer.clear();
+    renderer.render(scene, camera);
+    camera.clearViewOffset();
+    blend.uniforms.k.value = 1 / ++done;
+    paint(blend, sum);
+    if (done >= 12) redraw();
+  };
+  const redraw = () => { paint(show, null); overlay(); };
+  const settle = () => { aim(); done = 0; while (done < SAMPLES) refine(); };
   const animate = () => {
     cancelAnimationFrame(frame);
     const step = () => {
@@ -444,13 +754,20 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
         const diff = goal - view[key];
         if (!calm && Math.abs(diff) > 0.005) { view[key] += diff * 0.16; moving = true; } else view[key] = goal;
       }
-      render();
-      if (moving) frame = requestAnimationFrame(step);
+      if (moving || !done) { render(); if (!moving && slow < 3 && loaded && last === null) refine(); }
+      else refine();
+      // yavas cihazda biriktirme birakilir
+      if (done === 2) began = performance.now();
+      if (done === 8 && performance.now() - began > 1100) { slow++; done = 0; render(); return; }
+      if (moving || (done && done < SAMPLES)) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
   };
+  const refresh = () => { fresh = false; done = 0; animate(); };
 
+  let looks = "", crowd = "";
   const api = {
+    ready,
     enter(floor, room) {
       api.setFloor(floor);
       close = [floor, room];
@@ -458,7 +775,7 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
       shell(floor, room);
       floors.forEach((fl, i) => (fl.group.visible = i === floor));
       showClose();
-      animate();
+      refresh();
     },
     setFloor(index) {
       close = null;
@@ -469,63 +786,74 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
         const open = i === index;
         floor.interior.visible = open;
         floor.facade.visible = !open;
-        floor.glow.forEach((g) => { g.sprite.visible = open; g.inside.visible = open; g.lamp.visible = open; });
+        floor.glow.forEach((g) => { g.sprite.visible = g.lamp.visible = open; g.inside.visible = open || index < 0; });
       });
       roof.visible = porch.visible = index < 0;
-      targetY = index < 0 ? 1.4 : index * H;
-      distance = index < 0 ? 41 : 24;
-      animate();
+      targetY = index < 0 ? 2.5 : index * H;
+      distance = index < 0 ? 31 : 24;
+      refresh();
     },
     // rooms[kat][oda] = { on, level, temp, co2 }; mode: light | temp | air
     setRooms(rooms, mode, active) {
       lastRooms = rooms;
+      const hue = (room) => { const k = mode === "temp" ? (room.temp - 17) / 11 : (room.co2 - 450) / 900; return 0.58 - Math.round(Math.min(Math.max(k, 0), 1) * 24) / 24 * 0.56; };
+      const key = JSON.stringify([mode, rooms.map((list) => list.map((r) => [r.on, r.on && r.level, mode === "light" ? 0 : hue(r)]))]);
       rooms.forEach((list, f) => list.forEach((room, r) => {
         const g = floors[f].glow[r];
         const power = room.on ? 0.35 + room.level / 100 : 0;
-        if (mode === "light") g.floorMat.color.set(0x5f6f84).lerp(new THREE.Color(0xe2bd8a), room.on ? 0.45 + room.level / 180 : 0);
-        else {
-          const k = mode === "temp" ? (room.temp - 17) / 11 : (room.co2 - 450) / 900;
-          g.floorMat.color.setHSL(0.58 - Math.min(Math.max(k, 0), 1) * 0.56, 0.75, 0.55);
-        }
-        g.lamp.intensity = mode === "light" ? 2 * power : 0.6;
+        g.tones = [new THREE.Color(0x8e949c).lerp(new THREE.Color(0xfff1dc), room.on ? 0.55 + room.level / 220 : 0), new THREE.Color(0)];
+        g.map = mode === "light" ? g.tones : [new THREE.Color().setHSL(hue(room), 0.7, 0.6), new THREE.Color().setHSL(hue(room), 0.8, 0.22)];
+        g.lamp.intensity = mode === "light" ? 3 * power : 0.6;
         g.label(mode === "air" ? Math.round(room.co2) + " ppm" : mode === "temp" ? room.temp.toLocaleString(lang, { maximumFractionDigits: 1 }) + "°" : room.on ? (room.level / 100).toLocaleString(lang, { style: "percent" }) : "—", active && active[0] === f && active[1] === r);
-        floors[f].glass[r].emissiveIntensity = 0.45 * power;
-        floors[f].glass[r].color.set(room.on ? 0x8a7a63 : 0x2f4a63);
+        floors[f].cozy[r].emissiveIntensity = 0.42 * power;
+        floors[f].lights[r].emissiveIntensity = 2.4 * power;
+        floors[f].glass[r].opacity = room.on ? 0.26 : 0.4;
       }));
-      if (close) showClose();
-      animate();
+      showClose();
+      // gorunum ayniysa yalnizca etiketler tazelenir
+      if (key === looks && done >= 12) redraw(); else if (key !== looks) refresh();
+      looks = key;
     },
     // doctors: [[kat, oda]], busy: [[kat, oda]], waiting: bekleyen sayisi
     setPeople(doctors, busy, waiting) {
+      const key = JSON.stringify([doctors, busy, waiting]);
+      if (key === crowd) return;
+      crowd = key;
       floors.forEach((floor) => { floor.doctors.clear(); floor.patients.clear(); });
-      const hairs = [0x4a2c1f, 0x2b211d, 0x8a4b25, 0x1f1a18];
-      doctors.forEach(([f, r], i) => person(floors[f].doctors, SPOTS[r][0] - 0.45, SPOTS[r][1] + 0.75, { hair: hairs[i % 4] }, false, -0.9));
-      busy.forEach(([f, r]) => { person(floors[f].patients, SPOTS[r][0] + 0.35, SPOTS[r][1] + 1.2, { top: 0xb8604a, legs: 0x4a5560 }, true, Math.PI); });
-      const tops = [0x6d5f94, 0x3d7f74, 0xb9853d, 0x566f8c];
-      for (let i = 0; i < Math.min(waiting, 4); i++) person(floors[0].patients, SPOTS[2][0] - 1.65 + i * 1.1, SPOTS[2][1] + 1.3, { top: tops[i], hair: hairs[(i + 2) % 4] }, true, Math.PI);
-      animate();
+      doctors.forEach(([f, r], i) => model(floors[f].doctors, i % 2 ? "doktor-b" : "doktor-a", SPOTS[r][0] - 0.3, 0.03, SPOTS[r][1] + 0.35, -0.75, 1, i === 2 ? "#a98f74" : null));
+      busy.forEach(([f, r], i) => {
+        const x = SPOTS[r][0] + 0.35, z = SPOTS[r][1] + 1.2;
+        if (f === 1 && r === 1) return model(floors[f].patients, "hasta-b", SPOTS[r][0] + 0.55, 0.03, z, 2.7);
+        model(floors[f].patients, i % 2 ? "hasta-b" : "hasta-a", x, 0.03, z, Math.PI, 1, i > 1 ? "#5f7f78" : null);
+      });
+      for (let i = 0; i < Math.min(waiting, 4); i++) model(floors[0].patients, i % 2 ? "hasta-b" : "hasta-a", SPOTS[2][0] - 1.65 + i * 1.1, 0.03, SPOTS[2][1] + 1.3, Math.PI, 1, [null, null, "#6d6a92", "#9c7a4a"][i]);
+      refresh();
     },
-    setDoor(open) { leaves.forEach((l, i) => (l.position.x = (i ? 1 : -1) * (open ? 1.3 : 0.52))); animate(); },
+    setDoor(open) { leaves.forEach((l, i) => (l.position.x = (i ? 1 : -1) * (open ? 1.45 : 0.52))); refresh(); },
     turn(dir) {
       if (close) look = Math.min(Math.max(look - dir * 0.35, -0.7), 0.7);
       else yaw += dir * Math.PI / 4;
+      done = 0;
       animate();
     },
-    snapshot() { Object.assign(view, { yaw, targetY, distance }); render(); return renderer.domElement.toDataURL("image/webp", 0.86); },
+    snapshot() { cancelAnimationFrame(frame); Object.assign(view, { yaw, targetY, distance }); settle(); return renderer.domElement.toDataURL("image/webp", 0.86); },
   };
+  ready.then(refresh);
 
   host.append(renderer.domElement);
   new ResizeObserver(() => {
     const { width, height } = host.getBoundingClientRect();
     if (!width || !height) return;
     renderer.setSize(width, height, false);
+    const { width: w, height: h } = renderer.domElement;
+    shot.setSize(w, h); sum.setSize(w, h);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     render();
+    animate();
   }).observe(host);
 
   // Surukleyerek dondurme (dikey kaydirma telefonda serbest kalir)
-  let last = null, moved = 0;
   renderer.domElement.addEventListener("pointerdown", (e) => { last = e.clientX; moved = 0; });
   addEventListener("pointermove", (e) => {
     if (last === null) return;
@@ -533,9 +861,10 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
     if (close) look = Math.min(Math.max(look + (e.clientX - last) / 250, -0.7), 0.7);
     else view.yaw = yaw += (last - e.clientX) / 150;
     last = e.clientX;
+    cancelAnimationFrame(frame);
     render();
   });
-  ["pointerup", "pointercancel"].forEach((type) => addEventListener(type, () => (last = null)));
+  ["pointerup", "pointercancel"].forEach((type) => addEventListener(type, () => { if (last !== null) { last = null; done = 0; animate(); } }));
 
   // Tiklanan oda (bina gorunumunde kat) secilir
   const ray = new THREE.Raycaster();

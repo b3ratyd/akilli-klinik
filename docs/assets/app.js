@@ -53,7 +53,7 @@ function load3d() {
     clinic.setFloor(state.floor);
     sync();
     syncPeople();
-    host.querySelector("img")?.remove();
+    clinic.ready.then(() => host.querySelector("img")?.remove()); // dokular gelene dek onizleme kalir
     return clinic;
   }).catch(() => null); // WebGL yoksa onizleme gorseli kalir
   return loading;
