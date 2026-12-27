@@ -494,6 +494,8 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
     const out = Math.sign(at) * 0.1; box(p, ...size(w + 0.2, 0.05, 0.3), stone, side ? at + out : c, low - 0.05, side ? c : at + out);
   };
 
+  const stoneWall = plaster(0xcdc3b3), glowStrip = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffc27a, emissiveIntensity: 3 });
+  const guard = shiny(new THREE.MeshStandardMaterial({ color: 0xc9dade, metalness: 1, roughness: 0.03, transparent: true, opacity: 0.2, depthWrite: false }), 1);
   const outside = plaster(0xf1ebdf), band = plaster(0xe4dccd), roomTones = [0xb9c0ab, 0xe0d0b6, 0xdcc0a9, 0xc3cbbb];
   const floors = names.map((rooms, f) => {
     const group = new THREE.Group();
@@ -547,36 +549,43 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
     const doctors = new THREE.Group(), patients = new THREE.Group();
     interior.add(doctors, patients);
 
-    // Dis cephe: siva duvar, gercek pencere bosluklari ve gorunen odalar
+    // Dis cephe: onde boydan cam ve ahsap citalar, yanlarda tas duvar
     const facade = new THREE.Group();
     group.add(facade);
     const glass = SPOTS.map(() => shiny(new THREE.MeshStandardMaterial({ color: 0xc9dade, metalness: 1, roughness: 0.03, transparent: true, opacity: 0.34, depthWrite: false }), 1));
     const cozy = SPOTS.map((_, r) => plaster(roomTones[(f * 2 + r) % 4], { emissive: 0xffc58a, emissiveIntensity: 0 }));
     const lights = SPOTS.map(() => new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffdcae, emissiveIntensity: 0 }));
-    const front = f ? 3.35 : 3.95, wide = f ? 4.4 : 3.4;
-    wall(facade, false, 3.99, -6, 6, 2.95, [[-front, wide, 0.5, 2.45], ...(f ? [] : [[0, 2.2, 0, 2.4]]), [front, wide, 0.5, 2.45]], outside, 0.16);
+    const front = f ? 3 : 3.75, wide = f ? 5.96 : 4.5;
+    if (!f) { [-1.3, 1.3].forEach((x) => box(facade, 0.42, 2.95, 0.16, wood, x, 0, 3.99)); box(facade, 2.2, 0.55, 0.16, wood, 0, 2.4, 3.99); }
     wall(facade, false, -3.99, -6, 6, 2.95, [[-3.35, 4.4, 0.5, 2.45], [3.35, 4.4, 0.5, 2.45]], outside, 0.16);
-    [-5.99, 5.99].forEach((x) => wall(facade, true, x, -3.9, 3.9, 2.95, [[-2, 2.9, 0.5, 2.45], [2, 2.9, 0.5, 2.45]], outside, 0.16));
+    [-5.99, 5.99].forEach((x) => wall(facade, true, x, -3.9, 3.9, 2.95, [[-2, 2.9, 0.5, 2.45], [2, 2.9, 0.5, 2.45]], stoneWall, 0.16));
     SPOTS.forEach(([x, z], r) => {
       const s = Math.sign(x);
-      pane(facade, glass[r], false, Math.sign(z) * 3.99, z > 0 ? s * front : s * 3.35, z > 0 ? wide : 4.4, 0.5, 2.45);
+      pane(facade, glass[r], false, Math.sign(z) * 3.99, z > 0 ? s * front : s * 3.35, z > 0 ? wide : 4.4, z > 0 ? 0.05 : 0.5, z > 0 ? 2.88 : 2.45, z > 0 ? 3 : 4);
       pane(facade, glass[r], true, s * 5.99, z, 2.9, 0.5, 2.45, 3);
       box(facade, 5.9, 2.92, 0.05, cozy[r], x, 0, Math.sign(z) * 0.03); box(facade, 0.05, 2.92, 3.9, cozy[r], s * 0.03, 0, z); box(facade, 5.9, 0.04, 3.9, cozy[r], x, 2.88, z);
       [-1.4, 1.4].forEach((d) => box(facade, 1.5, 0.03, 0.14, lights[r], x + d, 2.85, z, false));
     });
     box(facade, 12.5, 0.24, 8.5, band, 0, 2.9, 0); box(facade, 12.56, 0.04, 8.56, profile, 0, 3.12, 0);
-    if (f > 0) for (let x = -0.98; x <= 1; x += 0.115) box(facade, 0.065, 2.9, 0.1, wood, x, 0, 4.12); // ahsap lamel
-    if (f > 0) box(facade, 2.1, 2.9, 0.03, dark, 0, 0, 4.08);
+    box(facade, 0.5, 3.2, 2.15, stoneWall, -6.37, f ? 0 : -0.28, 4.95); // iki kati baglayan tas perde
+    box(facade, 11.9, 0.03, 0.05, glowStrip, 0, 2.86, 4.24, false);
+    if (f > 0) {
+      for (let x = -1.9; x < 1.95; x += 0.17) box(facade, 0.05, 2.9, 0.3, wood, x, 0, 4.37);
+      for (let x = 4.55; x < 6.1; x += 0.17) box(facade, 0.05, 2.9, 0.3, wood, x, 0, 4.37);
+      [[-4.3, 4], [4.38, 4.15]].forEach(([x, w]) => { box(facade, w, 0.97, 0.02, guard, x, -0.05, 5.71, false); box(facade, w, 0.03, 0.05, profile, x, 0.92, 5.71); });
+    }
     merge(facade);
     return { group, glow, interior, facade, doctors, patients, glass, cozy, lights };
   });
 
-  // Cati: parapet, gunes panelleri, teras bitkileri, klima dis uniteleri
+  // Cati: ince genis sacak, gunes panelleri, teras bitkileri, klima dis uniteleri
   const roof = new THREE.Group();
   roof.position.y = floors.length * H;
   world.add(roof);
   box(roof, 12.3, 0.18, 8.3, pbr("cakil", 1.4, { color: 0xd8d2c8 }), 0, -0.25, 0);
-  [[0, -4.15, 12.5, 0.2], [0, 4.15, 12.5, 0.2], [-6.15, 0, 0.2, 8.1], [6.15, 0, 0.2, 8.1]].forEach(([x, z, w, d]) => { box(roof, w, 0.55, d, outside, x, -0.1, z); box(roof, w + 0.08, 0.04, d + 0.08, profile, x, 0.45, z); });
+  [[0, 5.2, 14.2, 2.2], [0, -4.4, 14.2, 0.6], [-6.6, 0, 1, 8.2], [6.6, 0, 1, 8.2]].forEach(([x, z, w, d]) => { box(roof, w, 0.24, d, band, x, -0.27, z); box(roof, w - 0.08, 0.04, d, wood, x, -0.31, z); });
+  [[0, 6.31, 14.26, 0.05], [0, -4.71, 14.26, 0.05], [-7.11, 0.8, 0.05, 11], [7.11, 0.8, 0.05, 11]].forEach(([x, z, w, d]) => box(roof, w, 0.09, d, profile, x, -0.06, z));
+  [-6.42, 6.42].forEach((x) => box(roof, 0.05, 0.03, 8, glowStrip, x, -0.34, 0, false));
   const solar = shiny(drawn(256, 384, (g) => { g.fillStyle = "#0d1a2c"; g.fillRect(0, 0, 256, 384); g.strokeStyle = "#5f7488"; g.lineWidth = 1.5; for (let i = 0; i <= 6; i++) { g.strokeRect(i * 42.6, -2, 0, 390); } for (let i = 0; i <= 10; i++) g.strokeRect(-2, i * 38.4, 260, 0); g.strokeStyle = "#c3c9ce"; g.lineWidth = 7; g.strokeRect(0, 0, 256, 384); }), 0.8);
   Object.assign(solar, { metalness: 0.5, roughness: 0.12 });
   for (let x = -4.8; x <= -0.4; x += 1.12) for (let z = -2.4; z <= 0.6; z += 2) {
@@ -587,16 +596,16 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
   box(roof, 4.8, 0.05, 2.6, wood, 2.9, -0.07, 1.9); [1.2, 4.6].forEach((x) => { box(roof, 1.5, 0.42, 0.5, plaster(0xcfc8bc), x, -0.02, 3); add(roof, foliage([-0.5, -0.15, 0.2, 0.52].map((d) => [x + d, 0.62, 3, 0.3]), 220, 0.32), leafMat, 0, 0, 0); });
   merge(roof);
 
-  // Giris: sacak, kolonlar, surgulu cam kapi, tabela
+  // Giris: boydan sacak, ahsap cerceve, surgulu cam kapi, isikli tabela
   const entry = floors[0].group;
   const porch = new THREE.Group();
   entry.add(porch);
-  box(porch, 4.2, 0.16, 1.8, outside, 0, 2.62, 4.95); box(porch, 4.24, 0.03, 1.84, profile, 0, 2.77, 4.95); box(porch, 4.1, 0.04, 1.7, wood, 0, 2.58, 4.95);
-  [-1.2, 0, 1.2].forEach((x) => cyl(porch, 0.06, 0.012, bulbMat, x, 2.57, 5.1));
-  [-1.95, 1.95].forEach((x) => cyl(porch, 0.05, 2.85, profile, x, -0.25, 5.7));
+  box(porch, 13.2, 0.18, 1.95, outside, 0.1, 2.95, 5.02); box(porch, 13.1, 0.05, 1.88, wood, 0.1, 2.9, 5.02); box(porch, 13.24, 0.05, 0.05, profile, 0.1, 3.1, 6);
+  [-5.2, -3.4, 0, 3.4, 5.2].forEach((x) => cyl(porch, 0.06, 0.012, bulbMat, x, 2.89, 5.1));
+  [-1.61, 1.61].forEach((x) => box(porch, 0.22, 2.95, 1.75, wood, x, -0.05, 4.87));
   soft(porch, 1.8, 0.02, 0.9, mat(0x4b4742, { roughness: 1 }), 0, -0.23, 4.85, 0.008);
   [-1.07, 1.07].forEach((x) => box(porch, 0.07, 2.4, 0.16, profile, x, 0, 4.02)); box(porch, 2.2, 0.08, 0.16, profile, 0, 2.34, 4.02);
-  [-1.55, 1.55].forEach((x) => { cyl(porch, 0.24, 0.5, pot, x, -0.24, 4.6, 0.18); add(porch, foliage([[x, 0.5, 4.6, 0.26], [x, 0.85, 4.6, 0.2]], 130, 0.26), leafMat, 0, 0, 0); });
+  [-2.1, 2.1].forEach((x) => { cyl(porch, 0.24, 0.5, pot, x, -0.24, 4.6, 0.18); add(porch, foliage([[x, 0.5, 4.6, 0.26], [x, 0.85, 4.6, 0.2]], 130, 0.26), leafMat, 0, 0, 0); });
   const board = document.createElement("canvas");
   board.width = 1024; board.height = 160;
   const b = board.getContext("2d");
@@ -604,8 +613,8 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
   b.fillStyle = "#ffe3bf"; b.font = "600 88px 'Mona Sans', sans-serif"; b.textAlign = "center"; b.textBaseline = "middle"; b.fillText("AKILLI KLİNİK", 512, 86);
   const boardMap = new THREE.CanvasTexture(board);
   boardMap.colorSpace = THREE.SRGBColorSpace;
-  soft(porch, 3.7, 0.62, 0.08, profile, 0, 2.81, 5.74, 0.015);
-  add(porch, new THREE.PlaneGeometry(3.6, 0.56), new THREE.MeshStandardMaterial({ map: boardMap, roughness: 0.6, emissive: 0xffffff, emissiveMap: boardMap, emissiveIntensity: 1.3 }), 0, 3.12, 5.785, false);
+  box(porch, 4.6, 0.98, 0.06, profile, 0, 3.13, 5.87);
+  add(porch, new THREE.PlaneGeometry(3.6, 0.56), new THREE.MeshStandardMaterial({ map: boardMap, roughness: 0.6, emissive: 0xffffff, emissiveMap: boardMap, emissiveIntensity: 1.3 }), 0, 3.62, 5.905, false);
   merge(porch);
   const door = new THREE.Group();
   entry.add(door);
