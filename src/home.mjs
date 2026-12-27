@@ -6,13 +6,13 @@ import { FLOORS, ROOMS, STAFF, STOCK, SHIPMENTS } from "../docs/assets/data.js";
 
 const extra = {
   tr: {
-    heroAlt: "Akıllı Klinik danışma ve görüşme odası",
-    beats: [["Her odayı tek yerden görün.", "Hangi oda dolu, hangisinin ışığı açık, hangi cihaz hazır: hepsi önünüzde."], ["Sekiz oda, tek bakış.", "Bir odaya dokunun; sıcaklığı, ışığı ve havası o odanın kartında açılır."]],
+    heroAlt: "Akşam vakti ışıkları yanan iki katlı Akıllı Klinik binası",
+    beats: [["Duvarların arkasını görün.", "Hangi oda dolu, hangisinin ışığı açık, hepsi önünüzde."], ["Sekiz oda, tek bakış.", "Bir odaya dokunun; sıcaklığı, ışığı ve havası o odanın kartında açılır."]],
     liveTitle: "Yazın, klinik yapsın.", liveLead: "Asistana “ışıkları kapat” deyin ve yandaki binaya bakın. Kat seçin, odaya dokunun, sürükleyip çevirin.",
     allOn: "Tüm ışıkları aç", allOff: "Tüm ışıkları kapat",
     roomsTitle: "Odaya girmeden odayı bilin.", roomsLead: "Bir odayı seçin, panelde doğrudan onun ayarları açılır.",
     lit: "Işık açık", dark: "Işık kapalı", stuffy: "Havalandırın",
-    dayTitle: "Klinikte bir gün", dayLead: "Siz hastalarınızla ilgilenirken arka planda olanlar.",
+    dayTitle: "Klinikte bir gün", dayLead: "Siz hastalarınızla ilgilenirken arka planda olanlar.", gauges: ["Dolu oda", "CO₂", "Aydınlatma"],
     day: [
       ["08:30", "Kapı açılır, bina uyanır", "Sabah açılışı ışıkları yakar, odaları 22 °C'ye getirir."],
       ["09:00", "İlk hasta içeride", "Muayene başlayınca oda dolu görünür, ikinci randevu o odaya alınamaz."],
@@ -33,13 +33,13 @@ const extra = {
     ],
   },
   en: {
-    heroAlt: "The Akıllı Klinik reception and consultation room",
-    beats: [["See every room from one place.", "Which room is busy, where the lights are on, which device is ready: all in front of you."], ["Eight rooms in one glance.", "Tap a room and its temperature, light and air open on that room's card."]],
+    heroAlt: "The two-storey Akıllı Klinik building at dusk with its lights on",
+    beats: [["See behind the walls.", "Which room is busy and where the lights are on, all in front of you."], ["Eight rooms in one glance.", "Tap a room and its temperature, light and air open on that room's card."]],
     liveTitle: "Type it and the clinic does it.", liveLead: "Tell the assistant “turn off the lights” and watch the building. Pick a floor, tap a room, drag to turn it.",
     allOn: "Turn all lights on", allOff: "Turn all lights off",
     roomsTitle: "Know the room without entering it.", roomsLead: "Choose a room and the dashboard opens straight on its settings.",
     lit: "Light on", dark: "Light off", stuffy: "Ventilate",
-    dayTitle: "A day at the clinic", dayLead: "What happens in the background while you look after your patients.",
+    dayTitle: "A day at the clinic", dayLead: "What happens in the background while you look after your patients.", gauges: ["Rooms in use", "CO₂", "Lighting"],
     day: [
       ["08:30", "Doors open, the building wakes", "The morning scene lights the rooms and brings them to 22 °C."],
       ["09:00", "First patient is in", "Once an exam starts the room shows as busy and cannot be booked twice."],
@@ -61,6 +61,8 @@ const extra = {
   },
 };
 
+// Gunun anlari: [dakika, dolu oda, CO2, aydinlatma]
+const DAY = [[510, 0, 430, 60], [540, 2, 520, 75], [680, 7, 1080, 45], [760, 4, 720, 35], [910, 5, 690, 50], [1140, 0, 460, 0]];
 // Oda gorselleri: [kat, oda]
 const gallery = [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 3]];
 export const initials = (name) => name.split(" ").map((p) => p[0]).join("");
@@ -73,8 +75,9 @@ export function home(lang, content, links) {
     const [on, , temp, , co2] = ROOMS[f][r];
     return `<li><a href="${links.demo}?oda=${f}-${r}#${i ? "clinic" : "klinik"}"><img src="${links.root}assets/rooms/${f}-${r}.webp" alt="" width="960" height="640" loading="lazy"><span class="cap"><strong>${FLOORS[f].rooms[r][i]}</strong><span>${temp.toLocaleString(lang)} °C, ${co2.toLocaleString(lang)} ppm. ${co2 > 1000 ? x.stuffy : on ? x.lit : x.dark}</span></span></a></li>`;
   });
-  return `<section class="hero"><div class="hero-pin">
-${[0, 1, 2].map((k) => `<picture class="shot${k ? "" : " on"}"><source media="(min-width: 768px)" srcset="${hero}${k || ""}.webp" width="1920" height="1080"><img src="${hero}${k || ""}-m.webp" alt="${k ? "" : x.heroAlt}" width="720" height="1080" ${k ? 'loading="lazy"' : 'fetchpriority="high"'}></picture>`).join("\n")}
+  return `<section class="hero" data-seq="${links.root}assets/seq/"><div class="hero-pin">
+<picture><source media="(min-width: 768px)" srcset="${hero}.webp" width="1920" height="1080"><img src="${hero}-m.webp" alt="${x.heroAlt}" width="720" height="1080" fetchpriority="high"></picture>
+<canvas aria-hidden="true"></canvas>
 <div class="wrap"><div class="beat on"><h1>${t.h1}</h1><p>${t.lead}</p><div class="actions">${button(links.demo, t.demoBtn)}${button(links.contact, t.talkBtn, true)}</div></div>
 ${x.beats.map(([h, p]) => `<div class="beat"><p class="beat-title">${h}</p><p>${p}</p></div>`).join("")}</div></div></section>
 
@@ -85,8 +88,13 @@ ${x.beats.map(([h, p]) => `<div class="beat"><p class="beat-title">${h}</p><p>${
 <section class="section" aria-labelledby="rooms"><div class="wrap"><div class="head"><h2 id="rooms">${x.roomsTitle}</h2><p class="muted">${x.roomsLead}</p></div>
 <ul class="fan">${rooms.join("\n")}</ul></div></section>
 
-<section class="section day" aria-labelledby="day"><div class="wrap grid grid--12"><div class="col-4 day-head"><h2 id="day">${x.dayTitle}</h2><p class="muted">${x.dayLead}</p></div>
-<ol class="col-8 hours">${x.day.map(([time, h, p]) => `<li><time>${time}</time><div><h3>${h}</h3><p class="muted">${p}</p></div></li>`).join("")}</ol></div></section>
+<section class="day" aria-labelledby="day" data-moments='${JSON.stringify(DAY)}'><div class="day-pin">
+<div class="skies" aria-hidden="true">${DAY.map((_, n) => `<picture class="sky"><source media="(min-width: 768px)" srcset="${links.root}assets/gun/d${n}.webp" width="1600" height="900"><img src="${links.root}assets/gun/m${n}.webp" alt="" width="720" height="1080" loading="lazy"></picture>`).join("")}</div>
+<div class="wrap"><div class="day-head"><h2 id="day">${x.dayTitle}</h2><p>${x.dayLead}</p></div>
+<p class="clock" aria-hidden="true">08:30</p>
+<ol class="moments">${x.day.map(([time, h, p], n) => `<li class="moment${n ? "" : " on"}"><time>${time}</time><h3>${h}</h3><p>${p}</p></li>`).join("")}</ol>
+<ul class="gauges" aria-hidden="true">${[[8, "/8"], [1400, " ppm"], [100, "%"]].map(([max, unit], n) => `<li data-gauge="${max}" data-unit="${unit}"><span>${x.gauges[n]}</span><strong></strong><i></i></li>`).join("")}</ul>
+<div class="day-line" aria-hidden="true"><i></i></div></div></div></section>
 
 <section class="section" aria-labelledby="ops"><div class="wrap"><div class="head"><h2 id="ops">${x.opsTitle}</h2></div>
 <div class="grid grid--12"><div class="col-7 tile tile--photo"><img src="${links.root}assets/katlar.webp" alt="" width="1600" height="900" loading="lazy"><div class="glass"><h3>${x.team}</h3><p class="muted">${x.teamText}</p>
