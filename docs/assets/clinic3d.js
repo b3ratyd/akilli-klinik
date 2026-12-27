@@ -169,7 +169,7 @@ export async function createClinic(host, names, { lang = "tr", calm = false, onP
   const wood = pbr("ahsap", 1.3, { normal: "ahsap-n", roughness: 0.65 });
   const stone = mat(0xe2dacd, { roughness: 0.25 });
   const cloth = (color) => pbr(null, 0.3, { normal: "kumas-n", color, roughness: 1 });
-  const sage = cloth(0x8d9c84), sand = cloth(0xcbb79a), clay = cloth(0xb5745a), cream = cloth(0xe9e0d0);
+  const sage = cloth(0x93a78f), sand = cloth(0xd3c4ab), clay = cloth(0x3f8068), cream = cloth(0xeeeae0);
 
   // Kucuk cizimler: ekran, tablo, gunes paneli
   let seed = 7;
@@ -506,7 +506,7 @@ export async function createClinic(host, names, { lang = "tr", calm = false, onP
 
   const stoneWall = plaster(0xcdc3b3), glowStrip = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffc27a, emissiveIntensity: 3 });
   const guard = shiny(new THREE.MeshStandardMaterial({ color: 0xc9dade, metalness: 1, roughness: 0.03, transparent: true, opacity: 0.2, depthWrite: false }), 1);
-  const outside = plaster(0xf1ebdf), band = plaster(0xe4dccd), roomTones = [0xb9c0ab, 0xe0d0b6, 0xdcc0a9, 0xc3cbbb];
+  const outside = plaster(0xf1ebdf), band = plaster(0xe4dccd), roomTones = [0xcbd8c9, 0xc2d3c4, 0xc6d6c8, 0xcfdad6];
   const raise = (rooms, f) => {
     const group = new THREE.Group();
     group.position.y = f * H;
@@ -515,7 +515,7 @@ export async function createClinic(host, names, { lang = "tr", calm = false, onP
     const glow = SPOTS.map(([x, z], r) => {
       const floorMat = pbr("zemin", 2.2, { normal: "zemin-n", roughness: 0.5 });
       box(group, 5.94, 0.03, 3.94, floorMat, x, 0, z, false);
-      const lamp = new THREE.PointLight(0xffd99a, 0, 6, 1.6);
+      const lamp = new THREE.PointLight(0xffeacb, 0, 6, 1.6);
       lamp.position.set(x, f * H + 2.3, z);
       world.add(lamp); // isik sayisi hep ayni kalir: degisirse butun golgelendiriciler yeniden derlenir
       const inside = new THREE.Group();
@@ -525,23 +525,27 @@ export async function createClinic(host, names, { lang = "tr", calm = false, onP
       chairs.splice(0).forEach(([p, cx, cz, turn]) => model(p, "koltuk", cx, 0.03, cz, turn, 0.94));
       // Etiket: oda adi ve anlik deger
       const tag = document.createElement("canvas");
-      tag.width = 512; tag.height = 128;
+      tag.width = 720; tag.height = 248;
       const map = new THREE.CanvasTexture(tag);
       map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = 8;
       const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false, toneMapped: false }));
       sprite.position.set(x, f * H + 2.45, z);
-      sprite.scale.set(3, 0.75, 1);
+      sprite.scale.set(2.9, 1, 1);
       tags.add(sprite);
       let last = "";
       const label = (value, active) => {
         if (last === value + active) return;
         last = value + active;
         const c = tag.getContext("2d");
-        c.clearRect(0, 0, 512, 128);
-        c.fillStyle = active ? "#ffc27a" : "#211c28"; c.beginPath(); c.roundRect(8, 14, 496, 100, 50); c.fill();
-        c.lineWidth = 3; c.strokeStyle = active ? "#ffc27a" : "#6d6076"; c.stroke();
-        c.textBaseline = "middle"; c.fillStyle = active ? "#1a1320" : "#f6f0ea"; c.font = "700 40px sans-serif"; c.textAlign = "left"; c.fillText(rooms[r], 40, 66, 262);
-        c.font = "600 34px sans-serif"; c.textAlign = "right"; c.fillStyle = active ? "#4a2c10" : "#ffc27a"; c.fillText(value, 474, 66, 150);
+        c.clearRect(0, 0, 720, 248);
+        c.fillStyle = active ? "#ffc27a" : "#211c28"; c.beginPath(); c.roundRect(8, 8, 704, 232, 56); c.fill();
+        c.lineWidth = 4; c.strokeStyle = active ? "#ffc27a" : "#8d7f96"; c.stroke();
+        c.textBaseline = "alphabetic"; c.textAlign = "center"; c.fillStyle = active ? "#1a1320" : "#f8f2ec";
+        let size = 62;
+        do c.font = `600 ${size}px "Mona Sans", sans-serif`; while (c.measureText(rooms[r]).width > 640 && (size -= 2) > 36);
+        c.fillText(rooms[r], 360, 102);
+        c.font = '700 76px "Mona Sans", sans-serif'; c.fillStyle = active ? "#4a2c10" : "#ffc27a"; c.fillText(value, 360, 196);
         map.needsUpdate = true;
       };
       return { floorMat, lamp, sprite, inside, label };
@@ -718,7 +722,7 @@ export async function createClinic(host, names, { lang = "tr", calm = false, onP
       bulb.intensity = (on ? 9 * level : 0) * (bounce ? 1.1 : fine ? 1.5 : 1) + (bounce && on ? 2 : 0);
       strip.emissiveIntensity = on ? 1.1 + level : 0.03;
     }
-    renderer.toneMappingExposure = close ? (on ? 0.95 : 1) : selected < 0 && !apart ? 1.12 : 1.05;
+    renderer.toneMappingExposure = close ? (on ? 0.95 : 1) : selected < 0 && !apart ? 1.12 : 1.3;
     renderer.shadowMap.needsUpdate = true;
   };
 
@@ -744,7 +748,7 @@ export async function createClinic(host, names, { lang = "tr", calm = false, onP
 
   // Kare biriktirme: goruntu durunca yumusak golge ve ortam golgesi (AO) icin kareler ortalanir
   const target = (depthBuffer) => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer });
-  const shot = target(true); shot.samples = 4;
+  const shot = target(true); shot.samples = 0; // kenarlari biriktirme yumusatir
   const quick = target(true); quick.samples = 4; // dondururken yarim cozunurluk: dahili ekran kartinda da akar
   const sum = target(false);
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), flatCam = new THREE.Camera(), stageQuad = new THREE.Scene().add(quad);
@@ -820,7 +824,7 @@ export async function createClinic(host, names, { lang = "tr", calm = false, onP
       else refine();
       // yavas cihazda biriktirme birakilir
       if (done === 2) began = performance.now();
-      if (done === 8 && began && performance.now() - began > 1100) { slow++; done = 0; render(true); return; }
+      if (done === 8 && began && performance.now() - began > 3200) { slow++; done = 0; render(true); return; }
       if (moving || (done && done < samples)) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
@@ -864,7 +868,7 @@ export async function createClinic(host, names, { lang = "tr", calm = false, onP
       rooms.forEach((list, f) => list.forEach((room, r) => {
         const g = floors[f].glow[r];
         const power = room.on ? 0.35 + room.level / 100 : 0;
-        g.tones = [new THREE.Color(0x8e949c).lerp(new THREE.Color(0xfff1dc), room.on ? 0.55 + room.level / 220 : 0), new THREE.Color(0)];
+        g.tones = [new THREE.Color(0x8e949c).lerp(new THREE.Color(0xfffaf0), room.on ? 0.55 + room.level / 220 : 0).multiplyScalar(room.on ? 1.7 : 1), new THREE.Color(0)];
         g.map = mode === "light" ? g.tones : [new THREE.Color().setHSL(hue(room), 0.7, 0.55), new THREE.Color().setHSL(hue(room), 0.85, 0.3)];
         g.power = mode === "light" ? 9 * power : 5;
         g.label(mode === "air" ? Math.round(room.co2) + " ppm" : mode === "temp" ? room.temp.toLocaleString(lang, { maximumFractionDigits: 1 }) + "°" : room.on ? (room.level / 100).toLocaleString(lang, { style: "percent" }) : "—", active && active[0] === f && active[1] === r);
@@ -935,10 +939,12 @@ export async function createClinic(host, names, { lang = "tr", calm = false, onP
     const { width, height } = host.getBoundingClientRect();
     if (!width || !height) return;
     // buyuk ekranda piksel sayisi sinirlanir
-    renderer.setPixelRatio(samples ? Math.min(devicePixelRatio, 1.25, Math.max(1, Math.sqrt(1.1e6 / (width * height)))) : Math.min(1, Math.sqrt(4.5e5 / (width * height))));
+    // duran goruntu ekrandan daha sik cizilir (en cok ~1,7 milyon nokta): kat gorunumu keskin kalir
+    const sharp = samples ? Math.min(2, Math.max(1, Math.sqrt(1.7e6 / (width * height)))) : Math.min(1, Math.sqrt(4.5e5 / (width * height)));
+    renderer.setPixelRatio(sharp);
     renderer.setSize(width, height, false);
     const { width: w, height: h } = renderer.domElement;
-    shot.setSize(w, h); quick.setSize(Math.round(w * 0.55), Math.round(h * 0.55)); sum.setSize(w, h);
+    shot.setSize(w, h); { const q = samples ? 0.62 : 0.55 * sharp; quick.setSize(Math.round(width * q), Math.round(height * q)); } sum.setSize(w, h);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     if (open && warm[close ? "in" : "out"]) render(true);
