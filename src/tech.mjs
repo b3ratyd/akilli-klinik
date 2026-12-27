@@ -1,27 +1,25 @@
-// Teknoloji sayfasi: kaydirmaya bagli 3B tur, kural denemesi ve sensor listesi (degerler temsilidir)
+// Akilli Sistemler sayfasi: bina uzerinde oynatilan olaylar ve sensor listesi (degerler temsilidir)
 import { button, band } from "./ui.mjs";
-import { FLOORS } from "../docs/assets/data.js";
 
-const SPOTS = [[[72,15],[46,53],[80,62]],[[66,14],[84,44]],[[48,45],[84,34]],[[80,14],[68,53]],[[76,48],[27,82]],[[45,18],[62,74]]]; // isaret konumlari (% sol, % ust), foto sirasiyla
+// Isigi ayri acilip kapanan bolgeler (gorseldeki kirpma, %)
+const ROOMS = { "1-0": "27 10,50 10,50 30.6,25.5 30.6", "1-1": "50 10,72.5 10,74.5 30.6,50 30.6", "1-2": "25.5 30.6,50 30.6,50 56.4,23.4 56.4", "1-3": "50 30.6,74.5 30.6,76.6 56.4,50 56.4", "0-x": "28 56.4,72 56.4,72.5 61.4,27.5 61.4", "0-2": "27.5 61.4,50 61.4,50 96,22 96", "0-3": "50 61.4,72.5 61.4,78 96,50 96" };
 
 export const techText = {
   tr: {
-    marks: [["Işık · %80","Danışma: görevli yerinde","Hareket sensörü: boş"],["Tavan ışığı · %60","Hareket: oda boş"],["Oda 22,8 °C · hedef 22","Pencere: kapalı"],["Havalandırma · %40","CO₂ 910 ppm"],["EKG cihazı: hazır","Boy ve kilo: hazır"],["Işıklar kapalı","Isıtma 18 °C · giriş kilitli"]],
     title: "Akıllı sistemler: sensörler ve otomasyon | Akıllı Klinik", description: "Akıllı Klinik nasıl ölçer, nasıl karar verir? Işık, sıcaklık, hava ve güvenlik sistemlerini oda oda gezin.",
-    h1: "Bina kendini dinler, siz karar verirsiniz.", lead: "Aşağı kaydırın. Işığın, ısının, havanın ve güvenliğin her odada nasıl yönetildiğini göreceksiniz.",
-    stageAlt: "Kaydırdıkça değişen klinik odaları ve üzerlerinde sensör değerleri",
-    steps: [
-      ["Sekiz oda, tek ağ", "Her odada küçük bir sensör kutusu var. Isıyı, nemi, havayı ve hareketi ölçer; hepsi binadaki tek bir merkeze bağlanır.", "8 oda", "24 sensör"],
-      ["Işık doluluğa uyar", "Boş oda karanlıkta kalır, hasta girince yanar. Oda boşalınca ışık kendiliğinden söner.", "%31", "daha az aydınlatma (temsili)"],
-      ["Isı oda oda görünür", "Her odanın sıcaklığını ayrı görür, hedefi tek dokunuşla değiştirirsiniz.", "17–28 °C", "ayar aralığı"],
-      ["Hava ağırlaşmadan yenilenir", "Bekleme alanı kalabalıklaştıkça CO₂ yükselir. Sınır aşılmadan fan devreye girer, siz fark etmezsiniz.", "1.000 ppm", "uyarı sınırı"],
-      ["Odanın içinden bakın", "Muayene odasında cihazlar, perde, ışık ve hava temizleyici aynı karttan yönetilir. Panelde her odaya böyle girebilirsiniz.", "6 ayar", "her odada"],
-      ["Kapanışta tek dokunuş", "Işıklar söner, ısıtma 18 °C'ye iner, giriş kilitlenir. Aşı dolabı ve kilit gece boyunca izlenmeye devam eder.", "1 dokunuş", "tüm bina"],
+    h1: "Bir şey olur, bina gereğini yapar.",
+    lead: "Bir olay seçin. Sensörden telefonunuza kadar ne olduğunu binanın üzerinde izleyin.",
+    stageAlt: "Akıllı Klinik'in iki katının içeriden görünümü; seçilen olaya göre oda ışıkları ve ölçümler değişir",
+    pick: "Olay seçin",
+    phone: "Akıllı Klinik, şimdi",
+    chain: ["Sensör ölçer","Merkez karar verir","Cihaz çalışır","Siz haberdar olursunuz"],
+    scenes: [
+      {"name":"Hasta içeri girdi","hint":"Muayene Odası 2","room":"Muayene Odası 2","at":[61,67],"dark":["0-3"],"lights":[["0-3",1]],"before":"Boş, ışık kapalı","after":"Dolu, 22 °C","steps":["Hareket sensörü girişi görür","Randevuyla eşleştirir","Işık yanar, klima 22 °C'ye gelir","Panelde oda dolu görünür"],"ping":"Muayene Odası 2 doldu. 14:30 randevusu başladı."},
+      {"name":"Bekleme alanı kalabalıklaştı","hint":"Hava kalitesi","room":"Bekleme Alanı","at":[38,67],"flow":[640,1180,690],"unit":"ppm","limit":1000,"steps":["CO₂ 1.180 ppm ölçülür","1.000 ppm sınırıyla karşılaştırır","Havalandırma %90'a çıkar","Hava düzelince haber gelir"],"ping":"Bekleme alanı havalandırıldı. Hava yeniden iyi."},
+      {"name":"Aşı dolabı ısındı","hint":"Soğuk zincir","room":"Aşı dolabı","at":[37,21],"flow":[4.2,8.6,4.6],"unit":"°C","limit":8,"steps":["Dolap 8,6 °C ölçülür","2–8 °C aralığının dışında","Yedek soğutma devreye girer","Siz ve hemşire bildirim alırsınız"],"ping":"Aşı dolabı 8,6 °C'ye çıktı, yedek soğutma açıldı. Şu an 4,6 °C."},
+      {"name":"Klinik kapanıyor","hint":"Tek dokunuş","room":"Tüm bina","at":[50,54],"lights":[["0-3",0],["0-2",0],["0-x",0],["1-3",0],["1-2",0],["1-1",0],["1-0",0]],"before":"Açık","after":"Kilitli, 18 °C","steps":["Son kişinin çıktığını görür","Kapanış düzenini seçer","Işıklar söner, giriş kilitlenir","Kapanış özeti telefonunuza gelir"],"ping":"Klinik kapandı. Işıklar sönük, giriş kilitli."},
     ],
-    ruleTitle: "Kuralı kendiniz deneyin", ruleLead: "Bir ölçüm sensörden cihaza saniyeler içinde ulaşır. CO₂ değerini değiştirin, sistemin ne yapacağını görün.",
-    co2: "Odada ölçülen CO₂", chain: ["Sensör ölçer", "Merkez karşılaştırır", "Fan çalışır", "Siz haberdar olursunuz"],
-    rule: { good: ["Sınırın altında", "Kapalı", "Bildirim yok"], mid: ["Sınıra yaklaşıyor", "%40 hız", "Panelde not"], bad: ["Sınır aşıldı", "%90 hız", "Asistan uyarır"] },
-    tableTitle: "Neyi, ne sıklıkta ölçüyoruz?", tableNote: "Değerler ve oda fotoğrafları bu ders projesi için temsilidir.",
+    tableTitle: "Neyi, ne sıklıkta ölçüyoruz?", tableNote: "Değerler ve görseller bu ders projesi için temsilidir.",
     head: ["Sensör", "Ölçtüğü", "Sıklık", "Sınır aşılınca"],
     rows: [["İklim", "Sıcaklık ve nem", "30 saniye", "Klima hedefe döner"], ["Hava", "CO₂", "30 saniye", "Fan açılır"], ["Hareket", "Doluluk", "Anlık", "Işık yanar ya da söner"], ["Soğuk zincir", "Aşı dolabı ısısı", "10 saniye", "Size ve hemşireye bildirim"], ["Kapı", "Açık, kapalı, kilitli", "Anlık", "Mesai dışında uyarı"], ["Stok", "Ürün adedi", "Her kullanımda", "Sipariş önerisi"]],
     safeTitle: "Kontrol sizde kalır",
@@ -29,22 +27,20 @@ export const techText = {
     bandTitle: "Şimdi sıra sizde.", bandText: "Aynı bina panelde sizi bekliyor. Işığını kapatın, odasına girin, siparişini verin.", demo: "Paneli dene", talk: "Görüşme iste",
   },
   en: {
-    marks: [["Light · 80%","Reception: staffed","Motion sensor: clear"],["Ceiling light · 60%","Motion: room empty"],["Room 22.8 °C · target 22","Window: closed"],["Ventilation · 40%","CO₂ 910 ppm"],["ECG machine: ready","Height and weight: ready"],["Lights off","Heating 18 °C · entrance locked"]],
     title: "Smart systems: sensors and automation | Akıllı Klinik", description: "How does Akıllı Klinik measure and decide? Explore the light, heat, air and security systems room by room.",
-    h1: "The building listens. You decide.", lead: "Scroll down. See how light, heat, air and security are managed in every room.",
-    stageAlt: "Clinic rooms that change as you scroll, with sensor readings on them",
-    steps: [
-      ["Eight rooms, one network", "Every room has a small sensor box. It measures heat, humidity, air and movement, and all of them report to one hub in the building.", "8 rooms", "24 sensors"],
-      ["Light follows people", "An empty room stays dark and lights up when a patient walks in. When the room empties, the light goes off by itself.", "31%", "less lighting (illustrative)"],
-      ["See heat room by room", "You see each room's temperature separately and change its target with one tap.", "17–28 °C", "setting range"],
-      ["Fresh air before it gets stuffy", "CO₂ climbs as the waiting area fills. The fan starts before the limit is passed and you never notice.", "1,000 ppm", "alert limit"],
-      ["Look from inside the room", "In the examination room, devices, blinds, light and air purifier share one card. You can step into every room like this in the dashboard.", "6 settings", "in every room"],
-      ["One tap to close", "Lights go out, heating drops to 18 °C and the entrance locks. The vaccine fridge and lock stay monitored all night.", "1 tap", "whole building"],
+    h1: "Something happens. The building responds.",
+    lead: "Choose an event and follow it on the building, from the sensor to your phone.",
+    stageAlt: "Inside view of both Akıllı Klinik floors; room lights and readings change with the chosen event",
+    pick: "Choose an event",
+    phone: "Akıllı Klinik, now",
+    chain: ["Sensor measures","Hub decides","Device acts","You are informed"],
+    scenes: [
+      {"name":"A patient walks in","hint":"Examination Room 2","room":"Examination Room 2","at":[61,67],"dark":["0-3"],"lights":[["0-3",1]],"before":"Empty, light off","after":"In use, 22 °C","steps":["Motion sensor sees the entry","Matches it to the appointment","Light goes on, AC moves to 22 °C","The dashboard shows the room as busy"],"ping":"Examination Room 2 is in use. The 14:30 appointment has started."},
+      {"name":"The waiting area fills up","hint":"Air quality","room":"Waiting Area","at":[38,67],"flow":[640,1180,690],"unit":"ppm","limit":1000,"steps":["CO₂ reads 1,180 ppm","Compares it with the 1,000 ppm limit","Ventilation rises to 90%","You hear back once the air is good"],"ping":"Waiting area ventilated. The air is good again."},
+      {"name":"The vaccine fridge warms up","hint":"Cold chain","room":"Vaccine fridge","at":[37,21],"flow":[4.2,8.6,4.6],"unit":"°C","limit":8,"steps":["Fridge reads 8.6 °C","Outside the 2–8 °C range","Backup cooling starts","You and the nurse are notified"],"ping":"Vaccine fridge reached 8.6 °C and backup cooling started. Now 4.6 °C."},
+      {"name":"The clinic closes","hint":"One tap","room":"Whole building","at":[50,54],"lights":[["0-3",0],["0-2",0],["0-x",0],["1-3",0],["1-2",0],["1-1",0],["1-0",0]],"before":"Open","after":"Locked, 18 °C","steps":["Sees the last person leave","Picks the closing routine","Lights go out, entrance locks","A closing summary reaches your phone"],"ping":"The clinic is closed. Lights off, entrance locked."},
     ],
-    ruleTitle: "Try the rule yourself", ruleLead: "A reading travels from sensor to device in seconds. Change the CO₂ value and see what the system would do.",
-    co2: "CO₂ measured in the room", chain: ["Sensor measures", "Hub compares", "Fan responds", "You are informed"],
-    rule: { good: ["Below the limit", "Off", "No notification"], mid: ["Getting close", "40% speed", "Note on the panel"], bad: ["Limit passed", "90% speed", "Assistant alerts you"] },
-    tableTitle: "What we measure and how often", tableNote: "Readings and room photos are illustrative, prepared for this course project.",
+    tableTitle: "What we measure and how often", tableNote: "Readings and images are illustrative, prepared for this course project.",
     head: ["Sensor", "Measures", "Interval", "Past the limit"],
     rows: [["Climate", "Temperature, humidity", "30 seconds", "AC returns to target"], ["Air", "CO₂", "30 seconds", "Fan starts"], ["Motion", "Occupancy", "Instant", "Light goes on or off"], ["Cold chain", "Vaccine fridge temperature", "10 seconds", "You and the nurse are notified"], ["Door", "Open, closed, locked", "Instant", "After-hours alert"], ["Stock", "Item count", "On every use", "Order suggestion"]],
     safeTitle: "You stay in control",
@@ -54,15 +50,16 @@ export const techText = {
 };
 
 export function techPage(lang, root, links) {
-  const t = techText[lang], i = lang === "tr" ? 0 : 1;
-  const names = FLOORS.map((f) => f.rooms.map((r) => r[i]));
-  return `<section class="tour" data-names='${JSON.stringify(names)}'><div class="tour-stage" role="img" aria-label="${t.stageAlt}"><picture><source media="(max-width: 767px)" srcset="${root}assets/tour/m-room.webp" width="720" height="1280"><img src="${root}assets/tour/d-room.webp" alt="" width="1920" height="1080" fetchpriority="high"></picture>${t.marks.map((g, k) => `<ul class="marks${k ? "" : " on"}">${g.map((m, j) => `<li style="left:${SPOTS[k][j][0]}%;top:${SPOTS[k][j][1]}%">${m}</li>`).join("")}</ul>`).join("")}</div>
-<div class="wrap tour-steps"><div class="tour-step tour-intro" data-step="0"><h1>${t.h1}</h1><p>${t.lead}</p></div>
-${t.steps.map(([h, p, big, small], n) => `<article class="tour-step" data-step="${n + 1}"><div class="glass"><h2>${h}</h2><p>${p}</p><p class="readout">${big} <small>${small}</small></p></div></article>`).join("\n")}</div></section>
-
-<section class="section" aria-labelledby="rule"><div class="wrap"><div class="head"><h2 id="rule">${t.ruleTitle}</h2><p class="muted">${t.ruleLead}</p></div>
-<div class="rule glass" data-rule='${JSON.stringify(t.rule)}'><div class="rule-in"><label for="rule-co2">${t.co2}</label><output class="readout" id="rule-out" for="rule-co2">${i ? "1,080" : "1.080"} ppm</output><input id="rule-co2" type="range" min="420" max="1400" step="20" value="1080"></div>
-<ol class="chain">${t.chain.map((c, n) => `<li><span class="muted">${c}</span><strong id="rule-${n}">${n ? t.rule.bad[n - 1] : (i ? "1,080" : "1.080") + " ppm"}</strong></li>`).join("")}</ol></div></div></section>
+  const t = techText[lang];
+  const img = (name, extra = "") => `<img src="${root}assets/sistem/${name}.webp" alt="" width="1920" height="1080"${extra}>`;
+  return `<section class="lab" data-scenes='${JSON.stringify(t.scenes).replace(/'/g, "&#39;")}'><div class="wrap">
+<div class="lab-head"><h1>${t.h1}</h1><p>${t.lead}</p></div>
+<div class="picks" role="group" aria-label="${t.pick}">${t.scenes.map((s, n) => `<button type="button" data-scene="${n}" aria-pressed="${n === 0}"><strong>${s.name}</strong><span>${s.hint}</span></button>`).join("")}</div>
+<div class="lab-stage"><div class="lab-view" role="img" aria-label="${t.stageAlt}">${img("kapali", ' fetchpriority="high"')}
+${Object.entries(ROOMS).map(([room, shape]) => `<div data-lit="${room}" style="clip-path:polygon(${shape.split(",").map((p) => p.split(" ").map((v) => v + "%").join(" ")).join(",")})">${img("acik")}</div>`).join("")}
+<i class="wave"></i><p class="tag"><span></span><strong></strong></p></div>
+<div class="ping" role="status"><span>${t.phone}</span><p></p></div></div>
+<ol class="chain">${t.chain.map((c, n) => `<li><span class="muted">${c}</span><strong>${t.scenes[0].steps[n]}</strong></li>`).join("")}</ol></div></section>
 
 <section class="section" aria-labelledby="table"><div class="wrap"><h2 id="table">${t.tableTitle}</h2>
 <table class="spec"><thead><tr>${t.head.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${t.rows.map((r) => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((c, n) => `<td data-label="${t.head[n + 1]}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="muted note">${t.tableNote}</p></div></section>

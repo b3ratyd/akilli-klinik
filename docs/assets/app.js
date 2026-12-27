@@ -461,7 +461,7 @@ initAssistant({
 });
 
 // Akilli Sistemler sayfasi: kaydirmaya bagli 3B tur
-if (one(".tour")) import("./tour.js");
+if (one(".lab")) import("./lab.js");
 
 // 404: odanin isigi
 one("[data-lamp]")?.addEventListener("click", (e) => {
