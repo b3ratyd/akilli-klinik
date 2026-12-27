@@ -10,7 +10,8 @@ export function initCharts({ lang, state, moving }) {
   [1, 2, 3, 4].forEach((v) => make("line", { x1: 0, x2: W, y1: H - (v / MAX) * H, y2: H - (v / MAX) * H, class: "gridline" }));
   const flow = make("g", {}), area = make("path", { class: "area" }, flow), line = make("path", { class: "line" }, flow);
   const x = (n) => n * GAP, y = (v) => H - (Math.min(v, MAX) / MAX) * H;
-  let hover = null, lastAt = 0;
+  let hover = null, lastAt = 0, seen = true, queued = false, drawnAt = 0;
+  new IntersectionObserver((e) => { seen = e.at(-1).isIntersecting; if (seen) slide(); }).observe(box); // ekranda degilken cizilmez
   const shift = () => (moving ? Math.min((performance.now() - lastAt) / STEP, 1) : 1);
   const mark = () => {
     const last = data.length - 1, k = shift(), n = hover === null ? last : Math.round(hover * (SIZE - 1) + k);
@@ -29,11 +30,15 @@ export function initCharts({ lang, state, moving }) {
     area.setAttribute("d", `${d}L${x(data.length - 1)} ${H}L0 ${H}Z`);
   };
   // Iki olcum arasinda egri kesintisiz kayar; sekme gizliyken durur
-  const slide = () => {
+  const slide = (now = performance.now()) => {
+    queued = false;
+    if (now - drawnAt < 30 && shift() < 1) return next(); // yavas akan egriye saniyede 30 kare yeter
+    drawnAt = now;
     flow.setAttribute("transform", `translate(${-shift() * GAP} 0)`);
     mark();
-    if (moving && shift() < 1 && svg.getClientRects().length) requestAnimationFrame(slide);
+    next();
   };
+  const next = () => { if (moving && seen && !queued && shift() < 1) { queued = true; requestAnimationFrame(slide); } };
   return {
     paint() {
       // Ayarlar elle degisince son nokta guncellenir, olcum araliginda yeni nokta eklenir

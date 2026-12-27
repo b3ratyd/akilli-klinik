@@ -56,14 +56,15 @@ const stage = one(".stage");
 function load3d() {
   if (!stage || loading) return loading;
   if (!stage.offsetParent) return Promise.resolve(null); // gizli bolumde yuklenmez
-  loading = import("./clinic3d.js").then(({ createClinic }) => {
+  loading = import("./clinic3d.js").then(async ({ createClinic }) => {
     const host = stage.querySelector(".canvas");
     const names = JSON.parse(stage.dataset.names);
-    clinic = createClinic(host, names, {
+    const made = await createClinic(host, names, {
       lang,
       calm: matchMedia("(prefers-reduced-motion: reduce)").matches,
       onPick: (floor, room) => { if (room !== null) state.room = room; selectFloor(floor); },
     });
+    clinic = made;
     clinic.setFloor(state.floor);
     if (state.close) clinic.enter(shown(), state.room);
     sync();
@@ -460,6 +461,10 @@ if (panel) {
     load3d();
     timers = steps.map((run, i) => setTimeout(run, i * 1700 + 300));
   });
+
+  // Kaydirirken suren animasyonlar bekler
+  let rest = 0;
+  addEventListener("scroll", () => { if (!rest) panel.classList.add("scrolling"); clearTimeout(rest); rest = setTimeout(() => { rest = 0; panel.classList.remove("scrolling"); }, 160); }, { passive: true });
 
   // Kartin isigi imleci izler
   if (moving) panel.addEventListener("pointermove", (e) => {

@@ -107,7 +107,10 @@ export function initCommand({ lang, state, ops, used, log, refresh, openRoom, mo
       return;
     }
   };
+  let turn = 0;
   const tick = () => {
+    // Her olcumde siradaki odanin sensoru okunur
+    if (moving) { const el = parts[turn++ % parts.length].node; parts.forEach((p) => p.node.classList.remove("read")); requestAnimationFrame(() => el.classList.add("read")); }
     parts.forEach((p) => {
       const v = p.room.co2;
       if (!p.over && v > 1000) { p.over = true; log(w.limit(p.name, num(v)), "alert"); ping(p); }

@@ -24,14 +24,14 @@ if (hero && moving) {
   const beats = [...hero.querySelectorAll(".beat")], COUNT = small ? 71 : 106, files = [], frames = [];
   let goal = 0, at = -1, before = 0, running = false, started = false, drawn = "";
   const near = (n, step) => { for (let i = n; i >= 0 && i < COUNT; i += step) if (frames[i]) return i; return -1; };
-  const draw = () => {
+  const draw = (calm = true) => { // hizli akista tek kare yeter, yavaslayinca karisim baslar
     const spot = at * (COUNT - 1);
     let a = near(Math.floor(spot), -1), b = near(Math.ceil(spot), 1);
     if (a < 0) a = b;
     if (b < 0) b = a;
     if (a < 0) return;
     if (b - a > 1) a = b = spot - a < b - spot ? a : b; // aradaki kareler inmediyse karistirma, yakin olani goster
-    const mix = b > a ? Math.round((spot - a) * 20) / 20 : 0, key = a + "/" + b + "/" + mix;
+    const mix = b > a && calm ? Math.round((spot - a) * 20) / 20 : 0, key = a + "/" + b + "/" + mix;
     if (key === drawn) return;
     drawn = key;
     const img = frames[a];
@@ -58,10 +58,11 @@ if (hero && moving) {
   const step = (now) => {
     const dt = Math.min(now - before, 50);
     before = now;
+    const from = at;
     at += (goal - at) * (1 - Math.exp(-dt / 110)); // kare hizindan bagimsiz yumusatma
     if (Math.abs(goal - at) < 0.0004) at = goal;
     canvas.classList.toggle("on", at > 0.002); // en basta keskin ilk gorsel kalir
-    draw();
+    draw(Math.abs(at - from) * (COUNT - 1) < 0.6);
     keep();
     if (at === goal) running = false; else requestAnimationFrame(step);
   };
