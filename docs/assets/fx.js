@@ -22,7 +22,7 @@ const hero = document.querySelector(".hero");
 if (hero && moving) {
   const canvas = hero.querySelector("canvas"), g = canvas.getContext("2d", { alpha: false });
   const beats = [...hero.querySelectorAll(".beat")], COUNT = small ? 71 : 106, files = [], frames = [];
-  let goal = 0, at = -1, before = 0, running = false, started = false, drawn = "";
+  let goal = 0, at = -1, speed = 0, before = 0, running = false, started = false, drawn = "";
   const near = (n, step) => { for (let i = n; i >= 0 && i < COUNT; i += step) if (frames[i]) return i; return -1; };
   const draw = (calm = true) => { // hizli akista tek kare yeter, yavaslayinca karisim baslar
     const spot = at * (COUNT - 1);
@@ -59,10 +59,13 @@ if (hero && moving) {
     const dt = Math.min(now - before, 50);
     before = now;
     const from = at;
-    at += (goal - at) * (1 - Math.exp(-dt / 110)); // kare hizindan bagimsiz yumusatma
-    if (Math.abs(goal - at) < 0.0004) at = goal;
+    // kritik sonumlu yay: her tekerlek adiminda hiz sicramaz, akici hizlanir ve yumusak durur
+    const w = 2 / 260, x = w * dt, fade = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x), gap = at - goal, pull = (speed + w * gap) * dt;
+    speed = (speed - w * pull) * fade;
+    at = goal + (gap + pull) * fade;
+    if (Math.abs(goal - at) < 0.0004 && Math.abs(speed) < 0.00001) { at = goal; speed = 0; }
     canvas.classList.toggle("on", at > 0.002); // en basta keskin ilk gorsel kalir
-    draw(Math.abs(at - from) * (COUNT - 1) < 0.6);
+    draw(Math.abs(at - from) * (COUNT - 1) < 1.2);
     keep();
     if (at === goal) running = false; else requestAnimationFrame(step);
   };
@@ -124,6 +127,13 @@ if (day && moving) {
     day.querySelectorAll("img").forEach((img) => { img.loading = "eager"; img.decode().catch(() => {}); });
   }, { rootMargin: "1600px" });
   near.observe(day);
+}
+
+// Canli katmanlar bolume yaklasinca yuklenir
+const guard = document.querySelector(".guard");
+if (guard) {
+  const close = new IntersectionObserver(([e]) => { if (e.isIntersecting) { close.disconnect(); import("./guard.js"); } }, { rootMargin: "900px" });
+  close.observe(guard);
 }
 
 // Yolculuk fotograflari ilk etkilesimden sonra tek tek acilir: hepsi ayni karede acilip kaydirmayi durdurmasin

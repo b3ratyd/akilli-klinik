@@ -88,7 +88,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .beat-title { max-width: 13ch; }
 .beat > p:not(.beat-title) { font: var(--lead); color: var(--muted); max-width: 46ch; margin-top: var(--s2); }
 html:not(.scrub) .beat:not(.on) { display: none; }
-.scrub .hero { height: 320vh; }
+.scrub .hero { height: 400vh; }
 .scrub .hero-pin { position: sticky; top: 0; height: 100svh; }
 .scrub .hero .wrap { gap: 0; padding-top: 0; }
 .scrub .beat { grid-area: 1 / 1; align-self: end; opacity: 0; translate: 0 32px; transition: opacity .35s, translate .6s var(--ease); }
@@ -138,39 +138,11 @@ html:not(.scrub) .beat:not(.on) { display: none; }
 .file-text h3 { margin: 0; font: var(--h2); font-size: 1.625rem; font-stretch: var(--wide); letter-spacing: -.02em; text-wrap: balance; }
 .does h4 { margin-bottom: var(--s1); }
 .does li { position: relative; padding: 4px 0 4px 28px; }
-.does li::before, .private li::before { content: ""; position: absolute; left: 4px; top: .65em; width: 12px; height: 7px; border: solid var(--lamp); border-width: 0 0 2px 2px; rotate: -45deg; }
+.does li::before { content: ""; position: absolute; left: 4px; top: .65em; width: 12px; height: 7px; border: solid var(--lamp); border-width: 0 0 2px 2px; rotate: -45deg; }
 .file dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: var(--s2); padding-top: var(--s2); border-top: 1px solid var(--line); }
 .file dt { font: var(--small); color: var(--muted); }
 .file dd { font: var(--h3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .file-text > a { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; font: var(--label); text-underline-offset: 5px; }
-
-/* Hijyen ve guven */
-.hygiene { background: var(--sage); }
-.hygiene .grid { gap: var(--s2); }
-.care { display: grid; gap: var(--s2); grid-template-rows: auto 1fr auto; align-content: start; padding: var(--s3); background: var(--surface); }
-.care h3 { margin-bottom: var(--s1); }
-.cold { grid-template-rows: none; }
-.cold-chart { position: relative; height: 220px; }
-.cold-chart svg { width: 100%; height: 100%; }
-.cold-chart rect { fill: var(--lamp-soft); }
-.cold-chart path { fill: none; stroke: var(--lamp); stroke-width: 3; vector-effect: non-scaling-stroke; }
-.cold-chart span { position: absolute; left: 0; translate: 0 4px; padding-left: 8px; font: var(--small); color: var(--muted); }
-.cold-chart span:nth-of-type(2) { translate: 0 calc(-100% - 4px); }
-.cold-chart b { position: absolute; translate: -50% calc(-100% - 10px); font: var(--small); white-space: nowrap; }
-.cold-ends { display: flex; justify-content: space-between; max-width: none; font: var(--small); color: var(--muted); }
-.cleaned li { display: grid; grid-template-columns: 56px 1fr auto; gap: var(--s1); align-items: center; min-height: 56px; border-top: 1px solid var(--line); }
-.cleaned time { font-variant-numeric: tabular-nums; color: var(--muted); }
-.cleaned strong { font: var(--label); }
-.cleaned span { font: var(--small); color: var(--muted); }
-.cleaned .yes { padding: 4px 12px; border-radius: var(--pill); background: var(--lamp-soft); color: var(--ok); }
-.air { position: relative; height: 12px; border-radius: var(--pill); background: linear-gradient(90deg, var(--lamp-soft) 71.4%, var(--alert-soft) 71.4%); }
-.air::after { content: ""; position: absolute; left: 71.4%; top: -5px; width: 2px; height: 22px; background: var(--alert); }
-.air i { position: absolute; top: -5px; width: 22px; height: 22px; margin-left: -11px; border: 5px solid var(--surface); border-radius: 50%; background: var(--lamp); box-shadow: 0 0 0 2px var(--lamp); }
-.private { background: var(--lamp); color: var(--on-lamp); grid-template-rows: none; align-content: center; }
-.private h3 { font: var(--h2); font-size: 1.625rem; font-stretch: var(--wide); }
-.private li { position: relative; padding: 10px 0 10px 32px; border-top: 1px solid rgb(255 255 255 / .28); font: var(--label); }
-.private li::before { top: 1.05em; border-color: var(--on-lamp); }
-.hygiene .note { color: var(--muted); }
 
 /* Bir gun: gokyuzu, saat ve olcumler kaydirmayla akar */
 .day { position: relative; background: var(--bg-deep); }
@@ -682,10 +654,7 @@ dialog p { margin-block: var(--s2); font: var(--label); }
   .sheet { --r3: 48px; }
   .sheet > * { --r3: 32px; }
   .file-body { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-  .file-text h3, .private h3 { font-size: 2.125rem; line-height: 1.08; }
-  .care { padding: var(--s4); }
-  .hygiene .grid { gap: var(--s3); }
-  .private { grid-template-columns: 1fr 1fr; gap: var(--s4); align-items: center; }
+  .file-text h3 { font-size: 2.125rem; line-height: 1.08; }
 }
 /* Golge yok: ilk boyamada Intel ekran kartini ~140 ms durduruyordu. Kartlar yalnizca ekran yeterince yuksekse ust uste biner; kaydirma disinda hareket yoktur */
 @media (min-width: 1024px) and (min-height: 800px) {

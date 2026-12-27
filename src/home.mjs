@@ -2,7 +2,8 @@
 import { stage } from "./plan.mjs";
 import { button, band, icon } from "./ui.mjs";
 import { assistant } from "./assistant.mjs";
-import { hygiene, journey } from "./clinic.mjs";
+import { journey } from "./clinic.mjs";
+import { hygiene } from "./guard.mjs";
 import { STAFF, STOCK, SHIPMENTS } from "../docs/assets/data.js";
 
 const extra = {
@@ -86,7 +87,7 @@ ${journey(lang, links)}
 <ul class="gauges" aria-hidden="true">${[[8, "/8"], [1400, " ppm"], [100, "%"]].map(([max, unit], n) => `<li data-gauge="${max}" data-unit="${unit}"><span>${x.gauges[n]}</span><strong></strong><i></i></li>`).join("")}</ul>
 <div class="day-line" aria-hidden="true"><i></i></div></div></div></section>
 
-${hygiene(lang)}
+${hygiene(lang, links.root)}
 
 <section class="section clean" aria-labelledby="ops"><div class="wrap"><div class="head"><h2 id="ops">${x.opsTitle}</h2></div>
 <div class="grid grid--12"><div class="col-7 tile tile--photo"><img src="${links.root}assets/katlar.webp" alt="" width="1600" height="900" loading="lazy"><div class="glass"><h3>${x.team}</h3><p class="muted">${x.teamText}</p>
