@@ -43,12 +43,12 @@ export function score(lang) {
 
 export function command(lang, root) {
   const t = text[lang], i = lang === "tr" ? 0 : 1;
-  const img = (name, extra) => `<img src="${root}assets/sistem/${name}.webp" srcset="${root}assets/sistem/${name}-s.webp 1120w, ${root}assets/sistem/${name}.webp 1920w" sizes="(min-width: 1024px) 62vw, (min-width: 768px) 92vw, 170vw" alt="" width="1920" height="1080"${extra}>`;
+  const img = (name, extra) => `<img src="${root}assets/sistem/${name}.webp" srcset="${root}assets/sistem/${name}-s.webp 1280w, ${root}assets/sistem/${name}.webp 1920w" sizes="(min-width: 1024px) 62vw, (min-width: 768px) 92vw, 170vw" alt="" width="1920" height="1080"${extra}>`;
   const name = (at) => { const [f, r] = at.split("-"); return FLOORS[f].rooms[r][i]; };
   return `<section class="card b-map" aria-labelledby="map-title"><div class="cardhead"><h3 id="map-title">${t.map}</h3>
 <div class="seg" role="group" aria-label="${t.modeLabel}">${["light", "temp", "air"].map((m, n) => `<button type="button" data-show="${m}" aria-pressed="${n === 0}">${t.modes[n]}</button>`).join("")}</div>${pilotSwitch(t)}</div>
 <div class="twin" data-view="light"><div class="twin-view"><div role="img" aria-label="${t.mapAlt}">${img("kapali", ' fetchpriority="high"')}
-${ZONES.map(([at, shape]) => `<div class="zone" data-zone="${at}" style="clip-path:${poly(shape)}">${img("acik", "")}</div>`).join("")}</div>
+${ZONES.map(([at, shape]) => `<div class="zone" data-zone="${at}" style="clip-path:${poly(shape)}">${img("acik", ' fetchpriority="low"')}</div>`).join("")}</div>
 <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ZONES.map(([at, shape, side, y, px, py]) => `<g data-wire="${at}"><polygon points="${shape}"/><polyline points="${side === "l" ? 20 : 80} ${y},${side === "l" ? 24 : 76} ${y},${px} ${py}"/></g>`).join("")}</svg><i class="scan" aria-hidden="true"></i>
 ${ZONES.map(([at, , side, y, px, py]) => `<i class="node" data-node="${at}" style="left:${px}%;top:${py}%" aria-hidden="true"></i><button class="spot spot--${side}" type="button" data-spot="${at}" aria-pressed="false" style="--y:${y}%;--px:${px}%;--py:${py}%"><span>${name(at)}</span><strong></strong><small></small></button>`).join("")}</div></div>
 <div class="dock"><div class="dock-name"><strong id="dock-name"></strong><span class="badge" id="dock-use"></span></div>

@@ -75,7 +75,7 @@ export function panel(lang, root, head) {
 
   const views = [
     // Genel bakis
-    `<div class="overhead"><div><h2 class="big-title">${t.tabs[0]}</h2><p class="live-line" data-live-status></p>
+    `<div class="overhead"><div><h2 class="big-title">${t.tabs[0]}</h2><p class="live-line" data-live-status>${i ? "Now 5/8 rooms lit · Stuffiest: Waiting Area, 1080 ppm" : "Şu an 5/8 oda aydınlık · En ağır hava: Bekleme Alanı, 1080 ppm"}</p>
 <button class="live-btn" type="button" data-live data-pause="${t.pause}" data-resume="${t.resume}"><i aria-hidden="true"></i><span>${t.pause}</span></button></div>
 <ul class="stats">${score(lang)}${kpi("stat-lit", "0/8", t.stats[0])}${kpi("stat-wait", VISITS.length, t.stats[1])}${kpi("stat-exam", 0, t.stats[2])}${kpi("stat-total", VISITS.length, t.stats[3])}</ul></div>
 <div class="bento">${command(lang, root)}
