@@ -2,7 +2,7 @@
 const root = document.querySelector(".pulse");
 const lang = document.documentElement.lang;
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const css = getComputedStyle(document.documentElement);
+const css = getComputedStyle(root);
 const color = (name) => css.getPropertyValue(name).trim();
 const C = { lamp: color("--lamp"), alert: color("--alert"), ok: color("--ok"), line: color("--line-strong"), dot: color("--text") };
 const FAST = 10; // gosterim gercek zamandan 10 kat hizli

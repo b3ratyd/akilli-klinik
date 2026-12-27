@@ -2,7 +2,8 @@
 import { stage } from "./plan.mjs";
 import { button, band, icon } from "./ui.mjs";
 import { assistant } from "./assistant.mjs";
-import { FLOORS, ROOMS, STAFF, STOCK, SHIPMENTS } from "../docs/assets/data.js";
+import { hygiene, journey } from "./clinic.mjs";
+import { STAFF, STOCK, SHIPMENTS } from "../docs/assets/data.js";
 
 const extra = {
   tr: {
@@ -10,8 +11,6 @@ const extra = {
     beats: [["Duvarların arkasını görün.", "Hangi oda dolu, hangisinin ışığı açık, hepsi önünüzde."], ["Sekiz oda, tek bakış.", "Bir odaya dokunun; sıcaklığı, ışığı ve havası o odanın kartında açılır."]],
     liveTitle: "Yazın, klinik yapsın.", liveLead: "Asistana “ışıkları kapat” deyin ve yandaki binaya bakın. Kat seçin, odaya dokunun, sürükleyip çevirin.",
     allOn: "Tüm ışıkları aç", allOff: "Tüm ışıkları kapat",
-    roomsTitle: "Odaya girmeden odayı bilin.", roomsLead: "Bir odayı seçin, panelde doğrudan onun ayarları açılır.",
-    lit: "Işık açık", dark: "Işık kapalı", stuffy: "Havalandırın",
     dayTitle: "Klinikte bir gün", dayLead: "Siz hastalarınızla ilgilenirken arka planda olanlar.", gauges: ["Dolu oda", "CO₂", "Aydınlatma"],
     day: [
       ["08:30", "Kapı açılır, bina uyanır", "Sabah açılışı ışıkları yakar, odaları 22 °C'ye getirir."],
@@ -37,8 +36,6 @@ const extra = {
     beats: [["See behind the walls.", "Which room is busy and where the lights are on, all in front of you."], ["Eight rooms in one glance.", "Tap a room and its temperature, light and air open on that room's card."]],
     liveTitle: "Type it and the clinic does it.", liveLead: "Tell the assistant “turn off the lights” and watch the building. Pick a floor, tap a room, drag to turn it.",
     allOn: "Turn all lights on", allOff: "Turn all lights off",
-    roomsTitle: "Know the room without entering it.", roomsLead: "Choose a room and the dashboard opens straight on its settings.",
-    lit: "Light on", dark: "Light off", stuffy: "Ventilate",
     dayTitle: "A day at the clinic", dayLead: "What happens in the background while you look after your patients.", gauges: ["Rooms in use", "CO₂", "Lighting"],
     day: [
       ["08:30", "Doors open, the building wakes", "The morning scene lights the rooms and brings them to 22 °C."],
@@ -63,30 +60,23 @@ const extra = {
 
 // Gunun anlari: [dakika, dolu oda, CO2, aydinlatma]
 const DAY = [[510, 0, 430, 60], [540, 2, 520, 75], [680, 7, 1080, 45], [760, 4, 720, 35], [910, 5, 690, 50], [1140, 0, 460, 0]];
-// Oda gorselleri: [kat, oda]
-const gallery = [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 3]];
 export const initials = (name) => name.split(" ").map((p) => p[0]).join("");
 
 export function home(lang, content, links) {
   const t = content.home, x = extra[lang], i = lang === "tr" ? 0 : 1;
   const hero = `${links.root}assets/hero`;
   const ship = SHIPMENTS[0], item = STOCK[ship[1]], low = STOCK.filter((s) => s[2] < s[3]);
-  const rooms = gallery.map(([f, r]) => {
-    const [on, , temp, , co2] = ROOMS[f][r];
-    return `<li><a href="${links.demo}?oda=${f}-${r}#${i ? "clinic" : "klinik"}"><img src="${links.root}assets/rooms/${f}-${r}.webp" alt="" width="960" height="640" loading="lazy"><span class="cap"><strong>${FLOORS[f].rooms[r][i]}</strong><span>${temp.toLocaleString(lang)} °C, ${co2.toLocaleString(lang)} ppm. ${co2 > 1000 ? x.stuffy : on ? x.lit : x.dark}</span></span></a></li>`;
-  });
   return `<section class="hero" data-seq="${links.root}assets/seq/"><div class="hero-pin">
 <picture><source media="(min-width: 768px)" srcset="${hero}.webp" width="1920" height="1080"><img src="${hero}-m.webp" alt="${x.heroAlt}" width="720" height="1080" fetchpriority="high"></picture>
 <canvas aria-hidden="true"></canvas>
 <div class="wrap"><div class="beat on"><h1>${t.h1}</h1><p>${t.lead}</p><div class="actions">${button(links.demo, t.demoBtn)}${button(links.contact, t.talkBtn, true)}</div></div>
 ${x.beats.map(([h, p]) => `<div class="beat"><p class="beat-title">${h}</p><p>${p}</p></div>`).join("")}</div></div></section>
 
-<section class="section live" aria-labelledby="live"><div class="wrap"><div class="head"><h2 id="live">${x.liveTitle}</h2><p class="muted">${x.liveLead}</p></div>
+${journey(lang, links)}
+
+<section class="section live clean" aria-labelledby="live"><div class="wrap"><div class="head"><h2 id="live">${x.liveTitle}</h2><p class="muted">${x.liveLead}</p></div>
 <div class="grid grid--12"><div class="col-8">${stage(lang, links.root, { lazy: true })}</div>
 <div class="col-4 live-side">${assistant(lang)}<p class="now" data-live-status></p><button class="btn btn--ghost" type="button" data-all data-on="${x.allOn}" data-off="${x.allOff}">${x.allOff}</button></div></div></div></section>
-
-<section class="section" aria-labelledby="rooms"><div class="wrap"><div class="head"><h2 id="rooms">${x.roomsTitle}</h2><p class="muted">${x.roomsLead}</p></div>
-<ul class="fan">${rooms.join("\n")}</ul></div></section>
 
 <section class="day" aria-labelledby="day" data-moments='${JSON.stringify(DAY)}'><div class="day-pin">
 <div class="skies" aria-hidden="true">${DAY.map((_, n) => `<picture class="sky"><source media="(min-width: 768px)" srcset="${links.root}assets/gun/d${n}.webp" width="1600" height="900"><img src="${links.root}assets/gun/m${n}.webp" alt="" width="720" height="1080" loading="lazy"></picture>`).join("")}</div>
@@ -96,7 +86,9 @@ ${x.beats.map(([h, p]) => `<div class="beat"><p class="beat-title">${h}</p><p>${
 <ul class="gauges" aria-hidden="true">${[[8, "/8"], [1400, " ppm"], [100, "%"]].map(([max, unit], n) => `<li data-gauge="${max}" data-unit="${unit}"><span>${x.gauges[n]}</span><strong></strong><i></i></li>`).join("")}</ul>
 <div class="day-line" aria-hidden="true"><i></i></div></div></div></section>
 
-<section class="section" aria-labelledby="ops"><div class="wrap"><div class="head"><h2 id="ops">${x.opsTitle}</h2></div>
+${hygiene(lang)}
+
+<section class="section clean" aria-labelledby="ops"><div class="wrap"><div class="head"><h2 id="ops">${x.opsTitle}</h2></div>
 <div class="grid grid--12"><div class="col-7 tile tile--photo"><img src="${links.root}assets/katlar.webp" alt="" width="1600" height="900" loading="lazy"><div class="glass"><h3>${x.team}</h3><p class="muted">${x.teamText}</p>
 <ul class="crew">${STAFF.slice(0, 5).map(([name, role, , shift]) => `<li><span class="face small initials" aria-hidden="true">${initials(name)}</span><strong>${name}</strong><span class="muted">${role[i]}</span><span class="shift">${shift}</span></li>`).join("")}</ul>
 ${button(`${links.demo}#${i ? "staff" : "personel"}`, x.teamBtn, true)}</div></div>
@@ -105,7 +97,7 @@ ${button(`${links.demo}#${i ? "staff" : "personel"}`, x.teamBtn, true)}</div></d
 <p class="muted">${x.shipText}</p><ul class="lows" aria-label="${x.low}">${low.map((s) => `<li><span>${s[0][i]}</span><strong>${s[2]} ${s[1][i]}</strong></li>`).join("")}</ul>
 ${button(`${links.demo}#${i ? "supplies" : "stok"}`, x.shipBtn, true)}</div></div></div></section>
 
-<section class="section" aria-labelledby="steps"><div class="wrap grid grid--12"><div class="col-5"><h2 id="steps">${t.stepsTitle}</h2>
+<section class="section clean clean--join" aria-labelledby="steps"><div class="wrap grid grid--12"><div class="col-5"><h2 id="steps">${t.stepsTitle}</h2>
 <ol class="steps">${t.steps.map(([h, p], n) => `<li><b aria-hidden="true">${n + 1}</b><div><h3>${h}</h3><p class="muted">${p}</p></div></li>`).join("")}</ol></div>
 <section class="col-7 faq" aria-labelledby="faq"><h2 id="faq">${x.faqTitle}</h2>
 ${x.faq.map(([q, a]) => `<details><summary>${q}</summary><p class="muted">${a}</p></details>`).join("")}</section></div></section>

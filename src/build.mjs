@@ -92,7 +92,7 @@ ${field("message", t.message, `<textarea ${attrs("message")} rows="4" placeholde
 <div class="field"><label class="check"><input type="checkbox" ${attrs("consent")}><span>${t.consent}</span></label><p class="error" id="consent-error"></p></div>
 <button class="btn" type="submit">${t.send}</button><p id="status" role="status"></p></form>
 </div></section>
-<section class="section more" aria-labelledby="more"><div class="wrap"><img src="${root}assets/giris.webp" alt="${t.photoAlt}" width="1400" height="1120" loading="lazy"><div><h2 id="more">${t.moreTitle}</h2><ul>${t.more.map(([k, h, p]) => `<li><a href="${to[k]}"><strong>${h}</strong><span>${p}</span></a></li>`).join("")}</ul></div></div></section>`;
+<section class="section more clean sheet" aria-labelledby="more"><div class="wrap"><img src="${root}assets/giris.webp" alt="${t.photoAlt}" width="1400" height="1120" loading="lazy"><div><h2 id="more">${t.moreTitle}</h2><ul>${t.more.map(([k, h, p]) => `<li><a href="${to[k]}"><strong>${h}</strong><span>${p}</span></a></li>`).join("")}</ul></div></div></section>`;
   },
   notFound(lang, root) {
     const t = content[lang].notFound;

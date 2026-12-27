@@ -40,7 +40,39 @@
 <div class="wrap"><div class="beat on"><h1>Tüm klinik tek ekranda.</h1><p>Işığı, havası, ekibi, randevusu ve ilaç stoğu. Nerede olursanız olun görür, tek dokunuşla değiştirirsiniz.</p><div class="actions"><a class="btn" href="./demo.html">Paneli dene</a><a class="btn btn--ghost" href="./iletisim.html">Görüşme iste</a></div></div>
 <div class="beat"><p class="beat-title">Duvarların arkasını görün.</p><p>Hangi oda dolu, hangisinin ışığı açık, hepsi önünüzde.</p></div><div class="beat"><p class="beat-title">Sekiz oda, tek bakış.</p><p>Bir odaya dokunun; sıcaklığı, ışığı ve havası o odanın kartında açılır.</p></div></div></div></section>
 
-<section class="section live" aria-labelledby="live"><div class="wrap"><div class="head"><h2 id="live">Yazın, klinik yapsın.</h2><p class="muted">Asistana “ışıkları kapat” deyin ve yandaki binaya bakın. Kat seçin, odaya dokunun, sürükleyip çevirin.</p></div>
+<section class="section clean sheet journey" aria-labelledby="journey"><div class="wrap"><div class="head"><h2 id="journey">Hasta içeri girer, bina hazırdır.</h2><p class="muted">Bir randevuyu baştan sona izleyin. Hasta yalnızca ilgiyi görür, gerisini klinik halleder.</p></div>
+<ol class="files"><li class="file" style="--n:0"><p class="file-tab"><time>09:00</time><strong>Karşılama</strong></p>
+<div class="file-body"><img src="./assets/rooms/0-0.webp" alt="Danışma ve Kayıt" width="960" height="640" loading="lazy">
+<div class="file-text"><h3>Adıyla karşılanır.</h3><p class="muted">Randevu danışma ekranında hazırdır. Hasta sıra numarası beklemez.</p>
+<div class="does"><h4>Bu sırada bina</h4><ul><li>Girişi algılar, ışığı açar</li><li>Danışmaya “hastanız geldi” der</li></ul></div>
+<dl><div><dt>Işık</dt><dd>%80</dd></div><div><dt>Sıcaklık</dt><dd>22,4 °C</dd></div><div><dt>Hava</dt><dd>640 ppm</dd></div></dl>
+<a href="./demo.html?oda=0-0#klinik">Odayı panelde aç<span class="sr">: Danışma ve Kayıt</span></a></div></div></li>
+<li class="file" style="--n:1"><p class="file-tab"><time>09:05</time><strong>Bekleme</strong></p>
+<div class="file-body"><img src="./assets/rooms/0-2.webp" alt="Bekleme Alanı" width="960" height="640" loading="lazy">
+<div class="file-text"><h3>Beklerken de rahat eder.</h3><p class="muted">Gün ışığı, temiz hava ve sessiz bir oda. Kalabalık artınca hava kendini toparlar.</p>
+<div class="does"><h4>Bu sırada bina</h4><ul><li>Karbondioksiti izler</li><li>1.000 ppm geçilince havalandırır</li></ul></div>
+<dl><div><dt>Işık</dt><dd>%70</dd></div><div><dt>Sıcaklık</dt><dd>23,2 °C</dd></div><div><dt>Hava</dt><dd>940 ppm</dd></div></dl>
+<a href="./demo.html?oda=0-2#klinik">Odayı panelde aç<span class="sr">: Bekleme Alanı</span></a></div></div></li>
+<li class="file" style="--n:2"><p class="file-tab"><time>09:15</time><strong>Ön değerlendirme</strong></p>
+<div class="file-body"><img src="./assets/rooms/1-3.webp" alt="Ön Değerlendirme ve EKG" width="960" height="640" loading="lazy">
+<div class="file-text"><h3>Ölçümler doktordan önce hazır.</h3><p class="muted">Tansiyon, nabız ve gerekirse EKG alınır; sonuç doktorun ekranına düşer.</p>
+<div class="does"><h4>Bu sırada bina</h4><ul><li>Hasta girince ışığı yakar</li><li>Odayı 22 °C'ye getirir</li></ul></div>
+<dl><div><dt>Işık</dt><dd>%60</dd></div><div><dt>Sıcaklık</dt><dd>21,0 °C</dd></div><div><dt>Hava</dt><dd>490 ppm</dd></div></dl>
+<a href="./demo.html?oda=1-3#klinik">Odayı panelde aç<span class="sr">: Ön Değerlendirme ve EKG</span></a></div></div></li>
+<li class="file" style="--n:3"><p class="file-tab"><time>09:30</time><strong>Muayene</strong></p>
+<div class="file-body"><img src="./assets/rooms/0-1.webp" alt="Muayene Odası 1" width="960" height="640" loading="lazy">
+<div class="file-text"><h3>Kapı kapanır, oda onundur.</h3><p class="muted">Doktor ekrana değil hastaya bakar. Muayene bitene kadar oda kimseye verilmez.</p>
+<div class="does"><h4>Bu sırada bina</h4><ul><li>Odayı dolu gösterir</li><li>Görüntü ve ses kaydı yapmaz</li></ul></div>
+<dl><div><dt>Işık</dt><dd>%90</dd></div><div><dt>Sıcaklık</dt><dd>22,1 °C</dd></div><div><dt>Hava</dt><dd>710 ppm</dd></div></dl>
+<a href="./demo.html?oda=0-1#klinik">Odayı panelde aç<span class="sr">: Muayene Odası 1</span></a></div></div></li>
+<li class="file" style="--n:4"><p class="file-tab"><time>09:50</time><strong>Aşı ve uğurlama</strong></p>
+<div class="file-body"><img src="./assets/rooms/1-0.webp" alt="Aşı, Pansuman ve Numune" width="960" height="640" loading="lazy">
+<div class="file-text"><h3>Kontrol günü belli, uğurlama hazır.</h3><p class="muted">Aşı yapılır, kontrol randevusu verilir. Oda bir sonraki hasta için hemen hazırlanır.</p>
+<div class="does"><h4>Bu sırada bina</h4><ul><li>Kullanılan aşıyı stoktan düşer</li><li>Odayı temizlik listesine ekler</li></ul></div>
+<dl><div><dt>Işık</dt><dd>%85</dd></div><div><dt>Sıcaklık</dt><dd>22,0 °C</dd></div><div><dt>Hava</dt><dd>690 ppm</dd></div></dl>
+<a href="./demo.html?oda=1-0#klinik">Odayı panelde aç<span class="sr">: Aşı, Pansuman ve Numune</span></a></div></div></li></ol></div></section>
+
+<section class="section live clean" aria-labelledby="live"><div class="wrap"><div class="head"><h2 id="live">Yazın, klinik yapsın.</h2><p class="muted">Asistana “ışıkları kapat” deyin ve yandaki binaya bakın. Kat seçin, odaya dokunun, sürükleyip çevirin.</p></div>
 <div class="grid grid--12"><div class="col-8"><div class="stage" data-names='[["Danışma ve Kayıt","Muayene Odası 1","Bekleme Alanı","Muayene Odası 2"],["Aşı, Pansuman ve Numune","Doktor Görüşme Odası","Personel Odası","Ön Değerlendirme ve EKG"]]'>
 <div class="floors seg" role="group" aria-label="Kat seçimi"><button type="button" data-floor="-1" aria-pressed="true">Tüm bina</button><button type="button" data-floor="0" aria-pressed="false">Zemin</button><button type="button" data-floor="1" aria-pressed="false">1. Kat</button></div>
 <div class="canvas" role="img" aria-label="İki katlı akıllı klinik binasının üç boyutlu modeli"><img src="./assets/poster.webp" alt="" width="960" height="720" loading="lazy"></div>
@@ -53,14 +85,6 @@
 <p class="reply" role="status"></p></div>
 <ul class="tips" aria-live="polite"></ul></div><p class="now" data-live-status></p><button class="btn btn--ghost" type="button" data-all data-on="Tüm ışıkları aç" data-off="Tüm ışıkları kapat">Tüm ışıkları kapat</button></div></div></div></section>
 
-<section class="section" aria-labelledby="rooms"><div class="wrap"><div class="head"><h2 id="rooms">Odaya girmeden odayı bilin.</h2><p class="muted">Bir odayı seçin, panelde doğrudan onun ayarları açılır.</p></div>
-<ul class="fan"><li><a href="./demo.html?oda=0-0#klinik"><img src="./assets/rooms/0-0.webp" alt="" width="960" height="640" loading="lazy"><span class="cap"><strong>Danışma ve Kayıt</strong><span>22,4 °C, 640 ppm. Işık açık</span></span></a></li>
-<li><a href="./demo.html?oda=0-1#klinik"><img src="./assets/rooms/0-1.webp" alt="" width="960" height="640" loading="lazy"><span class="cap"><strong>Muayene Odası 1</strong><span>22,1 °C, 710 ppm. Işık açık</span></span></a></li>
-<li><a href="./demo.html?oda=0-2#klinik"><img src="./assets/rooms/0-2.webp" alt="" width="960" height="640" loading="lazy"><span class="cap"><strong>Bekleme Alanı</strong><span>23,2 °C, 1.080 ppm. Havalandırın</span></span></a></li>
-<li><a href="./demo.html?oda=1-0#klinik"><img src="./assets/rooms/1-0.webp" alt="" width="960" height="640" loading="lazy"><span class="cap"><strong>Aşı, Pansuman ve Numune</strong><span>22 °C, 690 ppm. Işık açık</span></span></a></li>
-<li><a href="./demo.html?oda=1-1#klinik"><img src="./assets/rooms/1-1.webp" alt="" width="960" height="640" loading="lazy"><span class="cap"><strong>Doktor Görüşme Odası</strong><span>21,6 °C, 560 ppm. Işık kapalı</span></span></a></li>
-<li><a href="./demo.html?oda=1-3#klinik"><img src="./assets/rooms/1-3.webp" alt="" width="960" height="640" loading="lazy"><span class="cap"><strong>Ön Değerlendirme ve EKG</strong><span>21 °C, 490 ppm. Işık kapalı</span></span></a></li></ul></div></section>
-
 <section class="day" aria-labelledby="day" data-moments='[[510,0,430,60],[540,2,520,75],[680,7,1080,45],[760,4,720,35],[910,5,690,50],[1140,0,460,0]]'><div class="day-pin">
 <div class="skies" aria-hidden="true"><picture class="sky"><source media="(min-width: 768px)" srcset="./assets/gun/d0.webp" width="1600" height="900"><img src="./assets/gun/m0.webp" alt="" width="720" height="1080" loading="lazy"></picture><picture class="sky"><source media="(min-width: 768px)" srcset="./assets/gun/d1.webp" width="1600" height="900"><img src="./assets/gun/m1.webp" alt="" width="720" height="1080" loading="lazy"></picture><picture class="sky"><source media="(min-width: 768px)" srcset="./assets/gun/d2.webp" width="1600" height="900"><img src="./assets/gun/m2.webp" alt="" width="720" height="1080" loading="lazy"></picture><picture class="sky"><source media="(min-width: 768px)" srcset="./assets/gun/d3.webp" width="1600" height="900"><img src="./assets/gun/m3.webp" alt="" width="720" height="1080" loading="lazy"></picture><picture class="sky"><source media="(min-width: 768px)" srcset="./assets/gun/d4.webp" width="1600" height="900"><img src="./assets/gun/m4.webp" alt="" width="720" height="1080" loading="lazy"></picture><picture class="sky"><source media="(min-width: 768px)" srcset="./assets/gun/d5.webp" width="1600" height="900"><img src="./assets/gun/m5.webp" alt="" width="720" height="1080" loading="lazy"></picture></div>
 <div class="wrap"><div class="day-head"><h2 id="day">Klinikte bir gün</h2><p>Siz hastalarınızla ilgilenirken arka planda olanlar.</p></div>
@@ -69,7 +93,18 @@
 <ul class="gauges" aria-hidden="true"><li data-gauge="8" data-unit="/8"><span>Dolu oda</span><strong></strong><i></i></li><li data-gauge="1400" data-unit=" ppm"><span>CO₂</span><strong></strong><i></i></li><li data-gauge="100" data-unit="%"><span>Aydınlatma</span><strong></strong><i></i></li></ul>
 <div class="day-line" aria-hidden="true"><i></i></div></div></div></section>
 
-<section class="section" aria-labelledby="ops"><div class="wrap"><div class="head"><h2 id="ops">Işıkla bitmiyor. Ekip ve stok da burada.</h2></div>
+<section class="section clean sheet hygiene" aria-labelledby="hygiene"><div class="wrap"><div class="head"><h2 id="hygiene">Temiz, güvenli ve kayıt altında.</h2><p class="muted">Hastanın sormadan güvenmek istediği her şey, sizin ekranınızda da açıkça yazar.</p></div>
+<div class="grid grid--12">
+<div class="col-7 tile care cold"><div><h3>Aşı dolabı</h3><p class="readout">4,2 <small>°C</small></p></div>
+<div class="cold-chart" role="img" aria-label="Aşı dolabının son 24 saatteki sıcaklığı 3,8 ile 5,6 °C arasında; güvenli aralık 2 ile 8 °C."><svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true"><rect y="25" width="600" height="150"/><path d="M0 120 C13.05 120 13.05 122.5 26.1 122.5 C39.150000000000006 122.5 39.150000000000006 117.5 52.2 117.5 C65.25 117.5 65.25 120 78.3 120 C91.3 120 91.3 125 104.3 125 C117.35 125 117.35 127.5 130.4 127.5 C143.45 127.5 143.45 130 156.5 130 C169.55 130 169.55 125 182.6 125 C195.64999999999998 125 195.64999999999998 122.5 208.7 122.5 C221.75 122.5 221.75 120 234.8 120 C247.85 120 247.85 122.5 260.9 122.5 C273.95 122.5 273.95 117.5 287 117.5 C300 117.5 300 97.5 313 97.5 C326.05 97.5 326.05 85 339.1 85 C352.15 85 352.15 102.5 365.2 102.5 C378.25 102.5 378.25 115 391.3 115 C404.35 115 404.35 120 417.4 120 C430.45 120 430.45 122.5 443.5 122.5 C456.55 122.5 456.55 117.5 469.6 117.5 C482.65 117.5 482.65 112.5 495.7 112.5 C508.70000000000005 112.5 508.70000000000005 117.5 521.7 117.5 C534.75 117.5 534.75 122.5 547.8 122.5 C560.8499999999999 122.5 560.8499999999999 120 573.9 120 C586.95 120 586.95 120 600 120"/></svg>
+<span style="top:12.5%">8 °C</span><span style="top:87.5%">2 °C</span><b style="left:56.51666666666667%;top:42.5%">Kapak açıldı</b></div>
+<p class="cold-ends"><span>24 saat önce</span><span>Şimdi</span></p><p class="muted">Son 24 saat boyunca 2–8 °C aralığında kaldı. Aralık dışına çıkarsa size ve hemşireye bildirim gider.</p></div>
+<div class="col-5 tile care"><h3>Son temizlik</h3><ul class="cleaned"><li><time>10:05</time><strong>Muayene Odası 1</strong><span class="yes">Hazır</span></li><li><time>10:20</time><strong>Aşı, Pansuman ve Numune</strong><span class="yes">Hazır</span></li><li><time>10:30</time><strong>Bekleme Alanı</strong><span class="yes">Hazır</span></li><li><time>10:40</time><strong>Muayene Odası 2</strong><span class="">Temizleniyor</span></li></ul><p class="muted">Muayene bittiğinde oda listeye düşer, tamamlanınca saati yazılır.</p></div>
+<div class="col-5 tile care"><h3>Hava kalitesi</h3><p class="readout">640 <small>ppm, temiz</small></p><div class="air" aria-hidden="true"><i style="left:45.714285714285715%"></i></div><p class="muted">Sınır 1.000 ppm. Aşılınca havalandırma kendiliğinden açılır.</p></div>
+<div class="col-7 tile care private"><div><h3>Muayene odasında kamera yok.</h3><p>Doluluk, hareket sensöründen anlaşılır.</p></div><ul><li>Hasta dosyasını yalnızca doktoru görür</li><li>Danışma yalnızca randevuyu görür</li><li>Her açılış kayda geçer</li></ul></div>
+</div><p class="note">Değerler temsilidir.</p></div></section>
+
+<section class="section clean" aria-labelledby="ops"><div class="wrap"><div class="head"><h2 id="ops">Işıkla bitmiyor. Ekip ve stok da burada.</h2></div>
 <div class="grid grid--12"><div class="col-7 tile tile--photo"><img src="./assets/katlar.webp" alt="" width="1600" height="900" loading="lazy"><div class="glass"><h3>Bugünkü ekip</h3><p class="muted">Resepsiyondan temizliğe herkesin vardiyası, görevi ve maaşı tek listede.</p>
 <ul class="crew"><li><span class="face small initials" aria-hidden="true">HG</span><strong>Hatice Güneş</strong><span class="muted">Temizlik görevlisi</span><span class="shift">07:00–15:00</span></li><li><span class="face small initials" aria-hidden="true">OK</span><strong>Osman Kaya</strong><span class="muted">Temizlik görevlisi</span><span class="shift">12:00–20:00</span></li><li><span class="face small initials" aria-hidden="true">DŞ</span><strong>Derya Şahin</strong><span class="muted">Resepsiyon</span><span class="shift">08:30–17:30</span></li><li><span class="face small initials" aria-hidden="true">BÇ</span><strong>Burak Çelik</strong><span class="muted">Hemşire</span><span class="shift">09:00–18:00</span></li><li><span class="face small initials" aria-hidden="true">GA</span><strong>Gül Arslan</strong><span class="muted">Hemşire, numune alma</span><span class="shift">09:00–18:00</span></li></ul>
 <a class="btn btn--ghost" href="./demo.html#personel">Personeli aç</a></div></div>
@@ -78,7 +113,7 @@
 <p class="muted">Sipariş, yol ve teslim adımlarını izleyin. Biten ürünü sistem haber verir.</p><ul class="lows" aria-label="Alt sınırın altında"><li><span>Grip aşısı</span><strong>14 doz</strong></li><li><span>Serum fizyolojik</span><strong>9 şişe</strong></li><li><span>Nitril eldiven</span><strong>6 kutu</strong></li></ul>
 <a class="btn btn--ghost" href="./demo.html#stok">Stoğu aç</a></div></div></div></section>
 
-<section class="section" aria-labelledby="steps"><div class="wrap grid grid--12"><div class="col-5"><h2 id="steps">Nasıl çalışır?</h2>
+<section class="section clean clean--join" aria-labelledby="steps"><div class="wrap grid grid--12"><div class="col-5"><h2 id="steps">Nasıl çalışır?</h2>
 <ol class="steps"><li><b aria-hidden="true">1</b><div><h3>Keşif</h3><p class="muted">Kliniğinizin odalarını ve cihazlarını birlikte listeleriz.</p></div></li><li><b aria-hidden="true">2</b><div><h3>Kurulum</h3><p class="muted">Akıllı anahtar ve sensörler mevcut tesisata bağlanır.</p></div></li><li><b aria-hidden="true">3</b><div><h3>Yönetim</h3><p class="muted">Telefonunuzdan veya bilgisayarınızdan giriş yapıp kontrol edersiniz.</p></div></li></ol></div>
 <section class="col-7 faq" aria-labelledby="faq"><h2 id="faq">Sık sorulanlar</h2>
 <details><summary>Tesisatı yenilemem gerekir mi?</summary><p class="muted">Hayır. Akıllı anahtar ve sensörler çoğu mevcut tesisata eklenebilecek şekilde tasarlanmıştır; keşifte birlikte bakarız.</p></details><details><summary>İnternet kesilirse ne olur?</summary><p class="muted">Duvardaki anahtarlar çalışmaya devam eder. Uzaktan kontrol bağlantı gelince geri döner.</p></details><details><summary>Telefondan kullanabilir miyim?</summary><p class="muted">Evet. Panel telefon, tablet ve bilgisayar tarayıcısında çalışacak şekilde tasarlandı.</p></details><details><summary>Personelim de girebilir mi?</summary><p class="muted">Evet. Maaş ve finans yalnızca size açıktır; görevli kendi işini görür.</p></details></section></div></section>

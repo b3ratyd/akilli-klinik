@@ -71,10 +71,10 @@ ${Object.entries(ROOMS).map(([room, shape]) => `<div data-lit="${room}" style="c
 <div class="ping" role="status"><span>${t.phone}</span><p></p></div></div>
 <ol class="chain">${t.chain.map((c, n) => `<li><span class="muted">${c}</span><strong>${t.scenes[0].steps[n]}</strong></li>`).join("")}</ol></div></section>
 
-<section class="section" aria-labelledby="table"><div class="wrap"><div class="pulse-head"><div><h2 id="table">${t.tableTitle}</h2><p class="muted">${t.tableLead}</p></div><button class="btn btn--ghost" type="button" id="pulse-pause" data-stop="${t.stop}" data-go="${t.go}">${t.stop}</button></div>
+<section class="section clean sheet" aria-labelledby="table"><div class="wrap"><div class="pulse-head"><div><h2 id="table">${t.tableTitle}</h2><p class="muted">${t.tableLead}</p></div><button class="btn btn--ghost" type="button" id="pulse-pause" data-stop="${t.stop}" data-go="${t.go}">${t.stop}</button></div>
 <ul class="pulse">${t.rows.map(([name, what, often, action], n) => { const s = { ...SENSORS[n], name, action, words: t.words[n], unit: SENSORS[n].unit || t.pieces }; const first = s.words ? s.words[0] : s.base.toLocaleString(lang, { minimumFractionDigits: s.digits }) + " " + s.unit; return `<li data-pulse='${JSON.stringify(s)}'><div class="p-name"><h3>${name}</h3><span>${what}</span></div><canvas aria-hidden="true"></canvas><p class="p-now"><span class="sr">${t.now}: </span><strong>${first}</strong><span>${often}</span></p><p class="p-act"><span>${t.past}</span><strong>${action}</strong></p><button class="btn btn--ghost" type="button" aria-label="${name} ${t.tryLabel}">${t.tryIt}</button></li>`; }).join("")}</ul>
 <p class="sr" id="pulse-say" role="status"></p><p class="muted note">${t.tableNote}</p></div></section>
 
-<section class="section" aria-labelledby="safe"><div class="wrap grid grid--12"><h2 id="safe" class="col-5">${t.safeTitle}</h2><dl class="col-7 safe">${t.safe.map(([h, p]) => `<div><dt>${h}</dt><dd>${p}</dd></div>`).join("")}</dl></div></section>
+<section class="section clean clean--join" aria-labelledby="safe"><div class="wrap grid grid--12"><h2 id="safe" class="col-5">${t.safeTitle}</h2><dl class="col-7 safe">${t.safe.map(([h, p]) => `<div><dt>${h}</dt><dd>${p}</dd></div>`).join("")}</dl></div></section>
 ${band(root, t.bandTitle, t.bandText, button(links.demo, t.demo) + button(links.contact, t.talk, true))}`;
 }

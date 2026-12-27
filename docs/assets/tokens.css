@@ -80,6 +80,32 @@
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
 
+/* Aydinlik klinik bolumleri: ayni degiskenler, gunduz karsiliklariyla. Beyaz duvar, adacayi yesili, koyu cam yesili vurgu */
+.clean {
+  color-scheme: light;
+  --bg: #f5f8f4;
+  --bg-deep: #ffffff;
+  --surface: #ffffff;
+  --sage: #e1ebe2;
+  --glass: rgb(255 255 255 / .94);
+  --glass-strong: #ffffff;
+  --well: rgb(28 102 80 / .07);
+  --well-hover: rgb(28 102 80 / .15);
+  --line: rgb(22 50 40 / .16);
+  --line-strong: #6d8178;
+  --text: #15241d;
+  --muted: #4a5c53;
+  --lamp: #1c6650;
+  --lamp-hover: #14503e;
+  --on-lamp: #ffffff;
+  --lamp-soft: rgb(28 102 80 / .12);
+  --ok: #1b7148;
+  --alert: #ad3620;
+  --alert-soft: rgb(173 54 32 / .09);
+  --shadow: 0 24px 60px rgb(22 50 40 / .14);
+  --shadow-lamp: 0 8px 24px rgb(28 102 80 / .25);
+}
+
 @media (min-width: 1024px) {
   :root {
     --h1: 640 4.75rem/.98 var(--font);
