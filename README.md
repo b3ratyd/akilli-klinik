@@ -7,10 +7,10 @@ Web Tasarımının Temelleri final projesi.
 HTML, CSS, JavaScript ve [Three.js](https://threejs.org) (MIT, `docs/assets/vendor/LICENSE`). Yazı tipi: [Mona Sans](https://github.com/github/mona-sans) (SIL OFL 1.1, `docs/assets/fonts/OFL.txt`), siteyle birlikte sunulur; dış CDN kullanılmaz.
 
 ## Sayfalar (TR ve EN)
-- **Ana Sayfa:** kaydırdıkça katlarına ayrılan bina, dosya kartlarıyla hastanın yolculuğu, asistan ve canlı 3D model, kaydırdıkça saat ve gökyüzü değişen “Klinikte bir gün”, hijyen ve güven, ekip ve sevkiyat
-- **Akıllı Sistemler:** seçilen olaya (hasta girişi, kalabalık, ısınan aşı dolabı, kapanış) binanın tepkisi, sensörlerin sıklığını ve sınırını gösteren canlı ölçüm şeridi
-- **Yönetim Paneli:** genel bakış (canlı bina haritası, bina puanı ve otomatik pilot), oda yönetimi, doktorlar, personel ve temizlik görevleri, hastalar, muayeneler, sevkiyat ve stok, finans, otomasyon
-- **İletişim:** form doldukça binada odaların aydınlandığı görüşme talebi formu
+- **Ana Sayfa:** kaydırdıkça katlarına ayrılan bina, dosya kartlarıyla hastanın yolculuğu, asistan ve canlı 3D model (ışık, sıcaklık ve durum soruları yazıyla yanıtlanır), kaydırdıkça saat ve gökyüzü değişen “Klinikte bir gün”, bina kesitinde temizlik, hava, soğuk zincir ve gizlilik katmanlarını canlı gösteren güven bölümü, ekip ve sevkiyat
+- **Akıllı Sistemler:** seçilen olaya (hasta girişi, kalabalık, ısınan aşı dolabı, kapanış) binanın tepkisi, sekiz odanın her birinde canlı ölçüm (olay istenen odada başlatılabilir), sensörlerin sıklığını ve sınırını gösteren canlı ölçüm şeridi
+- **Yönetim Paneli:** genel bakış (canlı bina haritası, bina puanı ve otomatik pilot), oda yönetimi, doktorların günlük akışı, personelin kat planındaki yeri, hasta monitörü, muayene akışı, stok öngörüsü ve teslimat yolu, para akışı ve ayar denemesi, otomasyon kural devresi
+- **İletişim:** yanıtlara göre binanın çizildiği görüşme talebi formu (oda sayısı katları, klinik adı tabelayı değiştirir)
 - Özel **404**
 
 ## Görseller
@@ -24,7 +24,7 @@ Dış cephe görsellerindeki ağaç, çalı, çim ve gökyüzü [Poly Haven](htt
 - [MakeHuman](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) CC0 varlık paketi: kişi modelleri, kıyafet ve saçlar (duruş ve renkler bu projede verildi)
 
 ## Kullanılan yapay zekâ araçları
-Claude Code; arayüz denetimi için `no-ui-slop`, `accessibility-review`, `design-critique`, `ux-copy` ve [impeccable](https://github.com/pbakaus/impeccable) (Apache 2.0) skill'leri (WCAG 2.1 AA: kontrast, klavye odağı, etiketler, dokunma alanı).
+Claude Code; tasarım için `frontend-design`; arayüz denetimi için `no-ui-slop`, `accessibility-review`, `design-critique`, `ux-copy` ve [impeccable](https://github.com/pbakaus/impeccable) (Apache 2.0) skill'leri (WCAG 2.1 AA: kontrast, klavye odağı, etiketler, dokunma alanı).
 
 ## Canlı adres
 https://b3ratyd.github.io/akilli-klinik/
