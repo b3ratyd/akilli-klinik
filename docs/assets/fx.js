@@ -126,6 +126,15 @@ if (day && moving) {
   near.observe(day);
 }
 
+// Yolculuk fotograflari ilk etkilesimden sonra tek tek acilir: hepsi ayni karede acilip kaydirmayi durdurmasin
+if (moving) firstTouch(async () => {
+  for (const img of document.querySelectorAll(".file img")) {
+    img.loading = "eager";
+    await img.decode().catch(() => {});
+    await new Promise((next) => setTimeout(next, 60));
+  }
+});
+
 // Ust menu, sayfa kayinca yogunlasir
 const header = document.querySelector(".header");
 const thick = () => header.classList.toggle("stuck", scrollY > 24);
