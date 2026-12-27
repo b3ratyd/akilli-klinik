@@ -40,9 +40,9 @@
   --scale-light: linear-gradient(90deg, #3a3142, #ffc27a);
   --scale-heat: linear-gradient(90deg, #3a93e3, #37d9c0, #6be337, #e3cf37, #e34a37);
   --area: linear-gradient(rgb(255 194 122 / .45), rgb(255 194 122 / 0));
-  --veil-side: linear-gradient(90deg, rgb(16 12 20 / .88) 8%, rgb(16 12 20 / .5) 36%, rgb(16 12 20 / 0) 58%);
+  --veil-side: linear-gradient(90deg, rgb(16 12 20 / .92) 10%, rgb(16 12 20 / .78) 34%, rgb(16 12 20 / 0) 64%), linear-gradient(rgb(16 12 20 / 0) 60%, rgb(16 12 20 / .55));
   --veil-up: linear-gradient(rgb(16 12 20 / 0) 34%, rgb(16 12 20 / .94) 68%);
-  --veil-day: linear-gradient(90deg, rgb(16 12 20 / .82) 6%, rgb(16 12 20 / .42) 40%, rgb(16 12 20 / 0) 62%), linear-gradient(rgb(16 12 20 / 0) 45%, rgb(16 12 20 / .7));
+  --veil-day: linear-gradient(90deg, rgb(16 12 20 / .92) 8%, rgb(16 12 20 / .74) 32%, rgb(16 12 20 / 0) 60%), linear-gradient(rgb(16 12 20 / 0) 45%, rgb(16 12 20 / .7));
   --veil-lab: radial-gradient(closest-side, rgb(16 12 20 / 0) 62%, rgb(16 12 20 / 1) 100%);
   --veil-card: linear-gradient(rgb(16 12 20 / 0) 40%, rgb(16 12 20 / .9));
   --veil-thumb: linear-gradient(rgb(16 12 20 / .1), rgb(16 12 20 / .92) 72%);

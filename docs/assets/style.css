@@ -50,8 +50,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Ust menu */
 .header { position: fixed; inset: 0 0 auto; z-index: 20; padding: var(--s1); }
-.header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; min-height: 56px; width: 100%; max-width: var(--content); padding: 0 var(--s1); border: 1px solid transparent; border-radius: var(--r3); transition: background .3s, border-color .3s; }
-.header.stuck .wrap, .header .wrap:has(.nav.open), .page-demo .header .wrap, .page-contact .header .wrap { background: var(--bar-bg); border-color: var(--line); }
+.header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; min-height: 56px; width: 100%; max-width: var(--content); padding: 0 var(--s1); border: 1px solid var(--line); border-radius: var(--r3); background: var(--bar-bg); }
 .logo { display: flex; align-items: center; gap: 10px; min-height: 48px; color: var(--text); font: var(--h3); font-stretch: var(--wide); text-decoration: none; }
 .logo .frame { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; }
 .logo .pane { fill: var(--line-strong); }
@@ -628,7 +627,7 @@ dialog p { margin-block: var(--s2); font: var(--label); }
   .tile--photo > img { object-position: 82% 50%; }
   .rule { grid-template-columns: 4fr 8fr; align-items: center; padding: var(--s4); }
   .cta { min-height: 760px; }
-  .cta::before { background: var(--veil-up); }
+  .cta::before { background: var(--veil-side); }
   .contact { padding-block: 136px var(--s3); }
   .contact figure img { aspect-ratio: 5 / 4; }
   .contact .wrap { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s5); align-items: start; }
