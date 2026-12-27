@@ -13,7 +13,9 @@ const WORDS = {
     fine: "Her şey yolunda. Şu an yapılacak bir şey yok.",
     on: (n) => `${n}: ışık açıldı.`, off: (n) => `${n}: ışık kapatıldı.`, vent: (n) => `${n}: havalandırma başladı.`,
     temp: (n, v) => `${n}: hedef sıcaklık ${v} °C.`, locked: "Giriş kapısı kilitlendi.", opened: "Giriş kapısı açıldı.",
-    cost: (h, l) => `Bu ayki ısıtma ${h}, aydınlatma ${l}.`, all: "Tüm odalar",
+    cost: (h, l) => `Bu ayki ısıtma ${h}, aydınlatma ${l}.`, all: "Tüm odalar", dim: (n, v) => `${n}: ışık %${v} parlaklıkta.`, closed: "Klinik kapandı: ışıklar söndü, ısıtma 18 °C, giriş kilitli.", ready: "Klinik açıldı: ışıklar yandı, hedef 22 °C, giriş açık.",
+    room: (n, t, c, on) => `${n}: ${t} °C, ${c} ppm, ışık ${on ? "açık" : "kapalı"}.`, sum: (t, c, lit) => `Ortalama ${t} °C, ${c} ppm. ${lit}/8 odada ışık açık.`, busy: (n, list) => (n ? `${n} oda dolu: ${list}.` : "Şu an dolu oda yok."),
+    help: "Işık, sıcaklık, hava, kapı, temizlik ve sipariş işlerini yaparım. Örnek: “Muayene Odası 1 ışığını %40 yap”.",
     unknown: "Bunu anlayamadım. Örnek: “ışıkları kapat” ya da “sıcaklığı 21 yap”.",
     status: (lit, n, co2) => `Şu an ${lit}/8 oda aydınlık · En ağır hava: ${n}, ${co2} ppm`,
   },
@@ -27,7 +29,9 @@ const WORDS = {
     fine: "All good. Nothing needs your attention.",
     on: (n) => `${n}: lights on.`, off: (n) => `${n}: lights off.`, vent: (n) => `${n}: ventilating.`,
     temp: (n, v) => `${n}: target temperature ${v} °C.`, locked: "Entrance locked.", opened: "Entrance unlocked.",
-    cost: (h, l) => `This month: heating ${h}, lighting ${l}.`, all: "All rooms",
+    cost: (h, l) => `This month: heating ${h}, lighting ${l}.`, all: "All rooms", dim: (n, v) => `${n}: lights at ${v}%.`, closed: "Clinic closed: lights off, heating at 18 °C, entrance locked.", ready: "Clinic open: lights on, target 22 °C, entrance unlocked.",
+    room: (n, t, c, on) => `${n}: ${t} °C, ${c} ppm, light ${on ? "on" : "off"}.`, sum: (t, c, lit) => `Average ${t} °C, ${c} ppm. Lights on in ${lit}/8 rooms.`, busy: (n, list) => (n ? `In use: ${list}.` : "No room is in use right now."),
+    help: "I can handle lights, temperature, air, the door, cleaning and orders. Try “set Examination Room 1 lights to 40%”.",
     unknown: "I didn't get that. Try “turn off the lights” or “set temperature to 21”.",
     status: (lit, n, co2) => `Now ${lit}/8 rooms lit · Stuffiest: ${n}, ${co2} ppm`,
   },
@@ -86,7 +90,9 @@ export function initAssistant({ state, lang, used, money, refresh, setDoor, ops 
     if (!named.length) named = rooms().filter((x) => names(x).some((n) => n.split(/[^a-z0-9]+/).some((part) => part.length > 2 && !["and", "area"].includes(part) && new RegExp("\\b" + part).test(c))));
     const target = named.length ? named : rooms();
     const who = named.length ? named.map((x) => x.name).join(", ") : w.all;
-    const degree = Number(c.match(/\b(1[7-9]|2[0-8])\b/)?.[1]);
+    const lamp = /isik|isig|lamba|parlak|light|bright/.test(c), mean = (key) => target.reduce((n, x) => n + x.room[key], 0) / target.length;
+    const share = lamp && Number(c.match(/(?:%|yuzde )\s*(\d{1,3})|\b(\d{1,3})\s*(?:%|percent)/)?.slice(1).find(Boolean));
+    const degree = !share && Number(c.match(/\b(1[7-9]|2[0-8])\b/)?.[1]);
     if (/teslim al|receive/.test(c)) { const n = ops.receiveAll(); return n ? w.received(n) : w.noShip; }
     if (/siparis|order/.test(c)) { const items = ops.find(c); if (!items.length) return w.noLow; ops.order(items); return w.ordered(items.map((s) => s.name).join(", ")); }
     if (/temizl|temizle|clean/.test(c)) {
@@ -95,11 +101,19 @@ export function initAssistant({ state, lang, used, money, refresh, setDoor, ops 
       const who = list.map((x) => ops.clean(x.f, x.r));
       return w.cleaning(list.map((x) => x.name).join(", "), who.find(Boolean));
     }
-    if (/kilit|lock|kapi/.test(c)) { const open = /kilidi ac|unlock|kapiyi ac/.test(c); setDoor(open); return open ? w.opened : w.locked; }
+    if (/klinig?i? kapat|gunu bitir|kapanis|close the clinic|closing/.test(c)) { rooms().forEach((x) => { x.room.on = false; x.room.target = 18; }); setDoor(false); return w.closed; }
+    if (/klinig?i? ac|gunu basla|sabah acilis|open the clinic|morning/.test(c)) { rooms().forEach((x) => { x.room.on = true; x.room.target = 22; }); setDoor(true); return w.ready; }
+    if (/kilit|lock|kapi(?!at|al)|door/.test(c)) { const open = /kilidi ac|unlock|kapi(yi|si|sini)? ac|open/.test(c); setDoor(open); return open ? w.opened : w.locked; }
     if (/gider|tasarruf|maliyet|cost|expense/.test(c)) return w.cost(money(sum("heat")), money(sum("light")));
+    if (/dolu|bos oda|\bbusy\b|in use|occupied/.test(c)) { const list = rooms().filter((x) => used(x.f, x.r)); return w.busy(list.length, list.map((x) => x.name).join(", ")); }
+    if (share) { const v = Math.min(Math.max(Math.round(share / 5) * 5, 10), 100); target.forEach((x) => { x.room.on = true; x.room.level = v; }); return w.dim(who, v); }
     if (degree) { target.forEach((x) => (x.room.target = degree)); return w.temp(who, degree); }
-    if (/havalandir|ventilat/.test(c)) { target.forEach((x) => (x.room.vent = 6)); return w.vent(who); }
-    if (/isik|isig|lamba|light/.test(c)) {
+    const step = /serin|sogut|sicak oldu|cok sicak|cooler|cool down|too hot/.test(c) ? -1 : /isit|usu|soguk oldu|cok soguk|warmer|warm up|too cold/.test(c) ? 1 : 0;
+    if (step) { const v = Math.min(Math.max(Math.round(mean("target")) + step, 17), 28); target.forEach((x) => (x.room.target = v)); return w.temp(who, v); }
+    if (/havalandir|havayi|ventilat|fresh air/.test(c)) { target.forEach((x) => (x.room.vent = 6)); return w.vent(who); }
+    if (/kac|nasil|durum|nedir|how|what|status/.test(c) && !/yapabil|can you/.test(c)) { const t = mean("temp").toLocaleString(lang, { maximumFractionDigits: 1 }), a = Math.round(mean("co2")).toLocaleString(lang); return named.length === 1 ? w.room(who, t, a, named[0].room.on) : w.sum(t, a, rooms().filter((x) => x.room.on).length); }
+    if (/merhaba|selam|yardim|yapabil|hello|\bhi\b|help|can you/.test(c)) return w.help;
+    if (lamp) {
       const off = /kapat|sondur|\boff\b/.test(c);
       if (!off && !/\bac\b|yak|\bon\b/.test(c)) return w.unknown;
       target.forEach((x) => (x.room.on = !off));
