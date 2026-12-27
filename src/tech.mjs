@@ -4,6 +4,16 @@ import { button, band } from "./ui.mjs";
 // Isigi ayri acilip kapanan bolgeler (gorseldeki kirpma, %)
 const ROOMS = { "1-0": "27 10,50 10,50 30.6,25.5 30.6", "1-1": "50 10,72.5 10,74.5 30.6,50 30.6", "1-2": "25.5 30.6,50 30.6,50 56.4,23.4 56.4", "1-3": "50 30.6,74.5 30.6,76.6 56.4,50 56.4", "0-x": "28 56.4,72 56.4,72.5 61.4,27.5 61.4", "0-2": "27.5 61.4,50 61.4,50 96,22 96", "0-3": "50 61.4,72.5 61.4,78 96,50 96" };
 
+// Olcum seridi: her sensorun olagan degeri, siniri ve olay aninda ciktigi deger
+const SENSORS = [
+  { base: 22, sway: .25, peak: 25.4, limit: 24, min: 20.5, max: 26.5, digits: 1, unit: "°C", every: 30 },
+  { base: 640, sway: 28, peak: 1180, limit: 1000, min: 480, max: 1300, digits: 0, unit: "ppm", every: 30 },
+  { base: 0, peak: 1, limit: .5, min: -.3, max: 1.3, every: 0 },
+  { base: 4.4, sway: .2, peak: 8.6, limit: 8, min: 3, max: 9.4, digits: 1, unit: "°C", every: 10 },
+  { base: 0, peak: 1, limit: .5, min: -.3, max: 1.3, every: 0 },
+  { base: 24, peak: 4, limit: 6, min: 0, max: 27, digits: 0, step: true, below: true, every: 0 },
+];
+
 export const techText = {
   tr: {
     title: "Akıllı sistemler: sensörler ve otomasyon | Akıllı Klinik", description: "Akıllı Klinik nasıl ölçer, nasıl karar verir? Işık, sıcaklık, hava ve güvenlik sistemlerini oda oda gezin.",
@@ -19,9 +29,9 @@ export const techText = {
       {"name":"Aşı dolabı ısındı","hint":"Soğuk zincir","room":"Aşı dolabı","at":[37,21],"flow":[4.2,8.6,4.6],"unit":"°C","limit":8,"steps":["Dolap 8,6 °C ölçülür","2–8 °C aralığının dışında","Yedek soğutma devreye girer","Siz ve hemşire bildirim alırsınız"],"ping":"Aşı dolabı 8,6 °C'ye çıktı, yedek soğutma açıldı. Şu an 4,6 °C."},
       {"name":"Klinik kapanıyor","hint":"Tek dokunuş","room":"Tüm bina","at":[50,54],"lights":[["0-3",0],["0-2",0],["0-x",0],["1-3",0],["1-2",0],["1-1",0],["1-0",0]],"before":"Açık","after":"Kilitli, 18 °C","steps":["Son kişinin çıktığını görür","Kapanış düzenini seçer","Işıklar söner, giriş kilitlenir","Kapanış özeti telefonunuza gelir"],"ping":"Klinik kapandı. Işıklar sönük, giriş kilitli."},
     ],
-    tableTitle: "Neyi, ne sıklıkta ölçüyoruz?", tableNote: "Değerler ve görseller bu ders projesi için temsilidir.",
-    head: ["Sensör", "Ölçtüğü", "Sıklık", "Sınır aşılınca"],
-    rows: [["İklim", "Sıcaklık ve nem", "30 saniye", "Klima hedefe döner"], ["Hava", "CO₂", "30 saniye", "Fan açılır"], ["Hareket", "Doluluk", "Anlık", "Işık yanar ya da söner"], ["Soğuk zincir", "Aşı dolabı ısısı", "10 saniye", "Size ve hemşireye bildirim"], ["Kapı", "Açık, kapalı, kilitli", "Anlık", "Mesai dışında uyarı"], ["Stok", "Ürün adedi", "Her kullanımda", "Sipariş önerisi"]],
+    tableTitle: "Neyi, ne sıklıkta ölçüyoruz?", tableLead: "Her nokta bir ölçüm. Bir sensörü deneyin, sınır aşılınca binanın ne yaptığını izleyin.", tableNote: "Şerit gerçek zamandan 10 kat hızlı akar. Değerler ve görseller bu ders projesi için temsilidir.",
+    past: "Sınır aşılınca", now: "Şu an", tryIt: "Dene", tryLabel: "sensörünü dene", stop: "Akışı durdur", go: "Akışı başlat", pieces: "adet", words: { 2: ["Boş", "Dolu"], 4: ["Kilitli", "Açık"] },
+    rows: [["İklim", "Sıcaklık ve nem", "30 saniyede bir", "Klima hedefe döner"], ["Hava", "CO₂", "30 saniyede bir", "Fan açılır"], ["Hareket", "Doluluk", "Anlık", "Işık yanar"], ["Soğuk zincir", "Aşı dolabı ısısı", "10 saniyede bir", "Size ve hemşireye bildirim"], ["Kapı", "Mesai dışı giriş", "Anlık", "Uyarı gelir"], ["Stok", "Ürün adedi", "Her kullanımda", "Sipariş önerisi"]],
     safeTitle: "Kontrol sizde kalır",
     safe: [["İnternet kesilirse", "Kurallar binadaki merkezde çalışır. Işık, kilit ve havalandırma bağlantı olmadan da görevini yapar."], ["Kim neyi görür?", "Maaş ve finans yalnızca klinik sahibine açıktır. Temizlik görevlisi kendi listesini görür."], ["Kamera yok", "Doluluk hareket sensöründen anlaşılır; muayene odasında görüntü ya da ses kaydı yapılmaz."]],
     bandTitle: "Şimdi sıra sizde.", bandText: "Aynı bina panelde sizi bekliyor. Işığını kapatın, odasına girin, siparişini verin.", demo: "Paneli dene", talk: "Görüşme iste",
@@ -40,9 +50,9 @@ export const techText = {
       {"name":"The vaccine fridge warms up","hint":"Cold chain","room":"Vaccine fridge","at":[37,21],"flow":[4.2,8.6,4.6],"unit":"°C","limit":8,"steps":["Fridge reads 8.6 °C","Outside the 2–8 °C range","Backup cooling starts","You and the nurse are notified"],"ping":"Vaccine fridge reached 8.6 °C and backup cooling started. Now 4.6 °C."},
       {"name":"The clinic closes","hint":"One tap","room":"Whole building","at":[50,54],"lights":[["0-3",0],["0-2",0],["0-x",0],["1-3",0],["1-2",0],["1-1",0],["1-0",0]],"before":"Open","after":"Locked, 18 °C","steps":["Sees the last person leave","Picks the closing routine","Lights go out, entrance locks","A closing summary reaches your phone"],"ping":"The clinic is closed. Lights off, entrance locked."},
     ],
-    tableTitle: "What we measure and how often", tableNote: "Readings and images are illustrative, prepared for this course project.",
-    head: ["Sensor", "Measures", "Interval", "Past the limit"],
-    rows: [["Climate", "Temperature, humidity", "30 seconds", "AC returns to target"], ["Air", "CO₂", "30 seconds", "Fan starts"], ["Motion", "Occupancy", "Instant", "Light goes on or off"], ["Cold chain", "Vaccine fridge temperature", "10 seconds", "You and the nurse are notified"], ["Door", "Open, closed, locked", "Instant", "After-hours alert"], ["Stock", "Item count", "On every use", "Order suggestion"]],
+    tableTitle: "What we measure and how often", tableLead: "Every dot is a reading. Try a sensor and watch what the building does once a limit is passed.", tableNote: "The strip runs 10 times faster than real time. Readings and images are illustrative, prepared for this course project.",
+    past: "Past the limit", now: "Now", tryIt: "Try", tryLabel: "sensor: try it", stop: "Pause", go: "Resume", pieces: "items", words: { 2: ["Empty", "In use"], 4: ["Locked", "Open"] },
+    rows: [["Climate", "Temperature, humidity", "Every 30 seconds", "AC returns to target"], ["Air", "CO₂", "Every 30 seconds", "Fan starts"], ["Motion", "Occupancy", "Instant", "Light goes on"], ["Cold chain", "Vaccine fridge", "Every 10 seconds", "You and the nurse are notified"], ["Door", "After-hours entry", "Instant", "You get an alert"], ["Stock", "Item count", "On every use", "Order suggestion"]],
     safeTitle: "You stay in control",
     safe: [["If the internet drops", "Rules run on the hub inside the building. Light, lock and ventilation keep working without a connection."], ["Who sees what?", "Salaries and finance are for the owner only. A cleaner sees their own list."], ["No cameras", "Occupancy comes from motion sensors; nothing is filmed or recorded in an examination room."]],
     bandTitle: "Your turn.", bandText: "The same building is waiting in the dashboard. Turn off its lights, step into a room, place an order.", demo: "Try the dashboard", talk: "Request a call",
@@ -61,8 +71,9 @@ ${Object.entries(ROOMS).map(([room, shape]) => `<div data-lit="${room}" style="c
 <div class="ping" role="status"><span>${t.phone}</span><p></p></div></div>
 <ol class="chain">${t.chain.map((c, n) => `<li><span class="muted">${c}</span><strong>${t.scenes[0].steps[n]}</strong></li>`).join("")}</ol></div></section>
 
-<section class="section" aria-labelledby="table"><div class="wrap"><h2 id="table">${t.tableTitle}</h2>
-<table class="spec"><thead><tr>${t.head.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${t.rows.map((r) => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((c, n) => `<td data-label="${t.head[n + 1]}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="muted note">${t.tableNote}</p></div></section>
+<section class="section" aria-labelledby="table"><div class="wrap"><div class="pulse-head"><div><h2 id="table">${t.tableTitle}</h2><p class="muted">${t.tableLead}</p></div><button class="btn btn--ghost" type="button" id="pulse-pause" data-stop="${t.stop}" data-go="${t.go}">${t.stop}</button></div>
+<ul class="pulse">${t.rows.map(([name, what, often, action], n) => { const s = { ...SENSORS[n], name, action, words: t.words[n], unit: SENSORS[n].unit || t.pieces }; const first = s.words ? s.words[0] : s.base.toLocaleString(lang, { minimumFractionDigits: s.digits }) + " " + s.unit; return `<li data-pulse='${JSON.stringify(s)}'><div class="p-name"><h3>${name}</h3><span>${what}</span></div><canvas aria-hidden="true"></canvas><p class="p-now"><span class="sr">${t.now}: </span><strong>${first}</strong><span>${often}</span></p><p class="p-act"><span>${t.past}</span><strong>${action}</strong></p><button class="btn btn--ghost" type="button" aria-label="${name} ${t.tryLabel}">${t.tryIt}</button></li>`; }).join("")}</ul>
+<p class="sr" id="pulse-say" role="status"></p><p class="muted note">${t.tableNote}</p></div></section>
 
 <section class="section" aria-labelledby="safe"><div class="wrap grid grid--12"><h2 id="safe" class="col-5">${t.safeTitle}</h2><dl class="col-7 safe">${t.safe.map(([h, p]) => `<div><dt>${h}</dt><dd>${p}</dd></div>`).join("")}</dl></div></section>
 ${band(root, t.bandTitle, t.bandText, button(links.demo, t.demo) + button(links.contact, t.talk, true))}`;

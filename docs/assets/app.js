@@ -462,6 +462,7 @@ initAssistant({
 
 // Akilli Sistemler sayfasi: kaydirmaya bagli 3B tur
 if (one(".lab")) import("./lab.js");
+if (one(".pulse")) import("./pulse.js");
 
 // 404: odanin isigi
 one("[data-lamp]")?.addEventListener("click", (e) => {
