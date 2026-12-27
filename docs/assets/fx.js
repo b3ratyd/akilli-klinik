@@ -16,44 +16,80 @@ const onScroll = (paint) => {
   return queue;
 };
 
-// Giris: onceden cizilmis kareler tuvalde oynar
+// Giris: onceden cizilmis kareler tuvalde oynar. Oynatma basi kaydirmayi yumusakca izler,
+// akarken komsu kareler birbirine karistirilir: tekerlek adimlari hissedilmez.
 const hero = document.querySelector(".hero");
 if (hero && moving) {
-  const canvas = hero.querySelector("canvas"), g = canvas.getContext("2d");
-  const beats = [...hero.querySelectorAll(".beat")], COUNT = 36, frames = [];
-  let drawn = -1, started = false;
-  const queue = onScroll(() => {
-    const p = through(hero), beat = p < 0.2 ? 0 : p < 0.7 ? 1 : 2;
-    beats.forEach((b, n) => { b.classList.toggle("on", n === beat); b.inert = n !== beat; });
-    // Istenen kare yuklenmediyse ona en yakin hazir kare cizilir
-    const want = Math.round(p * (COUNT - 1));
-    let best = -1;
-    for (let d = 0; d < COUNT && best < 0; d++) best = frames[want - d] ? want - d : frames[want + d] ? want + d : -1;
-    if (best < 0) return;
-    canvas.classList.toggle("on", p > 0.004); // en basta keskin ilk gorsel kalir
-    if (best === drawn) return;
-    drawn = best;
-    const img = frames[best];
+  const canvas = hero.querySelector("canvas"), g = canvas.getContext("2d", { alpha: false });
+  const beats = [...hero.querySelectorAll(".beat")], COUNT = small ? 71 : 106, files = [], frames = [];
+  let goal = 0, at = -1, before = 0, running = false, started = false, drawn = "";
+  const near = (n, step) => { for (let i = n; i >= 0 && i < COUNT; i += step) if (frames[i]) return i; return -1; };
+  const draw = () => {
+    const spot = at * (COUNT - 1);
+    let a = near(Math.floor(spot), -1), b = near(Math.ceil(spot), 1);
+    if (a < 0) a = b;
+    if (b < 0) b = a;
+    if (a < 0) return;
+    if (b - a > 1) a = b = spot - a < b - spot ? a : b; // aradaki kareler inmediyse karistirma, yakin olani goster
+    const mix = b > a ? Math.round((spot - a) * 20) / 20 : 0, key = a + "/" + b + "/" + mix;
+    if (key === drawn) return;
+    drawn = key;
+    const img = frames[a];
     if (canvas.width !== img.width) { canvas.width = img.width; canvas.height = img.height; }
+    g.globalAlpha = 1;
     g.drawImage(img, 0, 0);
+    if (mix > 0) { g.globalAlpha = mix; g.drawImage(frames[b], 0, 0); }
+  };
+  // Dosyalarin hepsi bellekte sikistirilmis durur; yalnizca oynatma basinin cevresi (ve her 7. kare) acilir
+  const opening = new Set();
+  const keep = () => {
+    const mid = Math.round(Math.max(at, 0) * (COUNT - 1)), way = goal < at ? -1 : 1;
+    frames.forEach((img, n) => { if (n % 7 && Math.abs(n - mid) > 14) { img.close(); delete frames[n]; } });
+    const wish = [];
+    for (let i = 0; i <= 10; i++) wish.push(mid + i * way, mid - Math.ceil(i / 2) * way);
+    for (let n = 0; n < COUNT; n += 7) wish.push(n);
+    for (const n of wish) {
+      if (opening.size >= 4) return;
+      if (!files[n] || frames[n] || opening.has(n)) continue;
+      opening.add(n);
+      createImageBitmap(files[n]).then((img) => { frames[n] = img; }).catch(() => { delete files[n]; }).finally(() => { opening.delete(n); wake(); });
+    }
+  };
+  const step = (now) => {
+    const dt = Math.min(now - before, 50);
+    before = now;
+    at += (goal - at) * (1 - Math.exp(-dt / 110)); // kare hizindan bagimsiz yumusatma
+    if (Math.abs(goal - at) < 0.0004) at = goal;
+    canvas.classList.toggle("on", at > 0.002); // en basta keskin ilk gorsel kalir
+    draw();
+    keep();
+    if (at === goal) running = false; else requestAnimationFrame(step);
+  };
+  const wake = () => { if (!running) { running = true; before = performance.now(); requestAnimationFrame(step); } };
+  onScroll(() => {
+    goal = Math.round(through(hero) * (COUNT - 1)) / (COUNT - 1); // durunca hep tam ve keskin bir karede kalir
+    if (at < 0) at = goal; // sayfa ortadan acildiysa bastan oynatma
+    const beat = goal < 0.2 ? 0 : goal < 0.7 ? 1 : 2;
+    beats.forEach((b, n) => { b.classList.toggle("on", n === beat); b.inert = n !== beat; });
+    if (goal !== at || !drawn) wake();
   });
   // Kareler ilk etkilesimde, seyrekten siga dogru yuklenir: ilk acilis hizli kalir
   firstTouch(() => {
     if (started) return;
     started = true;
     const order = [];
-    for (const step of [12, 6, 3, 1]) for (let n = 0; n < COUNT; n += step) if (!order.includes(n)) order.push(n);
+    for (const gap of [21, 7, 3, 1]) for (let n = 0; n < COUNT; n += gap) if (!order.includes(n)) order.push(n);
     const pull = async () => {
       if (!order.length) return;
       const n = order.shift();
       try {
         const file = await fetch(`${hero.dataset.seq}${small ? "m" : "d"}${n}.webp`);
-        frames[n] = await createImageBitmap(await file.blob()); // cozme isi kaydirmayi bekletmez
-        queue();
-      } catch { /* kare gelmezse komsusu cizilir */ }
+        if (file.ok) files[n] = await file.blob();
+        wake();
+      } catch { /* kare gelmezse komsulari karistirilir */ }
       pull();
     };
-    for (let k = 0; k < 4; k++) pull();
+    for (let k = 0; k < 5; k++) pull();
   });
 }
 
