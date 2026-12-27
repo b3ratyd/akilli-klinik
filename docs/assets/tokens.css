@@ -47,6 +47,7 @@
   --veil-card: linear-gradient(rgb(16 12 20 / 0) 40%, rgb(16 12 20 / .9));
   --veil-thumb: linear-gradient(rgb(16 12 20 / .1), rgb(16 12 20 / .92) 72%);
   --veil-panel: linear-gradient(rgb(23 18 28 / .35), rgb(23 18 28 / .86) 60%);
+  --panel-bg: radial-gradient(1100px 700px at 85% -8%, rgb(255 194 122 / .1), transparent 70%), radial-gradient(900px 700px at 0% 100%, rgb(122 92 160 / .16), transparent 70%), var(--bg);
   --shadow: 0 30px 80px rgb(8 5 12 / .5);
   --shadow-lamp: 0 0 24px rgb(255 194 122 / .45);
 

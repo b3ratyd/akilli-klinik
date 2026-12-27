@@ -145,7 +145,6 @@ ${info([[t.salary, money(salary)], [t.shift, shift], [t.exp, `${years} ${t.years
   ];
 
   return `<div class="panel" data-panel data-busy="${t.busy}" data-free="${t.free}" data-done="${t.done}" data-finish="${t.finish}">
-<img class="backdrop" src="${root}assets/aksam.webp" alt="" width="1600" height="900">
 <div class="tabs" role="tablist" aria-label="${t.tabsLabel}">${t.tabs.map((label, n) => `<button type="button" role="tab" id="tab-${t.ids[n]}" aria-controls="${t.ids[n]}" data-other="${text[i ? "tr" : "en"].ids[n]}" aria-selected="${n === 0}">${icon(ICONS[n])}<span>${label}</span></button>`).join("")}</div>
 <div class="desk"><div class="topbar"><div><h1>${head.h1}</h1><p class="muted">${head.lead}</p></div>
 <div class="scenes" role="group" aria-label="${t.sceneTitle}">${t.scenes.map((s, n) => `<button class="btn btn--ghost" type="button" data-scene="${n}">${s}</button>`).join("")}</div>
