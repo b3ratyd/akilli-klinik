@@ -4,8 +4,9 @@ import { content } from "./content.mjs";
 import { button } from "./ui.mjs";
 import { panel, sections } from "./panel.mjs";
 import { home } from "./home.mjs";
-import { techPage, techText, ROOMS } from "./tech.mjs";
+import { techPage, techText } from "./tech.mjs";
 import { writePortraits } from "./portraits.mjs";
+import { clinicSvg } from "../docs/assets/clinic-draw.js";
 
 writePortraits();
 for (const lang of ["tr", "en"]) {
@@ -72,16 +73,15 @@ const pages = {
       `<div class="field"><label for="${id}">${label}</label>${control}<p class="error" id="${id}-error"></p></div>`;
     const attrs = (id) => `id="${id}" name="${id}" required data-error="${t.errors[id]}" aria-describedby="${id}-error"`;
     const pills = (name, legend, list) => `<fieldset class="pills"><legend>${legend}</legend><div>${list.map((v, n) => `<label><input type="radio" name="${name}" value="${v}"${n ? "" : " checked"}><span>${v}</span></label>`).join("")}</div></fieldset>`;
-    // Alan, yaktigi oda, etiketin binadaki yeri (%)
-    const zones = [["topic", "0-2", 38, 78], ["rooms", "0-x", 50, 59], ["name", "0-3", 62, 78], ["email", "1-3", 62, 44], ["time", "1-0", 38, 21], ["message", "1-2", 38, 44], ["consent", "1-1", 62, 21]].map((z, n) => [...z, t.labels[n]]);
-    const words = { zones, on: t.on, all: t.all, send: t.send, sending: t.sending, missing: t.missing, failed: t.failed, success: t.success };
-    const img = (name, extra = "") => `<img src="${root}assets/sistem/${name}.webp" alt="" width="1920" height="1080"${extra}>`;
+    // Sayilan alanlar; her biri cizime bir sey ekler
+    const words = { fields: ["topic", "rooms", "name", "email", "time", "message", "consent"], draw: t.draw, send: t.send, sending: t.sending, missing: t.missing, failed: t.failed, success: t.success };
+    const label = t.draw.label.replace("{n}", 8).replace("{sign}", t.draw.sign);
     const to = { demo: root + path(lang, "demo"), tech: root + path(lang, "tech"), code: "https://github.com/b3ratyd/akilli-klinik" };
     return `<section class="contact"><div class="wrap">
 <div class="contact-side"><h1>${t.h1}</h1><p class="muted">${t.lead}</p>
-<div class="lab-stage"><div class="lab-view" role="img" aria-label="${t.stageAlt}">${img("kapali", ' fetchpriority="high"')}
-${Object.entries(ROOMS).map(([room, shape]) => `<div data-lit="${room}" style="clip-path:polygon(${shape.split(",").map((p) => p.split(" ").map((v) => v + "%").join(" ")).join(",")})">${img("acik")}</div>`).join("")}
-<p class="tag" aria-hidden="true"><span></span><strong></strong></p></div></div></div>
+<div class="clinic" data-time="0"><div class="cd-frame-box">${[0, 1, 2].map((n) => `<div class="cd-sky cd-sky-${n}" aria-hidden="true"></div>`).join("")}
+${clinicSvg({ rooms: 8, sign: t.draw.sign, label })}</div>
+<p class="cd-note" aria-hidden="true">${t.draw.start}</p></div></div>
 <form class="form" data-contact='${JSON.stringify(words).replace(/'/g, "&#39;")}' novalidate aria-labelledby="form-title"><div class="form-head"><h2 id="form-title">${t.formTitle}</h2><p><strong id="done">3/7</strong> ${t.ready}</p><div class="lamps" aria-hidden="true">${"<i></i>".repeat(7)}</div><p class="muted">${t.required}</p></div>
 ${pills("topic", t.topic, t.topics)}
 <div class="counter"><label for="rooms-count">${t.count}</label><output id="rooms-out" for="rooms-count">8</output><input id="rooms-count" name="rooms" type="range" min="1" max="24" value="8"><div class="windows" aria-hidden="true">${"<i></i>".repeat(24)}</div></div>
@@ -101,6 +101,7 @@ ${field("message", t.message, `<textarea ${attrs("message")} rows="4" placeholde
 };
 
 /* ---- Sayfa kabugu ---- */
+const sheets = { demo: "panel.css", contact: "contact.css", tech: "tech.css", home: "home.css" }; // yalnizca o sayfada gereken stiller
 function layout(lang, key) {
   const t = content[lang][key];
   // 404 her derinlikte acilabildigi icin tam yol kullanir
@@ -130,7 +131,7 @@ ${key === "notFound" ? '<meta name="robots" content="noindex">' : `<link rel="ca
 <link rel="preload" href="${root}assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}assets/tokens.css">
 <link rel="stylesheet" href="${root}assets/style.css">
-<script>document.documentElement.classList.add("js", ...(matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData ? [] : ["scrub"]))</script>
+${sheets[key] ? `<link rel="stylesheet" href="${root}assets/${sheets[key]}">\n` : ""}<script>document.documentElement.classList.add("js", ...(matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData ? [] : ["scrub"]))</script>
 <script type="module" src="${root}assets/app.js"></script>
 <script type="application/ld+json">${JSON.stringify(schema)}</script>
 </head>

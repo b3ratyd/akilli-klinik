@@ -1,12 +1,13 @@
-// Iletisim: dolan her alan binada bir odanin isigini yakar; form dogrulanir (bu ders projesinde bilgi saklanmaz ve iletilmez)
+// Iletisim: yanitlar geldikce bina cizilir; form dogrulanir (bu ders projesinde bilgi saklanmaz ve iletilmez)
+import { liveClinic, signText } from "./clinic-draw.js";
+
 const form = document.querySelector("form[data-contact]");
 const T = JSON.parse(form.dataset.contact);
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const KEY = "klinik-form"; // dil degisince yazilanlar kaybolmasin
-const status = document.getElementById("status"), send = form.querySelector("[type=submit]"), tag = document.querySelector(".contact .tag");
+const status = document.getElementById("status"), send = form.querySelector("[type=submit]"), note = document.querySelector(".cd-note");
 const count = document.getElementById("rooms-count"), wall = form.querySelector(".windows");
 const need = [...form.querySelectorAll("[required]")];
-const lit = Object.fromEntries([...document.querySelectorAll(".contact [data-lit]")].map((el) => [el.dataset.lit, el]));
 const bars = [...form.querySelectorAll(".lamps i")];
 const good = (el) => el.checkValidity() && (el.type === "checkbox" || el.value.trim() !== "");
 
@@ -14,21 +15,31 @@ function paintCount() {
   document.getElementById("rooms-out").textContent = count.value;
   [...wall.children].forEach((w, n) => w.classList.toggle("lit", n < Number(count.value)));
 }
-// Alan adi, oda, etiketin yeri
+const choice = (name) => [...form.elements[name]].findIndex((el) => el.checked);
+const clinic = liveClinic(document.querySelector(".clinic"), calm);
+function tell(text) {
+  note.textContent = text;
+  note.classList.remove("fresh"); void note.offsetWidth; note.classList.add("fresh");
+}
+// Sayac, lambalar, cizim ve altindaki satir
 let before = null;
-function paint() {
-  const done = T.zones.map(([name]) => { const el = form.elements[name]; return el instanceof RadioNodeList ? el.value !== "" : good(el); });
-  T.zones.forEach(([, zone], n) => { lit[zone].classList.toggle("off", !done[n]); bars[n].classList.toggle("lit", done[n]); });
+function paint(event) {
+  const done = T.fields.map((name) => { const el = form.elements[name]; return el instanceof RadioNodeList ? el.value !== "" : good(el); });
+  done.forEach((d, n) => bars[n].classList.toggle("lit", d));
   const total = done.filter(Boolean).length;
   document.getElementById("done").textContent = `${total}/${done.length}`;
-  const fresh = before ? done.findIndex((d, n) => d && !before[n]) : -1;
-  if (fresh >= 0) {
-    const [, , x, y, label] = T.zones[fresh];
-    tag.style.left = x + "%"; tag.style.top = y + "%";
-    tag.querySelector("span").textContent = label; tag.querySelector("strong").textContent = total === done.length ? T.all : T.on;
-    tag.classList.add("show");
-  } else if (before && done.some((d, n) => !d && before[n])) tag.classList.remove("show");
-  before = done;
+  const f = form.elements, rooms = Number(count.value), sign = signText(f.name.value, T.draw.sign, T.draw.suffix);
+  const now = { rooms, sign, topic: choice("topic"), time: choice("time"), email: good(f.email), message: f.message.value.trim() !== "", consent: f.consent.checked, label: T.draw.label.replace("{n}", rooms).replace("{sign}", () => sign) };
+  clinic.set(now);
+  if (event && before) {
+    const key = ["rooms", "topic", "time", "sign", "email", "message", "consent"].find((k) => now[k] !== before[k]);
+    if (total === done.length && before.total < total) tell(T.draw.all);
+    else if (key === "topic" || key === "time") tell(T.draw[key][now[key]]);
+    else if (key === "rooms") tell(T.draw.rooms.replace("{n}", rooms));
+    else if (key === "sign") { if (sign !== T.draw.sign) tell(T.draw.name); }
+    else if (key && now[key]) tell(T.draw[key]);
+  }
+  before = { ...now, total };
 }
 function check(el) {
   const ok = good(el);
@@ -43,7 +54,7 @@ need.forEach((el) => {
   el.addEventListener("blur", () => { if (el.type !== "checkbox" && el.value !== "") check(el); });
   el.addEventListener("input", () => { if (el.getAttribute("aria-invalid") === "true") check(el); });
 });
-form.addEventListener("input", () => { if (status.textContent) say("", ""); paint(); });
+form.addEventListener("input", (e) => { if (status.textContent) say("", ""); clinic.release(); paint(e); });
 count.addEventListener("input", paintCount);
 
 form.addEventListener("submit", async (e) => {
@@ -57,7 +68,8 @@ form.addEventListener("submit", async (e) => {
     const [r] = await Promise.all([fetch(location.pathname, { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(8000) }), new Promise((ok) => setTimeout(ok, calm ? 0 : 700))]);
     if (!r.ok) throw new Error(r.status);
     say("ok", T.success);
-    form.reset(); need.forEach((el) => el.removeAttribute("aria-invalid")); paintCount(); before = null; paint(); tag.classList.remove("show");
+    clinic.celebrate(); tell(T.draw.sent);
+    form.reset(); need.forEach((el) => el.removeAttribute("aria-invalid")); paintCount(); paint();
   } catch { say("bad", T.failed); }
   send.removeAttribute("aria-disabled"); send.textContent = T.send;
 });
