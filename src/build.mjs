@@ -1,7 +1,7 @@
 // Calistirma: node src/build.mjs  ->  docs/ klasorune TR ve EN sayfalarini yazar
 import { mkdirSync, writeFileSync } from "node:fs";
 import { content } from "./content.mjs";
-import { button } from "./ui.mjs";
+import { button, icon } from "./ui.mjs";
 import { panel, sections } from "./panel.mjs";
 import { home } from "./home.mjs";
 import { techPage, techText } from "./tech.mjs";
@@ -71,19 +71,22 @@ const pages = {
     const field = (id, label, control) =>
       `<div class="field"><label for="${id}">${label}</label>${control}<p class="error" id="${id}-error"></p></div>`;
     const attrs = (id) => `id="${id}" name="${id}" required data-error="${t.errors[id]}" aria-describedby="${id}-error"`;
-    return `<section class="contact"><div class="photo"><img src="${root}assets/giris.webp" alt="${t.photoAlt}" width="900" height="1200" fetchpriority="high"></div>
-<div class="wrap grid grid--12"><div class="col-6 glass"><h1>${t.h1}</h1><p class="muted">${t.lead}</p>
-<form class="form" data-demo data-success="${t.success}" novalidate>
+    const pills = (name, legend, list) => `<fieldset class="pills"><legend>${legend}</legend><div>${list.map((v, n) => `<label><input type="radio" name="${name}" value="${v}"${n ? "" : " checked"}><span>${v}</span></label>`).join("")}</div></fieldset>`;
+    return `<section class="contact"><div class="wrap">
+<div class="contact-side"><h1>${t.h1}</h1><p class="muted">${t.lead}</p>
+<figure><img src="${root}assets/giris.webp" alt="${t.photoAlt}" width="1400" height="1120" fetchpriority="high"></figure>
+<h2 class="sr">${t.infoTitle}</h2><dl class="info">${t.info.map(([i, k, v]) => `<div>${icon(i)}<dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div>
+<form class="form" data-demo data-success="${t.success}" novalidate aria-labelledby="form-title"><h2 id="form-title">${t.formTitle}</h2>
+${pills("topic", t.topic, t.topics)}
 <div class="counter"><label for="rooms-count">${t.count}</label><output id="rooms-out" for="rooms-count">8</output><input id="rooms-count" name="rooms" type="range" min="1" max="24" value="8"><div class="windows" aria-hidden="true">${"<i></i>".repeat(24)}</div></div>
-${field("name", t.name, `<input ${attrs("name")} autocomplete="name">`)}
-${field("email", t.email, `<input ${attrs("email")} type="email" autocomplete="email">`)}
-${field("message", t.message, `<textarea ${attrs("message")} rows="4"></textarea>`)}
+<div class="pair">${field("name", t.name, `<input ${attrs("name")} autocomplete="name">`)}
+${field("email", t.email, `<input ${attrs("email")} type="email" autocomplete="email">`)}</div>
+${pills("time", t.when, t.times)}
+${field("message", t.message, `<textarea ${attrs("message")} rows="4" placeholder="${t.hint}"></textarea>`)}
 <div class="field"><label class="check"><input type="checkbox" ${attrs("consent")}><span>${t.consent}</span></label><p class="error" id="consent-error"></p></div>
-<button class="btn" type="submit">${t.send}</button>
-<p id="status" role="status"></p>
-</form></div>
-<aside class="info glass"><h2 class="h3">${t.infoTitle}</h2><ul>${t.info.map((i) => `<li>${i}</li>`).join("")}</ul></aside>
-</div></section>`;
+<button class="btn" type="submit">${t.send}</button><p id="status" role="status"></p></form>
+</div></section>
+<section class="section next" aria-labelledby="next"><div class="wrap"><h2 id="next">${t.nextTitle}</h2><ol>${t.next.map(([h, p]) => `<li><h3>${h}</h3><p class="muted">${p}</p></li>`).join("")}</ol></div></section>`;
   },
   notFound(lang, root) {
     const t = content[lang].notFound;
