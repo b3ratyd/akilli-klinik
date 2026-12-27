@@ -3,6 +3,7 @@ import { stage } from "./plan.mjs";
 import { assistant } from "./assistant.mjs";
 import { smart } from "./smart.mjs";
 import { command, score, split, rules } from "./command.mjs";
+import { live } from "./panel-live.mjs";
 import { portrait } from "./portraits.mjs";
 import { icon } from "./ui.mjs";
 import { FLOORS, ROOMS, DOCTORS, PATIENTS, VISITS, INCOME, COSTS, STAFF, STOCK, SUPPLIES_SPENT, roomCost } from "../docs/assets/data.js";
@@ -106,11 +107,11 @@ ${sw(t.roomLight, t.on, t.off, "data-light", "light")}</div>
 <button class="btn btn--ghost" type="button" data-clean data-idle="${t.clean}" data-done="${t.cleaning}">${t.clean}</button></div></section></div>`,
 
     // Doktorlar
-    `<h2 class="big-title">${t.tabs[2]}</h2><ul class="people">${DOCTORS.map(([name, spec, f, r, salary, shift, years], n) => `<li class="card" data-at="${f}-${r}">${portrait(root, "d", n, name, "face")}<h3>${name}</h3><p class="muted">${spec[i]}</p><p class="badge" data-doctor="${n}">${t.free}</p>
+    `<h2 class="big-title">${t.tabs[2]}</h2>${live(lang, root, "doctors")}<ul class="people">${DOCTORS.map(([name, spec, f, r, salary, shift, years], n) => `<li class="card" data-at="${f}-${r}">${portrait(root, "d", n, name, "face")}<h3>${name}</h3><p class="muted">${spec[i]}</p><p class="badge" data-doctor="${n}">${t.free}</p>
 ${info([[t.salary, money(salary)], [t.shift, shift], [t.exp, `${years} ${t.years}`], [t.room, where(f, r)]])}</li>`).join("")}</ul>`,
 
     // Personel
-    `<h2 class="big-title">${t.tabs[3]}</h2><ul class="stats three">${kpi("duty-count", `${STAFF.length}/${STAFF.length}`, t.duty)}${kpi("task-count", 0, t.openTasks)}${kpi("staff-pay", money(costs[1][2]), t.staffPay)}</ul>
+    `<h2 class="big-title">${t.tabs[3]}</h2>${live(lang, root, "staff")}<ul class="stats three">${kpi("duty-count", `${STAFF.length}/${STAFF.length}`, t.duty)}${kpi("task-count", 0, t.openTasks)}${kpi("staff-pay", money(costs[1][2]), t.staffPay)}</ul>
 <div class="split"><section class="card" aria-labelledby="crew"><h3 id="crew">${t.tabs[3]}</h3><ul class="staff">${STAFF.map(([name, role, , shift, salary, [f, r]]) => `<li data-staff>${face(name)}<div class="who"><h4>${name}</h4><p class="muted">${role[i]}</p></div><p class="badge">${t.duty}</p>
 <dl><div><dt>${t.shift}</dt><dd>${shift}</dd></div><div><dt>${t.salary}</dt><dd>${money(salary)}</dd></div><div><dt>${t.place}</dt><dd>${FLOORS[f].rooms[r][i]}</dd></div></dl><button class="btn btn--ghost" type="button" data-duty>${t.leave}<span class="sr">: ${name}</span></button></li>`).join("")}</ul></section>
 <div class="side"><form class="card adder" id="clean-form"><h3>${t.assignTitle}</h3><div><label for="clean-room">${t.room}</label><select id="clean-room">${allRooms.map(([f, r, name]) => `<option value="${f}-${r}">${name}</option>`).join("")}</select></div>
@@ -118,22 +119,22 @@ ${info([[t.salary, money(salary)], [t.shift, shift], [t.exp, `${years} ${t.years
 <section class="card" aria-labelledby="tasks-title"><h3 id="tasks-title">${t.cleaning2}</h3><ul id="tasks" class="tasks"></ul></section></div></div>`,
 
     // Hastalar
-    `<h2 class="big-title">${t.tabs[4]}</h2><div class="field finder"><label for="search">${t.search}</label><input id="search" type="search" autocomplete="off"></div>
+    `<h2 class="big-title">${t.tabs[4]}</h2>${live(lang, root, "patients")}<div class="field finder"><label for="search">${t.search}</label><input id="search" type="search" autocomplete="off"></div>
 <ul class="people">${PATIENTS.map(([name, age, blood, complaint, last, d, ins, pulse, pressure], n) => `<li class="card" data-patient data-complaint="${complaint[i]}">${portrait(root, "p", n, name, "face")}<h3>${name}</h3><p class="muted">${age} ${t.age}, ${complaint[i]}</p>
 <details><summary>${t.file}</summary>${info([[t.blood, blood], [t.complaint, complaint[i]], [t.pulse, pulse], [t.pressure, pressure], [t.doctor, DOCTORS[d][0]], [t.insurance, ins[i]], [t.last, last]])}</details></li>`).join("")}</ul>
 <p id="none" role="status" hidden>${t.none}</p>`,
 
     // Muayeneler
-    `<h2 class="big-title">${t.tabs[5]}</h2><ul class="rows">${VISITS.map(([time, p, d]) => `<li class="card row" data-visit data-doc="${d}" data-at="${DOCTORS[d][2]}-${DOCTORS[d][3]}" data-status="waiting"><span class="time">${time}</span>${portrait(root, "p", p, PATIENTS[p][0], "face small")}<h3>${PATIENTS[p][0]}</h3><p class="muted">${PATIENTS[p][3][i]}, ${DOCTORS[d][0]}, ${FLOORS[DOCTORS[d][2]].rooms[DOCTORS[d][3]][i]}</p><p class="badge">${t.waiting}</p><button class="btn" type="button">${t.start}</button></li>`).join("")}</ul>`,
+    `<h2 class="big-title">${t.tabs[5]}</h2>${live(lang, root, "exams")}<ul class="rows">${VISITS.map(([time, p, d]) => `<li class="card row" data-visit data-doc="${d}" data-at="${DOCTORS[d][2]}-${DOCTORS[d][3]}" data-status="waiting"><span class="time">${time}</span>${portrait(root, "p", p, PATIENTS[p][0], "face small")}<h3>${PATIENTS[p][0]}</h3><p class="muted">${PATIENTS[p][3][i]}, ${DOCTORS[d][0]}, ${FLOORS[DOCTORS[d][2]].rooms[DOCTORS[d][3]][i]}</p><p class="badge">${t.waiting}</p><button class="btn" type="button">${t.start}</button></li>`).join("")}</ul>`,
 
     // Sevkiyat ve stok
-    `<h2 class="big-title">${t.tabs[6]}</h2><ul class="stats three">${kpi("low-count", 0, t.lowCount)}${kpi("ship-count", 0, t.shipCount)}${kpi("spent", money(SUPPLIES_SPENT), t.spent)}</ul>
+    `<h2 class="big-title">${t.tabs[6]}</h2>${live(lang, root, "stock")}<ul class="stats three">${kpi("low-count", 0, t.lowCount)}${kpi("ship-count", 0, t.shipCount)}${kpi("spent", money(SUPPLIES_SPENT), t.spent)}</ul>
 <div class="split"><section class="card" aria-labelledby="stock-title"><div class="cardhead"><h3 id="stock-title">${t.stockTitle}</h3><button class="btn" type="button" id="order-low">${t.orderLow}</button></div>
 <ul class="stock">${STOCK.map(([name, unit, qty, min, goal, price, med]) => `<li data-stock><div class="who"><h4>${name[i]}</h4><p class="muted">${med ? t.med : t.supply}, ${money(price)}</p></div><p class="count"><strong class="qty">${qty}</strong> ${unit[i]}</p><div class="level" style="--v:${Math.min(qty / goal, 1).toFixed(2)};--min:${(min / goal).toFixed(2)}" aria-hidden="true"></div><p class="hint">${t.min} ${min}</p><p class="badge">${t.ok}</p><button class="btn btn--ghost" type="button">${t.order}<span class="sr">: ${name[i]}</span></button></li>`).join("")}</ul></section>
 <section class="card side" aria-labelledby="ships-title"><h3 id="ships-title">${t.shipsTitle}</h3><ul id="ships" class="ships" aria-live="polite"></ul></section></div>`,
 
     // Finans
-    `<h2 class="big-title">${t.tabs[7]}</h2><ul class="stats three">${kpi("money-income", money(INCOME), t.income)}${kpi("money-total", money(total), t.totalCost)}${kpi("money-net", money(INCOME - total), t.net)}</ul>
+    `<h2 class="big-title">${t.tabs[7]}</h2>${live(lang, root, "finance")}<ul class="stats three">${kpi("money-income", money(INCOME), t.income)}${kpi("money-total", money(total), t.totalCost)}${kpi("money-net", money(INCOME - total), t.net)}</ul>
 <div class="split"><section class="card expenses" aria-labelledby="costs-title"><h3 id="costs-title">${t.expenses}</h3><p class="muted">${t.costNote}</p>
 <div class="stack" aria-hidden="true">${costs.map(([id, , v]) => `<i data-part="${id}" style="flex-grow:${(v / total).toFixed(4)}"></i>`).join("")}</div>
 <ul class="bars">${costs.map(([id, name, v]) => `<li data-cost="${id}"><span>${name}</span><meter min="0" max="1000000" value="${v}" aria-label="${name}"></meter><strong>${money(v)} · ${percent(v)}</strong></li>`).join("")}</ul></section>
@@ -141,7 +142,7 @@ ${info([[t.salary, money(salary)], [t.shift, shift], [t.exp, `${years} ${t.years
 <ul class="months">${history.map(([a, b], n) => `<li><span class="cols" style="--a:${(a / 1500).toFixed(2)};--b:${(b / 1500).toFixed(2)}" aria-hidden="true"><i></i><i></i></span><span>${t.months[n]}</span><span class="sr">${t.earned} ${money(a * 1000)}, ${t.paid} ${money(b * 1000)}</span></li>`).join("")}</ul></section>
 <section class="card" aria-labelledby="pay-title"><h3 id="pay-title">${t.byDoctor}</h3><ul class="bars" id="doctor-pay">${DOCTORS.map((d) => `<li><span>${d[0]}</span><meter min="0" max="300000" value="${d[4]}" aria-label="${d[0]}"></meter><strong>${money(d[4])}</strong></li>`).join("")}</ul></section></div></div>`,
 
-    `<h2 class="big-title">${t.tabs[8]}</h2>${rules(lang)}${smart(lang)}`,
+    `<h2 class="big-title">${t.tabs[8]}</h2>${live(lang, root, "systems")}${rules(lang)}${smart(lang)}`,
   ];
 
   return `<div class="panel" data-panel data-busy="${t.busy}" data-free="${t.free}" data-done="${t.done}" data-finish="${t.finish}">

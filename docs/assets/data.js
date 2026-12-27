@@ -31,8 +31,8 @@ export const roomCost = (target, on, level) => ({ heat: Math.round(1800 + Math.m
 export const DOCTORS = [
   ["Dr. Elif Aksoy", ["Genel muayene", "General check-up"], 0, 1, 185000, "09:00–17:00", 11],
   ["Dr. Mert Demir", ["Genel sağlık", "General health"], 0, 3, 160000, "09:00–17:00", 7],
-  ["Dr. Selin Kurt", ["Dermatoloji", "Dermatology"], 1, 0, 210000, "10:00–18:00", 14],
-  ["Can Yıldız", ["Beslenme ve diyet", "Nutrition"], 1, 1, 115000, "10:00–18:00", 9],
+  ["Dr. Selin Kurt", ["Cilt sağlığı", "Skin health"], 1, 0, 210000, "10:00–18:00", 14],
+  ["Can Yıldız", ["Beslenme ve diyet", "Nutrition"], 1, 1, 115000, "09:00–18:00", 9],
 ];
 
 // [ad, yas, kan grubu, sikayet(tr,en), son ziyaret, doktor, sigorta(tr,en), nabiz, tansiyon]

@@ -35,6 +35,7 @@ export function createOps({ lang, state }) {
   const api = {
     payroll: () => staff.reduce((sum, p) => sum + p.salary, 0),
     spent: () => spent,
+    view: () => ({ staff, tasks, stock, ships, pending }), // canli sahneler buradan okur
     low: () => stock.filter((s) => s.qty < s.min && !pending(s)),
     // Komutta adi gecen urun, yoksa azalan tum urunler
     find: (text) => { const hit = stock.filter((s) => s.words.some((x) => text.includes(x))); return hit.length ? hit.filter((s) => !pending(s)) : api.low(); },

@@ -202,6 +202,14 @@ if (panel) {
   state.door = true; // gun icinde kapi acik baslar
   setSwitch(door, true);
 
+  // Bolumlerin canli sahneleri ilk acilista yuklenir (Genel Bakis ve Klinik haric)
+  let live = null, wantLive = null, openView = null;
+  const wakeLive = (id) => {
+    openView = id;
+    if (live) return live.open(id);
+    if (document.querySelector(`#${id} [data-lv]`)) wantLive ??= import("./panel-live.js").then((m) => { live = m.initLive({ lang, state, ops, visits, ledger, money, num, moving, log, panel, refresh: update }); live.open(openView); });
+  };
+
   // Sekmeler: tiklama, ok tuslari ve adres cubugundaki #bolum
   const tabs = all('[role="tab"]');
   const langLink = one(".nav a[hreflang]");
@@ -210,6 +218,7 @@ if (panel) {
   const show = (tab) => {
     const same = tab.getAttribute("aria-selected") === "true" && !document.getElementById(tab.getAttribute("aria-controls")).hidden;
     if (!same) paintTabs(tab); // bolumler CSS ile sirayla belirir
+    wakeLive(tab.getAttribute("aria-controls"));
     tab.scrollIntoView({ block: "nearest", inline: "center" });
   };
   const paintTabs = (tab) => tabs.forEach((t) => {
@@ -275,6 +284,7 @@ if (panel) {
     charts.paint();
     paintRooms();
     sync();
+    live?.paint();
   };
   refreshAll = update;
   lockDoor = (open) => { setDoor(open); syncPeople(); };
@@ -401,6 +411,7 @@ if (panel) {
     visits.filter((v) => v.dataset.status === "waiting").forEach((v) => {
       v.querySelector("button").disabled = active.some((a) => a.dataset.at === v.dataset.at) || !!one(`[data-doctor="${v.dataset.doc}"][data-leave]`);
     });
+    live?.paint();
   };
   const move = (visit, status) => {
     visit.dataset.status = status;
@@ -446,7 +457,7 @@ if (panel) {
   };
   play.addEventListener("click", () => {
     if (timers.length) return stop();
-    if (tabs[0].getAttribute("aria-selected") !== "true") show(clinicTab); // Genel Bakis'ta canli harita oynar
+    if (![0, 2, 3, 5].some((n) => tabs[n].getAttribute("aria-selected") === "true")) show(clinicTab); // canli sahnesi olan bolumler yerinde oynar
     visits.forEach((v) => move(v, "waiting"));
     const [open, noon, close] = all("[data-scene]");
     const steps = [() => { selectFloor(-1); open.click(); }];
