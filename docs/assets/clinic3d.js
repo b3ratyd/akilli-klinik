@@ -50,7 +50,7 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
     const g = c.getContext("2d");
     g.scale(2, 2);
     const sky = g.createLinearGradient(0, 0, 0, 512);
-    [[0, "#0f0c16"], [0.26, "#191322"], [0.36, "#2a1f35"], [0.42, "#4c3247"], [0.46, "#8a5250"], [0.485, "#d08a5e"], [0.499, "#f0b678"], [0.503, "#33262e"], [0.56, "#1d171f"], [1, "#120f15"]].forEach(([at, color]) => sky.addColorStop(at, color));
+    [[0, "#0f0c16"], [0.26, "#191322"], [0.36, "#2a1f35"], [0.42, "#4c3247"], [0.46, "#8a5250"], [0.485, "#d08a5e"], [0.499, "#f0b678"], [0.506, "#cf8c62"], [0.525, "#8a5650"], [0.56, "#4c3440"], [0.62, "#2a1f2a"], [0.72, "#1d171f"], [1, "#120f15"]].forEach(([at, color]) => sky.addColorStop(at, color));
     g.fillStyle = sky; g.fillRect(0, 0, 1024, 512);
     // ince yatay bulut seritleri
     for (let i = 0; i < 60; i++) {

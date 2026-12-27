@@ -235,7 +235,8 @@ if (panel) {
   const wanted = new URLSearchParams(location.search).get("oda")?.match(/^([01])-([0-3])$/);
   if (wanted) { state.floor = Number(wanted[1]); state.room = Number(wanted[2]); all("[data-floor]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.floor === wanted[1]))); }
   show(fromHash() || tabs[0]);
-  panel.dataset.ready = "1";
+  // Adresteki #bolum ile gelince sayfa ustten baslar, bolumun cevresinde odak cizgisi kalmaz
+  if (fromHash()) addEventListener("load", () => requestAnimationFrame(() => { if (document.activeElement?.matches(".view")) document.activeElement.blur(); scrollTo({ top: 0, behavior: "instant" }); }), { once: true });
   addEventListener("hashchange", () => { const tab = fromHash(); if (tab) { show(tab); scrollTo({ top: 0 }); setMenu(false); } });
 
   const log = (message, kind = "user") => {
@@ -264,6 +265,8 @@ if (panel) {
     set("co2", waitAir.toLocaleString(lang) + " ppm");
     airTag.textContent = waitAir > 1000 ? airTag.dataset.bad : airTag.dataset.ok;
     airTag.classList.toggle("is-busy", waitAir > 1000);
+    one("#co2-bar").style.setProperty("--v", Math.min((waitAir - 400) / 1000, 1));
+    one("#co2-bar").classList.toggle("is-bad", waitAir > 1000);
     airVent.disabled = state.rooms[0][2].vent > 0;
     center.paint();
     state.kw = kw;

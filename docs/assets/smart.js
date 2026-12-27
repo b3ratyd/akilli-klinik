@@ -11,6 +11,8 @@ q("[data-fridge]")?.addEventListener("click", (e) => {
   const button = e.currentTarget;
   const bad = !q("#fridge-state").classList.contains("is-busy");
   q("#fridge").textContent = (bad ? 9.6 : 4.2).toLocaleString(lang) + " °C";
+  q("#fridge-bar").style.setProperty("--v", bad ? 0.96 : 0.42);
+  q("#fridge-bar").classList.toggle("is-bad", bad);
   q("#fridge-state").textContent = bad ? button.dataset.bad : button.dataset.ok;
   q("#fridge-state").classList.toggle("is-busy", bad);
   button.textContent = bad ? button.dataset.fix : button.dataset.fail;
