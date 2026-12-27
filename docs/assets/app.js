@@ -471,32 +471,4 @@ one("[data-lamp]")?.addEventListener("click", (e) => {
   b.textContent = on ? b.dataset.off : b.dataset.on;
 });
 
-// Iletisim: oda sayisina gore isiklari yanan pencere cizimi
-const count = one("#rooms-count");
-if (count) {
-  const wall = one(".windows");
-  const draw = () => {
-    one("#rooms-out").textContent = count.value;
-    [...wall.children].forEach((w, n) => w.classList.toggle("lit", n < Number(count.value)));
-  };
-  count.addEventListener("input", draw);
-  draw();
-}
-
-// Iletisim formu: dogrulama (gercek gonderim yok)
-const form = one("form[data-demo]");
-if (form) {
-  const validate = (input) => {
-    const ok = input.checkValidity() && (input.type === "checkbox" || input.value.trim() !== "");
-    input.setAttribute("aria-invalid", String(!ok));
-    document.getElementById(input.id + "-error").textContent = ok ? "" : input.dataset.error;
-    return ok;
-  };
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const invalid = [...form.querySelectorAll("[required]")].filter((input) => !validate(input));
-    document.getElementById("status").textContent = invalid.length ? "" : form.dataset.success;
-    if (invalid.length) invalid[0].focus();
-    else { form.reset(); count?.dispatchEvent(new Event("input")); }
-  });
-}
+if (one("form[data-contact]")) import("./contact.js");

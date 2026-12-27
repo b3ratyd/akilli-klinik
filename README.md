@@ -10,7 +10,8 @@ HTML, CSS, JavaScript ve [Three.js](https://threejs.org) (MIT, `docs/assets/vend
 - **Ana Sayfa:** kaydırdıkça katlarına ayrılan bina, asistan ve canlı 3D model, odalar, kaydırdıkça saat ve gökyüzü değişen “Klinikte bir gün”, ekip ve sevkiyat
 - **Akıllı Sistemler:** seçilen olaya (hasta girişi, kalabalık, ısınan aşı dolabı, kapanış) binanın tepkisi, sensörlerin sıklığını ve sınırını gösteren canlı ölçüm şeridi
 - **Yönetim Paneli:** genel bakış, oda yönetimi, doktorlar, personel ve temizlik görevleri, hastalar, muayeneler, sevkiyat ve stok, finans, akıllı sistemler
-- **İletişim** ve özel **404**
+- **İletişim:** form doldukça binada odaların aydınlandığı görüşme talebi formu
+- Özel **404**
 
 ## Görseller
 Bütün bina ve oda görselleri, giriş animasyonunun kareleri (`docs/assets/seq`) ve günün saatleri (`docs/assets/gun`) bu projenin kendi 3D modelinden (`docs/assets/clinic3d.js`) gelir; model [Blender 4.5](https://www.blender.org) Cycles ile ışık hesaplanarak görselleştirildi. Doktor ve hasta fotoğrafları gerçek kişilere ait değildir: thispersondoesnotexist.com üzerinden alınan yapay zekâ (StyleGAN) üretimi yüzlerdir. Adlar ve sağlık bilgileri uydurmadır.

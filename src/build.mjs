@@ -1,10 +1,10 @@
 // Calistirma: node src/build.mjs  ->  docs/ klasorune TR ve EN sayfalarini yazar
 import { mkdirSync, writeFileSync } from "node:fs";
 import { content } from "./content.mjs";
-import { button, icon } from "./ui.mjs";
+import { button } from "./ui.mjs";
 import { panel, sections } from "./panel.mjs";
 import { home } from "./home.mjs";
-import { techPage, techText } from "./tech.mjs";
+import { techPage, techText, ROOMS } from "./tech.mjs";
 import { writePortraits } from "./portraits.mjs";
 
 writePortraits();
@@ -72,11 +72,17 @@ const pages = {
       `<div class="field"><label for="${id}">${label}</label>${control}<p class="error" id="${id}-error"></p></div>`;
     const attrs = (id) => `id="${id}" name="${id}" required data-error="${t.errors[id]}" aria-describedby="${id}-error"`;
     const pills = (name, legend, list) => `<fieldset class="pills"><legend>${legend}</legend><div>${list.map((v, n) => `<label><input type="radio" name="${name}" value="${v}"${n ? "" : " checked"}><span>${v}</span></label>`).join("")}</div></fieldset>`;
+    // Alan, yaktigi oda, etiketin binadaki yeri (%)
+    const zones = [["topic", "0-2", 38, 78], ["rooms", "0-x", 50, 59], ["name", "0-3", 62, 78], ["email", "1-3", 62, 44], ["time", "1-0", 38, 21], ["message", "1-2", 38, 44], ["consent", "1-1", 62, 21]].map((z, n) => [...z, t.labels[n]]);
+    const words = { zones, on: t.on, all: t.all, send: t.send, sending: t.sending, missing: t.missing, failed: t.failed, success: t.success };
+    const img = (name, extra = "") => `<img src="${root}assets/sistem/${name}.webp" alt="" width="1920" height="1080"${extra}>`;
+    const to = { demo: root + path(lang, "demo"), tech: root + path(lang, "tech"), code: "https://github.com/b3ratyd/akilli-klinik" };
     return `<section class="contact"><div class="wrap">
 <div class="contact-side"><h1>${t.h1}</h1><p class="muted">${t.lead}</p>
-<figure><img src="${root}assets/giris.webp" alt="${t.photoAlt}" width="1400" height="1120" fetchpriority="high"></figure>
-<h2 class="sr">${t.infoTitle}</h2><dl class="info">${t.info.map(([i, k, v]) => `<div>${icon(i)}<dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div>
-<form class="form" data-demo data-success="${t.success}" novalidate aria-labelledby="form-title"><h2 id="form-title">${t.formTitle}</h2>
+<div class="lab-stage"><div class="lab-view" role="img" aria-label="${t.stageAlt}">${img("kapali", ' fetchpriority="high"')}
+${Object.entries(ROOMS).map(([room, shape]) => `<div data-lit="${room}" style="clip-path:polygon(${shape.split(",").map((p) => p.split(" ").map((v) => v + "%").join(" ")).join(",")})">${img("acik")}</div>`).join("")}
+<p class="tag" aria-hidden="true"><span></span><strong></strong></p></div></div></div>
+<form class="form" data-contact='${JSON.stringify(words).replace(/'/g, "&#39;")}' novalidate aria-labelledby="form-title"><div class="form-head"><h2 id="form-title">${t.formTitle}</h2><p><strong id="done">3/7</strong> ${t.ready}</p><div class="lamps" aria-hidden="true">${"<i></i>".repeat(7)}</div><p class="muted">${t.required}</p></div>
 ${pills("topic", t.topic, t.topics)}
 <div class="counter"><label for="rooms-count">${t.count}</label><output id="rooms-out" for="rooms-count">8</output><input id="rooms-count" name="rooms" type="range" min="1" max="24" value="8"><div class="windows" aria-hidden="true">${"<i></i>".repeat(24)}</div></div>
 <div class="pair">${field("name", t.name, `<input ${attrs("name")} autocomplete="name">`)}
@@ -86,7 +92,7 @@ ${field("message", t.message, `<textarea ${attrs("message")} rows="4" placeholde
 <div class="field"><label class="check"><input type="checkbox" ${attrs("consent")}><span>${t.consent}</span></label><p class="error" id="consent-error"></p></div>
 <button class="btn" type="submit">${t.send}</button><p id="status" role="status"></p></form>
 </div></section>
-<section class="section next" aria-labelledby="next"><div class="wrap"><h2 id="next">${t.nextTitle}</h2><ol>${t.next.map(([h, p]) => `<li><h3>${h}</h3><p class="muted">${p}</p></li>`).join("")}</ol></div></section>`;
+<section class="section more" aria-labelledby="more"><div class="wrap"><img src="${root}assets/giris.webp" alt="${t.photoAlt}" width="1400" height="1120" loading="lazy"><div><h2 id="more">${t.moreTitle}</h2><ul>${t.more.map(([k, h, p]) => `<li><a href="${to[k]}"><strong>${h}</strong><span>${p}</span></a></li>`).join("")}</ul></div></div></section>`;
   },
   notFound(lang, root) {
     const t = content[lang].notFound;
