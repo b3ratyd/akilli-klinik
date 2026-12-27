@@ -34,8 +34,11 @@ function setState(r, state) {
 }
 function measure(r, t) {
   r.shown = r.v; r.out.textContent = text(r, r.v); r.dots.push([t, r.v]);
+}
+// Once sinir asimi, kisa sure sonra binanin tepkisi gorunur
+function react(r, t) {
   const e = r.event < 0 ? 9 : t - r.event;
-  setState(r, past(r, r.v) ? (e > (r.words ? .8 : 2) ? "act" : "alert") : e < 6.4 && r.state === "act" ? "act" : "");
+  setState(r, past(r, r.shown) ? (e > (r.words ? .8 : 2) ? "act" : "alert") : e < 6.4 && r.state === "act" ? "act" : "");
 }
 function draw(r, t) {
   const { pen, canvas } = r, w = canvas.width, h = canvas.height, s = devicePixelRatio > 1 ? 2 : 1;
@@ -68,7 +71,7 @@ function tick(dt) {
     while (r.dots[0]?.[0] < clock - SPAN) r.dots.shift();
     // Araligi olan sensor sirasi gelince, anlik olan degisince olcer
     if (r.every ? clock >= r.next : Math.abs(r.v - old) > .01 || !r.dots.length && !r.next) { r.next = clock + (r.every || 1) / FAST; measure(r, clock); }
-    else if (r.event < 0 && r.state) setState(r, "");
+    react(r, clock);
   }
 }
 function frame(now) {
@@ -86,7 +89,7 @@ rows.forEach((r, n) => {
   r.phase = n * 1.7;
   r.el.querySelector("button").addEventListener("click", () => {
     r.event = clock; r.asked = true; auto = clock + 9;
-    if (stopped) { for (let k = 0; k < 90; k++) tick(1 / 30); still(); } // hareket kapaliyken sonuc dogrudan gorunur
+    if (stopped) { for (let k = 0; k < 90; k++) tick(1 / 30); measure(r, clock); react(r, clock); still(); } // hareket kapaliyken sonuc dogrudan gorunur
   });
 });
 pause.addEventListener("click", () => { stopped = !stopped; pause.textContent = stopped ? pause.dataset.go : pause.dataset.stop; run(); });
