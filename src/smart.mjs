@@ -23,7 +23,7 @@ export function smart(lang) {
   const button = (attrs, label) => `<button class="btn btn--ghost" type="button" ${attrs}>${label}</button>`;
   return `<ul class="grid people smart">
 <li class="card"><h3>${t.queue}</h3><p class="muted">${t.queueText}</p><p>${t.now}</p><p class="big" id="queue" role="status">A-12</p>${button("data-call", t.call)}</li>
-<li class="card"><h3>${t.air}</h3><p class="muted">${t.co2}</p><p class="big" id="co2">1150 ppm</p><p class="badge is-busy" id="air-state" role="status">${t.airBad}</p>${button(`data-vent data-ok="${t.airOk}"`, t.vent)}</li>
+<li class="card"><h3>${t.air}</h3><p class="muted">${t.co2}</p><p class="big" id="co2">1150 ppm</p><p class="badge is-busy" id="air-state" data-ok="${t.airOk}" data-bad="${t.airBad}">${t.airBad}</p>${button(`data-vent`, t.vent)}</li>
 <li class="card"><h3>${t.fridge}</h3><p class="muted">${t.fridgeText}</p><p class="big" id="fridge">${lang === "tr" ? "4,2" : "4.2"} °C</p><p class="badge" id="fridge-state" role="alert">${t.fridgeOk}</p>${button(`data-fridge data-ok="${t.fridgeOk}" data-bad="${t.fridgeBad}" data-fail="${t.fail}" data-fix="${t.fix}"`, t.fail)}</li>
 <li class="card"><h3>${t.power}</h3><p class="muted">${t.powerText}</p><p class="big">${lang === "tr" ? "%92" : "92%"}</p><p class="badge" id="power-state" role="status">${t.powerOk}</p>${button(`data-power aria-pressed="false" data-ok="${t.powerOk}" data-bad="${t.powerBad}" data-fail="${t.cut}" data-fix="${t.restore}"`, t.cut)}</li>
 <li class="card"><h3>${t.remind}</h3><p class="muted">${t.remindText}</p><p id="remind-state" role="status"></p>${button(`data-remind data-done="${t.sent}"`, t.send)}</li>

@@ -2,6 +2,7 @@
 import { stage } from "./plan.mjs";
 import { assistant } from "./assistant.mjs";
 import { smart } from "./smart.mjs";
+import { command, score, split, rules } from "./command.mjs";
 import { portrait } from "./portraits.mjs";
 import { icon } from "./ui.mjs";
 import { FLOORS, ROOMS, DOCTORS, PATIENTS, VISITS, INCOME, COSTS, STAFF, STOCK, SUPPLIES_SPENT, roomCost } from "../docs/assets/data.js";
@@ -22,7 +23,7 @@ const text = {
     duty: "Görevde", openTasks: "Açık temizlik görevi", staffPay: "Aylık personel maaşı", role: "Görev", place: "Çalışma yeri", leave: "İzne ayır", cleaning2: "Temizlik görevleri", assignTitle: "Temizlik görevi ver", cleaner: "Görevli", assign: "Görevi ver",
     stockTitle: "Stok durumu", med: "İlaç", supply: "Tıbbi malzeme", min: "alt sınır", order: "Sipariş ver", orderLow: "Azalanların tümünü sipariş et", shipsTitle: "Sevkiyatlar", lowCount: "Alt sınırın altında", shipCount: "Bekleyen sevkiyat", spent: "Bu ay teslim alınan", ok: "Yeterli",
     staffCost: "Personel maaşları", supplyCost: "İlaç ve malzeme", months: ["Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"], monthsTitle: "Son altı ay", earned: "Gelir", paid: "Gider", tabsLabel: "Panel bölümleri",
-    stats: ["Açık oda", "Bekleyen", "Muayenede", "Bugünkü randevu"], scenes: ["Sabah açılışı", "Öğle arası", "Kapanış"], sceneTitle: "Akıllı senaryolar", play: "Günü canlandır", stop: "Durdur",
+    stats: ["Açık oda", "Bekleyen", "Muayenede", "Randevu"], scenes: ["Sabah açılışı", "Öğle arası", "Kapanış"], sceneTitle: "Akıllı senaryolar", play: "Günü canlandır", stop: "Durdur",
     lights: "Oda ışıkları", on: "Açık", off: "Kapalı", door: "Giriş kapısı", locked: "Kilitli", unlocked: "Açık", climate: "Klima", cooler: "Sıcaklığı azalt", warmer: "Sıcaklığı artır",
     energy: "Anlık tüketim (temsili)", log: "Olay günlüğü", empty: "Henüz bir işlem yok.",
     free: "Müsait", busy: "Muayenede", waiting: "Bekliyor", done: "Tamamlandı", start: "Muayeneyi başlat", finish: "Muayeneyi bitir",
@@ -42,7 +43,7 @@ const text = {
     duty: "On duty", openTasks: "Open cleaning tasks", staffPay: "Monthly staff salaries", role: "Role", place: "Based in", leave: "Put on leave", cleaning2: "Cleaning tasks", assignTitle: "Assign cleaning", cleaner: "Cleaner", assign: "Assign task",
     stockTitle: "Stock levels", med: "Medicine", supply: "Medical supply", min: "minimum", order: "Order", orderLow: "Order all low items", shipsTitle: "Deliveries", lowCount: "Below minimum", shipCount: "Pending deliveries", spent: "Received this month", ok: "In stock",
     staffCost: "Staff salaries", supplyCost: "Medicine and supplies", months: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], monthsTitle: "Last six months", earned: "Income", paid: "Expenses", tabsLabel: "Panel sections",
-    stats: ["Rooms lit", "Waiting", "In exam", "Appointments today"], scenes: ["Morning opening", "Lunch break", "Closing"], sceneTitle: "Smart scenes", play: "Play a clinic day", stop: "Stop",
+    stats: ["Rooms lit", "Waiting", "In exam", "Appointments"], scenes: ["Morning opening", "Lunch break", "Closing"], sceneTitle: "Smart scenes", play: "Play a clinic day", stop: "Stop",
     lights: "Room lights", on: "On", off: "Off", door: "Entrance door", locked: "Locked", unlocked: "Open", climate: "Climate", cooler: "Lower temperature", warmer: "Raise temperature",
     energy: "Current usage (illustrative)", log: "Activity log", empty: "No activity yet.",
     free: "Available", busy: "In exam", waiting: "Waiting", done: "Completed", start: "Start examination", finish: "Finish examination",
@@ -74,16 +75,15 @@ export function panel(lang, root, head) {
 
   const views = [
     // Genel bakis
-    `<h2 class="big-title">${t.tabs[0]}</h2><p class="live-line" data-live-status></p>
-<ul class="stats">${kpi("stat-lit", "0/8", t.stats[0])}${kpi("stat-wait", VISITS.length, t.stats[1])}${kpi("stat-exam", 0, t.stats[2])}${kpi("stat-total", VISITS.length, t.stats[3])}</ul>
-<div class="bento"><section class="card b-energy" aria-labelledby="energy-title"><div class="cardhead"><h3 id="energy-title">${t.energyChart}</h3><p class="readout" id="kw">${i ? "0.3" : "0,3"} kW</p></div>
-<div class="chart"><svg id="energy" viewBox="0 0 600 200" preserveAspectRatio="none" role="img" aria-label="${t.energyAlt}"></svg><output id="energy-tip" aria-hidden="true"></output></div>
-<meter id="kw-meter" min="0" max="7" low="3" high="5" optimum="0" value="0.3" aria-label="${t.energy}"></meter>
-<button class="btn btn--ghost" type="button" data-live data-pause="${t.pause}" data-resume="${t.resume}">${t.pause}</button></section>
+    `<div class="overhead"><div><h2 class="big-title">${t.tabs[0]}</h2><p class="live-line" data-live-status></p>
+<button class="live-btn" type="button" data-live data-pause="${t.pause}" data-resume="${t.resume}"><i aria-hidden="true"></i><span>${t.pause}</span></button></div>
+<ul class="stats">${score(lang)}${kpi("stat-lit", "0/8", t.stats[0])}${kpi("stat-wait", VISITS.length, t.stats[1])}${kpi("stat-exam", 0, t.stats[2])}${kpi("stat-total", VISITS.length, t.stats[3])}</ul></div>
+<div class="bento">${command(lang, root)}
 <div class="b-assistant">${assistant(lang)}</div>
-<section class="card b-air" aria-labelledby="air-title"><h3 id="air-title">${t.airByRoom}</h3><ul class="airlist">${allRooms.map(([f, r, name]) => `<li data-co2="${f}-${r}"><span>${name}</span><i aria-hidden="true"></i><strong></strong></li>`).join("")}</ul><p class="hint">${t.airLimit}</p></section>
+<section class="card b-energy" aria-labelledby="energy-title"><div class="cardhead"><h3 id="energy-title">${t.energyChart}</h3><p class="readout" id="kw">${i ? "0.3" : "0,3"} kW</p></div>
+<div class="chart"><svg id="energy" viewBox="0 0 600 200" preserveAspectRatio="none" role="img" aria-label="${t.energyAlt}"></svg><output id="energy-tip" aria-hidden="true"></output></div>
+${split(lang)}</section>
 <section class="card b-log" aria-labelledby="log-title"><h3 id="log-title">${t.log}</h3><ul id="log" class="log" aria-live="polite"><li data-empty class="muted">${t.empty}</li></ul></section></div>`,
-
     // Klinik: oda secici + buyuk kontroller
     `<h2 class="big-title">${t.roomsTitle}</h2>
 <div class="roomlist" role="group" aria-label="${t.pickRoom}">${allRooms.map(([f, r, name], n) => `<button type="button" data-at="${f}" data-room="${r}" aria-pressed="${n === 0}"><img src="${root}assets/rooms/${f}-${r}.webp" alt="" width="96" height="64" loading="lazy"><strong>${name}</strong><span></span></button>`).join("")}</div>
@@ -141,7 +141,7 @@ ${info([[t.salary, money(salary)], [t.shift, shift], [t.exp, `${years} ${t.years
 <ul class="months">${history.map(([a, b], n) => `<li><span class="cols" style="--a:${(a / 1500).toFixed(2)};--b:${(b / 1500).toFixed(2)}" aria-hidden="true"><i></i><i></i></span><span>${t.months[n]}</span><span class="sr">${t.earned} ${money(a * 1000)}, ${t.paid} ${money(b * 1000)}</span></li>`).join("")}</ul></section>
 <section class="card" aria-labelledby="pay-title"><h3 id="pay-title">${t.byDoctor}</h3><ul class="bars" id="doctor-pay">${DOCTORS.map((d) => `<li><span>${d[0]}</span><meter min="0" max="300000" value="${d[4]}" aria-label="${d[0]}"></meter><strong>${money(d[4])}</strong></li>`).join("")}</ul></section></div></div>`,
 
-    `<h2 class="big-title">${t.tabs[8]}</h2>${smart(lang)}`,
+    `<h2 class="big-title">${t.tabs[8]}</h2>${rules(lang)}${smart(lang)}`,
   ];
 
   return `<div class="panel" data-panel data-busy="${t.busy}" data-free="${t.free}" data-done="${t.done}" data-finish="${t.finish}">

@@ -5,6 +5,7 @@ import { initAssistant } from "./assistant.js";
 import { initManage } from "./manage.js";
 import { createOps } from "./ops.js";
 import { initCharts } from "./charts.js";
+import { initCommand } from "./command.js";
 
 const lang = document.documentElement.lang;
 const li = lang === "tr" ? 0 : 1;
@@ -33,6 +34,8 @@ const state = {
   mode: "light", close: false, room: 0, floor: -1, door: false, paused: false, busy: [], waiting: 4,
 };
 const ops = createOps({ lang, state });
+// Oda dolu mu: muayene surer, bekleme alaninda hasta ya da acik kapida danisma gorevlisi vardir
+const used = (f, r) => state.busy.some(([a, b]) => a === f && b === r) || (f === 0 && r === 2 && state.waiting > 0) || (f === 0 && r === 0 && state.door);
 const ledger = { doctors: DOCTORS.reduce((s, d) => s + d[4], 0) }; // doktor maaslari toplami
 // Panel varsa asagida daha genis bir guncelleme ve kapi kontrolu baglanir
 let refreshAll = null, lockDoor = null;
@@ -138,9 +141,9 @@ function paintRooms() {
   const src = one("#room-img").getAttribute("src").replace(/\d-\d\.webp$/, f + "-" + r + ".webp");
   if (one("#room-img").getAttribute("src") !== src) { one("#room-img").src = src; one("#room-img").alt = name + " " + card.dataset.alt; }
   one("#room-img").classList.toggle("dim", !room.on);
-  const used = state.busy.some(([a, b]) => a === f && b === r) || (f === 0 && r === 2 && state.waiting > 0);
-  text("room-use", used ? card.dataset.used : card.dataset.empty);
-  one("#room-use").classList.toggle("is-busy", used);
+  const occupied = used(f, r);
+  text("room-use", occupied ? card.dataset.used : card.dataset.empty);
+  one("#room-use").classList.toggle("is-busy", occupied);
   setSwitch(one("[data-light]"), room.on);
   one(".dial").style.setProperty("--v", room.on ? room.level : 0);
   one(".ruler").style.setProperty("--v", (room.target - 17) / 11);
@@ -195,6 +198,8 @@ const panel = one("[data-panel]");
 if (panel) {
   const set = (id, value) => (document.getElementById(id).textContent = value);
   const door = one("[data-door]");
+  state.door = true; // gun icinde kapi acik baslar
+  setSwitch(door, true);
 
   // Sekmeler: tiklama, ok tuslari ve adres cubugundaki #bolum
   const tabs = all('[role="tab"]');
@@ -203,7 +208,7 @@ if (panel) {
   const clinicTab = tabs[1];
   const show = (tab) => {
     const same = tab.getAttribute("aria-selected") === "true" && !document.getElementById(tab.getAttribute("aria-controls")).hidden;
-    if (moving && !same && document.startViewTransition && panel.dataset.ready) document.startViewTransition(() => paintTabs(tab)); else paintTabs(tab);
+    if (!same) paintTabs(tab); // bolumler CSS ile sirayla belirir
     tab.scrollIntoView({ block: "nearest", inline: "center" });
   };
   const paintTabs = (tab) => tabs.forEach((t) => {
@@ -233,26 +238,34 @@ if (panel) {
   panel.dataset.ready = "1";
   addEventListener("hashchange", () => { const tab = fromHash(); if (tab) { show(tab); scrollTo({ top: 0 }); setMenu(false); } });
 
-  const log = (message) => {
+  const log = (message, kind = "user") => {
     const item = document.createElement("li");
+    item.className = "log-" + kind;
     const time = document.createElement("time");
     time.textContent = new Date().toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    item.append(time, " " + message);
+    item.append(time, Object.assign(document.createElement("span"), { textContent: message }));
     const list = document.getElementById("log");
     list.querySelector("[data-empty]")?.remove();
     list.prepend(item);
-    while (list.children.length > 6) list.lastChild.remove();
+    while (list.children.length > 7) list.lastChild.remove();
   };
 
   const charts = initCharts({ lang, state, moving });
   // Temsili enerji hesabi ve sayaclar
   const update = () => {
     const rooms = state.rooms.flat();
-    const lit = rooms.filter((r) => r.on).length;
-    const kw = 0.3 + rooms.reduce((sum, r) => sum + (r.on ? r.level * 0.003 : 0) + Math.abs(r.target - r.temp) * 0.15 + 0.12 + (r.vent > 0 ? 0.2 : 0), 0);
-    set("stat-lit", `${lit}/${rooms.length}`);
-    set("kw", kw.toLocaleString(lang, { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + " kW");
-    one("#kw-meter").value = kw;
+    const total = (part) => rooms.reduce((sum, r) => sum + part(r), 0);
+    const parts = [0.3 + rooms.length * 0.12, total((r) => (r.on ? r.level * 0.003 : 0)), total((r) => Math.abs(r.target - r.temp) * 0.15), total((r) => (r.vent > 0 ? 0.2 : 0))];
+    const kw = parts.reduce((a, b) => a + b, 0);
+    center.count(one("#stat-lit"), rooms.filter((r) => r.on).length, (v) => `${Math.round(v)}/${rooms.length}`);
+    center.count(one("#kw"), kw, (v) => num(v) + " kW");
+    parts.forEach((v, n) => { one(`[data-kw="${n}"]`).style.flexGrow = v; one(`[data-kwout="${n}"]`).textContent = num(v); });
+    const waitAir = Math.round(state.rooms[0][2].co2), airTag = one("#air-state"), airVent = one("[data-vent]");
+    set("co2", waitAir.toLocaleString(lang) + " ppm");
+    airTag.textContent = waitAir > 1000 ? airTag.dataset.bad : airTag.dataset.ok;
+    airTag.classList.toggle("is-busy", waitAir > 1000);
+    airVent.disabled = state.rooms[0][2].vent > 0;
+    center.paint();
     state.kw = kw;
     ops.paint();
     charts.paint();
@@ -275,6 +288,9 @@ if (panel) {
     if (state.floor !== f) selectFloor(f); else { paintRooms(); load3d().then(sync); }
     if (inside) enterRoom();
   }));
+  one("[data-vent]").addEventListener("click", () => { state.rooms[0][2].vent = 6; log(FLOORS[0].rooms[2][li] + ": " + one("[data-vent]").textContent); update(); });
+  const openRoom = (f, r) => { show(clinicTab); one(`.roomlist [data-at="${f}"][data-room="${r}"]`).click(); scrollTo({ top: 0 }); clinicTab.focus({ preventScroll: true }); };
+  const center = initCommand({ lang, state, ops, used, log, refresh: update, openRoom, moving, setSwitch });
   one("[data-enter]").addEventListener("click", () => {
     enterRoom();
     stage.scrollIntoView({ block: "center" });
@@ -328,19 +344,20 @@ if (panel) {
 
   one("[data-live]").addEventListener("click", (e) => {
     state.paused = !state.paused;
-    e.currentTarget.textContent = state.paused ? e.currentTarget.dataset.resume : e.currentTarget.dataset.pause;
+    e.currentTarget.querySelector("span").textContent = state.paused ? e.currentTarget.dataset.resume : e.currentTarget.dataset.pause;
+    panel.classList.toggle("paused", state.paused);
   });
 
   // Canli sensor benzetimi: dolu odada CO2 artar, havalandirinca duser, sicaklik hedefe yaklasir
   setInterval(() => {
     if (state.paused || document.hidden) return;
     state.rooms.forEach((list, f) => list.forEach((room, r) => {
-      const used = state.busy.some(([a, b]) => a === f && b === r) || (f === 0 && r === 2 && state.waiting > 0);
       room.temp += (room.target - room.temp) * 0.12;
       room.hum += Math.sin(Date.now() / 9000 + f * 3 + r) * 0.2;
       if (room.vent > 0) { room.co2 += (450 - room.co2) * 0.28; room.vent--; }
-      else room.co2 = Math.min(Math.max(room.co2 + (used ? 9 : -4) - (room.purifier ? 14 : 0), 450), 1350);
+      else room.co2 = Math.min(Math.max(room.co2 + (used(f, r) ? (r === 0 && f === 0 ? 1 : 9) : -4) - (room.purifier ? 14 : 0), 450), 1350);
     }));
+    center.tick();
     update();
   }, 2500);
 
@@ -425,7 +442,7 @@ if (panel) {
   };
   play.addEventListener("click", () => {
     if (timers.length) return stop();
-    show(clinicTab);
+    if (tabs[0].getAttribute("aria-selected") !== "true") show(clinicTab); // Genel Bakis'ta canli harita oynar
     visits.forEach((v) => move(v, "waiting"));
     const [open, noon, close] = all("[data-scene]");
     const steps = [() => { selectFloor(-1); open.click(); }];
@@ -441,6 +458,14 @@ if (panel) {
     timers = steps.map((run, i) => setTimeout(run, i * 1700 + 300));
   });
 
+  // Kartin isigi imleci izler
+  if (moving) panel.addEventListener("pointermove", (e) => {
+    const card = e.target.closest(".card");
+    if (!card) return;
+    const b = card.getBoundingClientRect();
+    card.style.setProperty("--mx", e.clientX - b.left + "px"); card.style.setProperty("--my", e.clientY - b.top + "px");
+  }, { passive: true });
+
   // Hasta arama
   document.getElementById("search").addEventListener("input", (e) => {
     const q = e.target.value.trim().toLocaleLowerCase("tr");
@@ -455,7 +480,7 @@ if (panel) {
 // Akilli asistan (ana sayfa ve panel)
 initAssistant({
   state, lang, money, ops,
-  used: (f, r) => state.busy.some(([a, b]) => a === f && b === r) || (f === 0 && r === 2 && state.waiting > 0),
+  used,
   refresh: () => { if (refreshAll) refreshAll(); else { paintRooms(); load3d()?.then(sync); } },
   setDoor: (open) => { if (lockDoor) lockDoor(open); else { state.door = open; syncPeople(); } },
 });

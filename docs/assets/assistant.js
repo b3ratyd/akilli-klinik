@@ -63,7 +63,7 @@ export function initAssistant({ state, lang, used, money, refresh, setDoor, ops 
     }
     const list = tips();
     const key = list.map((t) => t[1] + t[0].replace(/\(\d+ ppm\)/, "")).join("|") || "-";
-    if (key === last) return;
+    if (key === last) return boxes.forEach((box) => box.querySelectorAll(".tips span").forEach((el, n) => { if (list[n] && el.textContent !== list[n][0]) el.textContent = list[n][0]; }));
     last = key;
     boxes.forEach((box) => box.querySelector(".tips").replaceChildren(...(list.length ? list : [[w.fine]]).map(([label, action, run]) => {
       const item = document.createElement("li");

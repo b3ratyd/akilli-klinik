@@ -7,14 +7,6 @@ q("[data-call]")?.addEventListener("click", () => {
   out.textContent = "A-" + (Number(out.textContent.split("-")[1]) + 1);
 });
 
-q("[data-vent]")?.addEventListener("click", (e) => {
-  const button = e.currentTarget;
-  q("#co2").textContent = "620 ppm";
-  q("#air-state").textContent = button.dataset.ok;
-  q("#air-state").classList.remove("is-busy");
-  button.disabled = true;
-});
-
 q("[data-fridge]")?.addEventListener("click", (e) => {
   const button = e.currentTarget;
   const bad = !q("#fridge-state").classList.contains("is-busy");

@@ -40,6 +40,7 @@
   --scale-light: linear-gradient(90deg, #3a3142, #ffc27a);
   --scale-heat: linear-gradient(90deg, #3a93e3, #37d9c0, #6be337, #e3cf37, #e34a37);
   --area: linear-gradient(rgb(255 194 122 / .45), rgb(255 194 122 / 0));
+  --sweep: linear-gradient(rgb(255 194 122 / 0), rgb(255 194 122 / .1) 80%, rgb(255 194 122 / .55) 98%, rgb(255 194 122 / 0));
   --veil-side: linear-gradient(90deg, rgb(16 12 20 / .7), rgb(16 12 20 / .36) 34%, rgb(16 12 20 / 0) 58%), radial-gradient(70% 75% at 12% 88%, rgb(16 12 20 / .88) 30%, rgb(16 12 20 / 0) 100%);
   --veil-up: linear-gradient(rgb(16 12 20 / 0) 34%, rgb(16 12 20 / .94) 68%);
   --veil-day: linear-gradient(90deg, rgb(16 12 20 / .92) 8%, rgb(16 12 20 / .74) 32%, rgb(16 12 20 / 0) 60%), linear-gradient(rgb(16 12 20 / 0) 45%, rgb(16 12 20 / .7));
