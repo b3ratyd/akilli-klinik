@@ -202,7 +202,7 @@ summary::after { content: "+"; font-size: 1.5rem; font-weight: 300; color: var(-
 .faq summary { font: var(--h3); min-height: 60px; }
 
 .cta { position: relative; display: grid; align-items: end; min-height: 640px; overflow: hidden; }
-.cta > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cta > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 82% 50%; }
 .cta::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--veil-up); }
 .cta .wrap { position: relative; z-index: 2; padding-block: var(--s5); }
 .cta h2 { max-width: 16ch; }
@@ -734,3 +734,6 @@ dialog p { margin-block: var(--s2); font: var(--label); }
   .scrub .gauges { width: 480px; }
 }
 body:has(.lab) .header .wrap, .header.stuck .wrap { background: var(--bar-bg); border-color: var(--line); }
+
+/* Tablette yazi binanin ustune geldigi icin karartma alttan gelir */
+@media (min-width: 768px) and (max-width: 1279px) { .hero-pin::after, .cta::before { background: var(--veil-up); } }
