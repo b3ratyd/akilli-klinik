@@ -8,12 +8,14 @@ HTML, CSS, JavaScript ve [Three.js](https://threejs.org) (MIT, `docs/assets/vend
 
 ## Sayfalar (TR ve EN)
 - **Ana Sayfa:** kaydırdıkça katlarına ayrılan bina, asistan ve canlı 3D model, odalar, kaydırdıkça saat ve gökyüzü değişen “Klinikte bir gün”, ekip ve sevkiyat
-- **Akıllı Sistemler:** seçilen olaya (hasta girişi, kalabalık, ısınan aşı dolabı, kapanış) binanın tepkisi, sensör tablosu
+- **Akıllı Sistemler:** seçilen olaya (hasta girişi, kalabalık, ısınan aşı dolabı, kapanış) binanın tepkisi, sensörlerin sıklığını ve sınırını gösteren canlı ölçüm şeridi
 - **Yönetim Paneli:** genel bakış, oda yönetimi, doktorlar, personel ve temizlik görevleri, hastalar, muayeneler, sevkiyat ve stok, finans, akıllı sistemler
 - **İletişim** ve özel **404**
 
 ## Görseller
 Bütün bina ve oda görselleri, giriş animasyonunun kareleri (`docs/assets/seq`) ve günün saatleri (`docs/assets/gun`) bu projenin kendi 3D modelinden (`docs/assets/clinic3d.js`) gelir; model [Blender 4.5](https://www.blender.org) Cycles ile ışık hesaplanarak görselleştirildi. Doktor ve hasta fotoğrafları gerçek kişilere ait değildir: thispersondoesnotexist.com üzerinden alınan yapay zekâ (StyleGAN) üretimi yüzlerdir. Adlar ve sağlık bilgileri uydurmadır.
+
+Dış cephe görsellerindeki ağaç, çalı, çim ve gökyüzü [Poly Haven](https://polyhaven.com) taramalarıdır (CC0): Jacaranda Tree, Island Tree 02, Searsia Lucida, Grass Medium 01; gökyüzü Qwantani Dusk 2, Morning, Noon, Late Afternoon ve Night (Pure Sky).
 
 3D sahnedeki hazır dosyalar (`docs/assets/3d`, hepsi [CC0](https://creativecommons.org/publicdomain/zero/1.0/)):
 - [Poly Haven](https://polyhaven.com): Modern Arm Chair 01 (koltuk), Clean Asphalt, Square Concrete Pavers, Roof Planks, Laminate Floor 02, Oak Veneer 01, Painted Plaster Wall, Fabric Pattern 07, Gravel Floor, Bark Brown 02 (dokular)
