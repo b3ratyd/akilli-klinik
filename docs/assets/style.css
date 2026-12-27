@@ -659,7 +659,7 @@ dialog p { margin-block: var(--s2); font: var(--label); }
   .b-map, .b-energy, .b-assistant, .b-log { grid-column: 1 / -1; }
   .twin-view { width: 100%; margin: 0; }
   .twin polyline, .node { display: block; }
-  .spot { left: 1.5%; top: var(--y); translate: 0 -50%; width: 18.5%; padding: 8px 12px; }
+  .spot { left: 1.5%; top: var(--y); translate: 0 -50%; width: 19%; padding: 5px 9px; }
   .spot--r { left: auto; right: 1.5%; }
   .spot > span { position: static; width: auto; height: auto; clip-path: none; font: var(--small); font-size: .75rem; line-height: 1.25; }
   .dock { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
@@ -741,6 +741,7 @@ dialog p { margin-block: var(--s2); font: var(--label); }
   .bento { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   .b-energy { grid-column: span 8; }
   .b-log { grid-column: span 4; }
+  .spot { width: 18.5%; padding: 8px 12px; }
   .overhead .stat strong { font-size: 2.75rem; }
   .people { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .roomlist { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); margin-inline: 0; padding-inline: 0; overflow: visible; }

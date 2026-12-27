@@ -9,7 +9,7 @@ HTML, CSS, JavaScript ve [Three.js](https://threejs.org) (MIT, `docs/assets/vend
 ## Sayfalar (TR ve EN)
 - **Ana Sayfa:** kaydırdıkça katlarına ayrılan bina, asistan ve canlı 3D model, odalar, kaydırdıkça saat ve gökyüzü değişen “Klinikte bir gün”, ekip ve sevkiyat
 - **Akıllı Sistemler:** seçilen olaya (hasta girişi, kalabalık, ısınan aşı dolabı, kapanış) binanın tepkisi, sensörlerin sıklığını ve sınırını gösteren canlı ölçüm şeridi
-- **Yönetim Paneli:** genel bakış, oda yönetimi, doktorlar, personel ve temizlik görevleri, hastalar, muayeneler, sevkiyat ve stok, finans, akıllı sistemler
+- **Yönetim Paneli:** genel bakış (canlı bina haritası, bina puanı ve otomatik pilot), oda yönetimi, doktorlar, personel ve temizlik görevleri, hastalar, muayeneler, sevkiyat ve stok, finans, otomasyon
 - **İletişim:** form doldukça binada odaların aydınlandığı görüşme talebi formu
 - Özel **404**
 
