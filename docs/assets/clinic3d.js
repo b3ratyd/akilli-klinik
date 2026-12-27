@@ -267,6 +267,8 @@ export async function createClinic(host, names, { lang = "tr", calm = false, onP
       const map = tex(file);
       map.flipY = false;
       const material = new THREE.MeshStandardMaterial({ map, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.78 });
+      // Deri gri, ahsap sicak tonludur: yalniz deri adacayina boyanir
+      if (name === "koltuk") material.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.46, 0.53, 0.44), smoothstep(0.5, 0.72, diffuseColor.b / max(diffuseColor.r, 0.001)));"); };
       models.set(name, [g, material]);
     });
     loaded = true;
@@ -514,9 +516,9 @@ export async function createClinic(host, names, { lang = "tr", calm = false, onP
     world.add(group);
     box(group, 12.4, 0.25, 8.4, band, 0, -0.25, 0);
     const glow = SPOTS.map(([x, z], r) => {
-      const floorMat = pbr("zemin", 2.2, { normal: "zemin-n", roughness: 0.5 });
+      const floorMat = pbr("zemin", 2.2, { normal: "zemin-n", roughness: 0.5, color: 0xf0f0ff });
       box(group, 5.94, 0.03, 3.94, floorMat, x, 0, z, false);
-      const lamp = new THREE.PointLight(0xffeacb, 0, 6, 1.6);
+      const lamp = new THREE.PointLight(0xfff3e4, 0, 6, 1.6);
       lamp.position.set(x, f * H + 2.3, z);
       world.add(lamp); // isik sayisi hep ayni kalir: degisirse butun golgelendiriciler yeniden derlenir
       const inside = new THREE.Group();
@@ -870,7 +872,7 @@ export async function createClinic(host, names, { lang = "tr", calm = false, onP
       rooms.forEach((list, f) => list.forEach((room, r) => {
         const g = floors[f].glow[r];
         const power = room.on ? 0.35 + room.level / 100 : 0;
-        g.tones = [new THREE.Color(0x8e949c).lerp(new THREE.Color(0xfffaf0), room.on ? 0.55 + room.level / 220 : 0).multiplyScalar(room.on ? 1.7 : 1), new THREE.Color(0)];
+        g.tones = [new THREE.Color(0x8e949c).lerp(new THREE.Color(0xf6f8ff), room.on ? 0.55 + room.level / 220 : 0).multiplyScalar(room.on ? 1.7 : 1), new THREE.Color(0)];
         g.map = mode === "light" ? g.tones : [new THREE.Color().setHSL(hue(room), 0.7, 0.55), new THREE.Color().setHSL(hue(room), 0.85, 0.3)];
         g.power = mode === "light" ? 9 * power : 5;
         g.label(mode === "air" ? Math.round(room.co2) + " ppm" : mode === "temp" ? room.temp.toLocaleString(lang, { maximumFractionDigits: 1 }) + "°" : room.on ? (room.level / 100).toLocaleString(lang, { style: "percent" }) : "—", active && active[0] === f && active[1] === r);
