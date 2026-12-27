@@ -7,8 +7,11 @@ const FILES = new URL("./3d/", import.meta.url).href;
 const SUN = new THREE.Vector3(-0.62, 0.3, 0.55); // batan gunes: alcak ve yandan
 const SAMPLES = 48; // goruntu durunca biriktirilen kare sayisi
 
-export function createClinic(host, names, { lang = "tr", calm = false, onPick = () => {}, samples = 16 } = {}) { // samples: ekranda duran goruntu icin biriktirilen kare (0: hic)
-  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+// Kurulum parcalara bolunur: aralarda sayfa kaydirma ve tiklamaya yanit verir
+const breathe = () => new Promise((ok) => setTimeout(ok));
+
+export async function createClinic(host, names, { lang = "tr", calm = false, onPick = () => {}, samples = 16 } = {}) { // samples: ekranda duran goruntu icin biriktirilen kare (0: hic)
+  const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25));
   renderer.shadowMap.enabled = samples > 0; // kaydirmali turda golge yok: akicilik icin
   renderer.shadowMap.autoUpdate = false; // golge yalnizca sahne degisince hesaplanir
@@ -70,6 +73,7 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
   }
   const shiny = (m, power = 1) => { m.envMapIntensity = SKY * power; m.envMap = scene.environment; return m; };
 
+  await breathe();
   // Isiklar: gunes, gokten gelen yaygin isik, oda lambasi
   const shade = (light, size, reach) => {
     light.castShadow = true;
@@ -198,6 +202,7 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
     g.globalAlpha = 0.06; for (let i = 0; i < 1500; i++) { g.fillStyle = i % 2 ? "#000" : "#fff"; g.fillRect(rnd() * 320, rnd() * 230, 2, 2); }
   }));
 
+  await breathe();
   // Yapraklar: gercek yaprak fotografindan dal kumeleri, normali disa donuk
   const leafMat = new THREE.MeshStandardMaterial({ map: tex("yaprak"), alphaTest: 0.38, side: THREE.DoubleSide, vertexColors: true, color: 0xdfe8b8, roughness: 0.85 });
   leafMat.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace("#include <normal_fragment_begin>", "vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;"); };
@@ -248,7 +253,9 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
   // Hazir modeller: kisiler ve koltuk (modeller.bin), gelince yerlerine konur
   const models = new Map();
   let loaded = false;
-  fetch(FILES + "modeller.bin").then((r) => r.arrayBuffer()).then((buffer) => {
+  let finish;
+  const built = new Promise((ok) => (finish = ok)); // modeller, bina kurulup birlestirildikten sonra yerine konur
+  fetch(FILES + "modeller.bin").then(async (r) => { const buffer = await r.arrayBuffer(); await built; return buffer; }).then((buffer) => {
     const size = new DataView(buffer).getUint32(0, true), at = 4 + size;
     JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, size))).meshes.forEach(({ name, tex: file, n, count, lo, size: s, at: [p, q, t, i] }) => {
       const g = new THREE.BufferGeometry(), pos = new Float32Array(n * 3);
@@ -401,6 +408,7 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
   const mirror = shiny(new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.03 }), 0.7);
   const bulbMat = mat(0xfff1d8, { emissive: 0xffdca6, emissiveIntensity: 1.1 });
 
+  await breathe();
   // Zemin ve cevre
   const world = new THREE.Group(), land = new THREE.Group();
   scene.add(world);
@@ -449,6 +457,7 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
     [-0.62, 0.62].forEach((dx) => { box(land, 0.05, 0.42, 0.42, profile, s * 4.4 + dx, -0.23, 6.7); limb(land, 0.02, [s * 4.4 + dx, 0.15, 6.48], [s * 4.4 + dx, 0.66, 6.38], profile); });
   });
 
+  await breathe();
   // Araba: yan profilden cikarilan govde, daralan cam kabin, jantli teker
   const car = (x, z, color, turn = 0) => {
     const g = new THREE.Group(); g.position.set(x, -0.27, z); g.rotation.y = turn; land.add(g);
@@ -478,6 +487,7 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
   };
   car(-23, 11.3, 0x5f7480); car(19, 11.3, 0xe4e2dc); car(27, 16, 0x7a2f28, Math.PI);
 
+  await breathe();
   // Pencere ve kapi bosluklu duvar; delikler: [merkez, genislik, alt, ust]
   const wall = (p, side, at, from, to, h, holes, material, t = 0.12) => {
     const put = (a, b, y, k) => b - a > 0.001 && k > 0.001 && (side ? box(p, t, k, b - a, material, at, y, (a + b) / 2) : box(p, b - a, k, t, material, (a + b) / 2, y, at));
@@ -497,7 +507,7 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
   const stoneWall = plaster(0xcdc3b3), glowStrip = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffc27a, emissiveIntensity: 3 });
   const guard = shiny(new THREE.MeshStandardMaterial({ color: 0xc9dade, metalness: 1, roughness: 0.03, transparent: true, opacity: 0.2, depthWrite: false }), 1);
   const outside = plaster(0xf1ebdf), band = plaster(0xe4dccd), roomTones = [0xb9c0ab, 0xe0d0b6, 0xdcc0a9, 0xc3cbbb];
-  const floors = names.map((rooms, f) => {
+  const raise = (rooms, f) => {
     const group = new THREE.Group();
     group.position.y = f * H;
     world.add(group);
@@ -506,8 +516,8 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
       const floorMat = pbr("zemin", 2.2, { normal: "zemin-n", roughness: 0.5 });
       box(group, 5.94, 0.03, 3.94, floorMat, x, 0, z, false);
       const lamp = new THREE.PointLight(0xffd99a, 0, 6, 1.6);
-      lamp.position.set(x, 2.3, z);
-      group.add(lamp);
+      lamp.position.set(x, f * H + 2.3, z);
+      world.add(lamp); // isik sayisi hep ayni kalir: degisirse butun golgelendiriciler yeniden derlenir
       const inside = new THREE.Group();
       group.add(inside);
       furnish(inside, f, r, x, z);
@@ -576,7 +586,10 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
     }
     merge(facade);
     return { group, glow, interior, facade, doctors, patients, glass, cozy, lights };
-  });
+  };
+  const floors = [];
+  for (const rooms of names) { await breathe(); floors.push(raise(rooms, floors.length)); }
+  await breathe();
 
   // Cati: ince genis sacak, gunes panelleri, teras bitkileri, klima dis uniteleri
   const roof = new THREE.Group();
@@ -596,6 +609,7 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
   box(roof, 4.8, 0.05, 2.6, wood, 2.9, -0.07, 1.9); [1.2, 4.6].forEach((x) => { box(roof, 1.5, 0.42, 0.5, plaster(0xcfc8bc), x, -0.02, 3); add(roof, foliage([-0.5, -0.15, 0.2, 0.52].map((d) => [x + d, 0.62, 3, 0.3]), 220, 0.32), leafMat, 0, 0, 0); });
   merge(roof);
 
+  await breathe();
   // Giris: boydan sacak, ahsap cerceve, surgulu cam kapi, isikli tabela
   const entry = floors[0].group;
   const porch = new THREE.Group();
@@ -623,7 +637,9 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
     box(l, 0.98, 2.2, 0.02, floors[0].glass[2], 0, 0.04, 4.1, false); [-0.49, 0.49].forEach((dx) => box(l, 0.05, 2.28, 0.05, profile, dx, 0, 4.1)); [0, 2.24].forEach((y) => box(l, 1, 0.06, 0.05, profile, 0, y, 4.1));
     limb(l, 0.014, [x < 0 ? 0.36 : -0.36, 0.75, 4.16], [x < 0 ? 0.36 : -0.36, 1.45, 4.16], metal); return l;
   });
+  await breathe();
   merge(land);
+  await breathe();
 
   // Aksam aydinlatmasi: sacak alti, park lambalari ve pencerelerden cime vuran isik
   const spot = (x, y, z, power, reach, color = 0xffc78a) => { const l = new THREE.PointLight(color, power, reach, 1.5); l.position.set(x, y, z); world.add(l); return l; };
@@ -666,7 +682,8 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
       floor.glow.forEach((g, r) => {
         const paint = close ? g.tones : g.map; // olcum renkleri yalnizca kat planinda gorunur
         if (paint) { g.floorMat.color.copy(paint[0]); g.floorMat.emissive.copy(paint[1]); }
-        if (close) { g.inside.visible = here && close[1] === r; g.lamp.visible = g.sprite.visible = false; }
+        if (close) { g.inside.visible = here && close[1] === r; g.sprite.visible = false; g.open = false; }
+        g.lamp.intensity = g.open ? g.power || 0 : 0;
       });
     });
     shells.forEach((g, key) => (g.visible = !!close && key === close.join("-")));
@@ -727,7 +744,9 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
 
   // Kare biriktirme: goruntu durunca yumusak golge ve ortam golgesi (AO) icin kareler ortalanir
   const target = (depthBuffer) => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer });
-  const shot = target(true), sum = target(false);
+  const shot = target(true); shot.samples = 4;
+  const quick = target(true); quick.samples = 4; // dondururken yarim cozunurluk: dahili ekran kartinda da akar
+  const sum = target(false);
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), flatCam = new THREE.Camera(), stageQuad = new THREE.Scene().add(quad);
   quad.frustumCulled = false;
   const pass = (map, tail, extra) => new THREE.ShaderMaterial({ uniforms: { map: { value: map.texture }, k: { value: 1 } }, depthTest: false, depthWrite: false, ...extra,
@@ -737,14 +756,34 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
   const paint = (material, to) => { quad.material = material; renderer.setRenderTarget(to); renderer.render(stageQuad, flatCam); renderer.setRenderTarget(null); };
   const overlay = () => { if (!close && selected >= 0) { renderer.clearDepth(); renderer.render(tags, camera); } };
 
+  // Golgelendiriciler arka planda derlenir; hazir olana dek onizleme (ya da onceki gorunum) kalir, sayfa donmaz
+  const warm = { out: false, in: false }, heating = {};
+  const heat = (side) => heating[side] ??= (async () => {
+    light(false);
+    bulb.visible = side === "in";
+    renderer.setRenderTarget(shot);
+    const wait = renderer.compileAsync(scene, camera);
+    renderer.setRenderTarget(null);
+    bulb.visible = !!close;
+    fresh = false;
+    await wait.catch(() => {});
+    warm[side] = true;
+  })();
+  let open = false; // dokular ve modeller geldi mi
   let last = null, moved = 0; // surukleme durumu
   let done = 0, fresh = false, slow = 0, began = 0;
-  const render = () => { // hareket sirasinda tek kare
+  const render = (still = false) => { // hareket sirasinda tek kare
     aim();
     if (!fresh) { light(false); fresh = true; }
+    // Tek bir golgelendirici takimi yetsin diye hareketli kare de ayni ara goruntuye cizilir
+    renderer.setRenderTarget(still ? shot : quick);
     renderer.clear();
     renderer.render(scene, camera);
-    overlay();
+    blend.uniforms.k.value = 1;
+    blend.uniforms.map.value = (still ? shot : quick).texture;
+    paint(blend, sum);
+    blend.uniforms.map.value = shot.texture;
+    redraw();
     done = 0;
   };
   const refine = () => {
@@ -763,19 +802,25 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
   };
   const redraw = () => { paint(show, null); overlay(); };
   const settle = () => { aim(); done = 0; while (done < SAMPLES) refine(); };
+  let scrolled = 0;
+  addEventListener("scroll", () => { scrolled = performance.now(); }, { passive: true });
   const animate = () => {
     cancelAnimationFrame(frame);
+    const side = close ? "in" : "out";
+    if (!open) return;
+    if (!warm[side]) { heat(side).then(refresh); return; }
     const step = () => {
+      if (performance.now() - scrolled < 180) { began = 0; frame = requestAnimationFrame(step); return; } // sayfa kayarken cizim bekler
       let moving = false;
       for (const [key, goal] of Object.entries({ yaw, targetY, distance })) {
         const diff = goal - view[key];
         if (!calm && Math.abs(diff) > 0.005) { view[key] += diff * 0.16; moving = true; } else view[key] = goal;
       }
-      if (moving || !done) { render(); if (!moving && samples && slow < 3 && loaded && last === null) refine(); }
+      if (moving || !done) { render(!moving); if (!moving && samples && slow < 3 && loaded && last === null) refine(); }
       else refine();
       // yavas cihazda biriktirme birakilir
       if (done === 2) began = performance.now();
-      if (done === 8 && performance.now() - began > 1100) { slow++; done = 0; render(); return; }
+      if (done === 8 && began && performance.now() - began > 1100) { slow++; done = 0; render(true); return; }
       if (moving || (done && done < samples)) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
@@ -804,7 +849,7 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
         const open = i === index;
         floor.interior.visible = open;
         floor.facade.visible = !open;
-        floor.glow.forEach((g) => { g.sprite.visible = open; g.lamp.visible = open || index < 0; g.inside.visible = open || index < 0; });
+        floor.glow.forEach((g) => { g.sprite.visible = open; g.open = open || index < 0; g.inside.visible = open || index < 0; g.lamp.intensity = g.open ? g.power || 0 : 0; });
       });
       roof.visible = porch.visible = index < 0;
       targetY = index < 0 ? 2.5 : index * H;
@@ -821,7 +866,7 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
         const power = room.on ? 0.35 + room.level / 100 : 0;
         g.tones = [new THREE.Color(0x8e949c).lerp(new THREE.Color(0xfff1dc), room.on ? 0.55 + room.level / 220 : 0), new THREE.Color(0)];
         g.map = mode === "light" ? g.tones : [new THREE.Color().setHSL(hue(room), 0.7, 0.55), new THREE.Color().setHSL(hue(room), 0.85, 0.3)];
-        g.lamp.intensity = mode === "light" ? 9 * power : 5;
+        g.power = mode === "light" ? 9 * power : 5;
         g.label(mode === "air" ? Math.round(room.co2) + " ppm" : mode === "temp" ? room.temp.toLocaleString(lang, { maximumFractionDigits: 1 }) + "°" : room.on ? (room.level / 100).toLocaleString(lang, { style: "percent" }) : "—", active && active[0] === f && active[1] === r);
         floors[f].cozy[r].emissiveIntensity = 0.85 * power;
         floors[f].lights[r].emissiveIntensity = 5 * power;
@@ -859,6 +904,7 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
         apart = v.apart;
         floors.forEach((floor, f) => {
           floor.group.position.y = f * (H + apart * 3.2);
+          floor.glow.forEach((g) => (g.lamp.position.y = floor.group.position.y + 2.3));
           if (selected < 0 && !close) {
             floor.group.visible = true;
             floor.interior.visible = apart > 0.02;
@@ -881,7 +927,8 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
     },
     snapshot() { cancelAnimationFrame(frame); Object.assign(view, { yaw, targetY, distance }); settle(); return renderer.domElement.toDataURL("image/webp", 0.86); },
   };
-  ready.then(refresh);
+  finish();
+  api.ready = ready.then(() => { open = true; return heat("out"); }).then(() => { refresh(); setTimeout(() => heat("in"), 2500); }); // oda ici gorunum de bosta hazirlanir
 
   host.append(renderer.domElement);
   new ResizeObserver(() => {
@@ -891,10 +938,10 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
     renderer.setPixelRatio(samples ? Math.min(devicePixelRatio, 1.25, Math.max(1, Math.sqrt(1.1e6 / (width * height)))) : Math.min(1, Math.sqrt(4.5e5 / (width * height))));
     renderer.setSize(width, height, false);
     const { width: w, height: h } = renderer.domElement;
-    shot.setSize(w, h); sum.setSize(w, h);
+    shot.setSize(w, h); quick.setSize(Math.round(w * 0.55), Math.round(h * 0.55)); sum.setSize(w, h);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    render();
+    if (open && warm[close ? "in" : "out"]) render(true);
     animate();
   }).observe(host);
 
@@ -907,7 +954,7 @@ export function createClinic(host, names, { lang = "tr", calm = false, onPick = 
     else view.yaw = yaw += (last - e.clientX) / 150;
     last = e.clientX;
     cancelAnimationFrame(frame);
-    render();
+    if (warm[close ? "in" : "out"]) render();
   });
   ["pointerup", "pointercancel"].forEach((type) => addEventListener(type, () => { if (last !== null) { last = null; done = 0; animate(); } }));
 
