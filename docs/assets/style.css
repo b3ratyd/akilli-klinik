@@ -91,7 +91,7 @@ html:not(.scrub) .beat:not(.on) { display: none; }
 .scrub .hero { height: 400vh; }
 .scrub .hero-pin { position: sticky; top: 0; height: 100svh; }
 .scrub .hero .wrap { gap: 0; padding-top: 0; }
-.scrub .beat { grid-area: 1 / 1; align-self: end; opacity: 0; translate: 0 32px; transition: opacity .35s, translate .6s var(--ease); }
+.scrub .beat { will-change: opacity, translate; grid-area: 1 / 1; align-self: end; opacity: 0; translate: 0 32px; transition: opacity .35s, translate .6s var(--ease); }
 .scrub .beat.on { opacity: 1; translate: 0; transition-delay: .12s; }
 
 /* 3B sahne */
