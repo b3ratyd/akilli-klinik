@@ -76,7 +76,7 @@ const pages = {
     const attrs = (id) => `id="${id}" name="${id}" required data-error="${t.errors[id]}" aria-describedby="${id}-error"`;
     const pills = (name, legend, list) => `<fieldset class="pills"><legend>${legend}</legend><div>${list.map((v, n) => `<label><input type="radio" name="${name}" value="${v}"${n ? "" : " checked"}><span>${v}</span></label>`).join("")}</div></fieldset>`;
     // Sayilan alanlar: ziyaretcinin dolduracaklari (konu, oda ve saat secili gelir)
-    const words = { to: FORM_TO,  fields: ["name", "email", "message", "consent"], draw: t.draw, send: t.send, sending: t.sending, missing: t.missing, failed: t.failed, success: FORM_TO ? t.delivered : t.success, subject: t.subject, inactive: t.inactive };
+    const words = { to: FORM_TO,  fields: ["name", "email", "message", "consent"], draw: t.draw, send: t.send, sending: t.sending, missing: t.missing, failed: t.failed, success: FORM_TO ? t.delivered : t.success, subject: t.subject, inactive: t.inactive, slow: t.slow };
     const label = t.draw.label.replace("{n}", 8).replace("{sign}", t.draw.sign);
     const to = { demo: root + path(lang, "demo"), tech: root + path(lang, "tech"), code: "https://github.com/b3ratyd/akilli-klinik" };
     return `<section class="contact" data-time="0">${[0, 1, 2].map((n) => `<div class="cd-sky cd-sky-${n}" aria-hidden="true"></div>`).join("")}<div class="wrap">

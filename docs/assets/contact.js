@@ -82,7 +82,11 @@ form.addEventListener("submit", async (e) => {
     say("ok", T.success);
     clinic.celebrate(); tell(T.draw.sent);
     form.reset(); need.forEach((el) => el.removeAttribute("aria-invalid")); paintCount(); paint();
-  } catch (err) { say("bad", err.message === T.inactive ? T.inactive : T.failed); }
+  } catch (err) {
+    // Hizmet talebi alip onayi gec verebiliyor: zaman asimi hata sayilmaz, yazilanlar formda kalir
+    if (T.to && err.name === "TimeoutError") { say("ok", T.slow); tell(T.draw.sent); }
+    else say("bad", err.message === T.inactive ? T.inactive : T.failed);
+  }
   send.removeAttribute("aria-disabled"); send.textContent = T.send;
 });
 
