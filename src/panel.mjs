@@ -1,5 +1,5 @@
 // Yonetim paneli: dokuz bolumlu kontrol merkezi. Tum veriler temsilidir.
-import { stage } from "./plan.mjs";
+import { plan } from "./plan.mjs";
 import { assistant } from "./assistant.mjs";
 import { smart } from "./smart.mjs";
 import { command, score, split, rules } from "./command.mjs";
@@ -93,7 +93,7 @@ ${split(lang)}</section>
     `<h2 class="big-title">${t.roomsTitle}</h2>
 <div class="roomlist" role="group" aria-label="${t.pickRoom}">${allRooms.map(([f, r, name], n) => `<button type="button" data-at="${f}" data-room="${r}" aria-pressed="${n === 0}"><img src="${root}assets/rooms/${f}-${r}-s.webp" alt="" width="96" height="64" loading="lazy"><strong>${name}</strong><span></span></button>`).join("")}</div>
 <div class="control"><div class="map"><div class="modes seg" role="group" aria-label="${t.modeLabel}">${["light", "temp", "air"].map((m, n) => `<button type="button" data-mode="${m}" data-from="${t.legend[n][0]}" data-to="${t.legend[n][1]}" aria-pressed="${n === 0}">${t.modes[n]}</button>`).join("")}</div>
-${stage(lang, root)}
+${plan(lang, root)}
 <p class="legend" id="legend" data-mode="light"><span>${t.legend[0][0]}</span><i></i><span>${t.legend[0][1]}</span></p></div>
 <section class="roomcard" aria-labelledby="room-name" data-good="${t.airGood}" data-mid="${t.airMid}" data-bad="${t.airBad}" data-empty="${t.empty2}" data-used="${t.inUse}" data-alt="${t.photoAlt}">
 <div class="card c-photo"><button type="button" class="zoom" data-zoom aria-label="${t.zoom}"><img id="room-img" src="${root}assets/rooms/0-0.webp" alt="${FLOORS[0].rooms[0][i]} ${t.photoAlt}" width="1440" height="960" loading="lazy"></button>

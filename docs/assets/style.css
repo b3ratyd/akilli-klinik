@@ -101,8 +101,8 @@ html:not(.scrub) .beat:not(.on) { display: none; }
 .canvas canvas { touch-action: pan-y; cursor: grab; }
 .canvas canvas:active { cursor: grabbing; }
 .turn { display: flex; align-items: center; justify-content: center; gap: var(--s2); font: var(--small); color: var(--muted); }
-.turn button { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--glass-strong); cursor: pointer; }
-.turn button:hover { border-color: var(--lamp); color: var(--lamp); }
+.turn button:not(.btn) { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--glass-strong); cursor: pointer; }
+.turn button:not(.btn):hover { border-color: var(--lamp); color: var(--lamp); }
 .exit { justify-self: center; }
 .now, .live-line { color: var(--muted); font: var(--small); min-height: 1.5em; }
 .live-side { display: grid; gap: var(--s2); align-content: start; }

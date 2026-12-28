@@ -6,6 +6,7 @@ import { initManage } from "./manage.js";
 import { createOps } from "./ops.js";
 import { initCharts } from "./charts.js";
 import { initCommand } from "./command.js";
+import { createPlan } from "./plan.js";
 
 const lang = document.documentElement.lang;
 const li = lang === "tr" ? 0 : 1;
@@ -54,10 +55,20 @@ const syncPeople = () => {
   clinic.setDoor(state.door);
 };
 
-// Three.js ilk etkilesimde yuklenir: ilk acilis hizli kalir
+// Ana sayfada Three.js ilk etkilesimde yuklenir. Panelde hazir gorsellerden kurulan plan kullanilir, 3D hesap yapilmaz.
 const stage = one(".stage");
 function load3d() {
   if (!stage || loading) return loading;
+  if (stage.classList.contains("plan")) {
+    clinic = createPlan(stage, { lang, onPick: (floor, room) => {
+      const again = state.floor === floor && state.room === room; // secili odaya yeniden dokununca iceri girilir
+      state.room = room;
+      if (again) enterRoom(); else selectFloor(floor);
+    } });
+    sync();
+    syncPeople();
+    return (loading = Promise.resolve(clinic));
+  }
   if (!stage.offsetParent) return Promise.resolve(null); // gizli bolumde yuklenmez
   loading = import("./clinic3d.js").then(async ({ createClinic }) => {
     const host = stage.querySelector(".canvas");
@@ -78,11 +89,10 @@ function load3d() {
   return loading;
 }
 if (stage) {
-  // Yalnizca sahne ekrana yaklasinca yuklenir (gizli sekmede beklemede kalir)
   const wake = () => load3d()?.then(sync);
-  // Ana sayfada 3B bina ancak dokununca yuklenir: kaydirirken takilma olmaz. Panelde ekrana yaklasinca yuklenir.
-  if (one("[data-panel]")) new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) wake(); }, { rootMargin: "150px" }).observe(stage);
-  else [stage, one(".live-side")].forEach((el) => ["pointerdown", "focusin"].forEach((type) => el?.addEventListener(type, wake)));
+  // Ana sayfada 3B bina ancak dokununca yuklenir: kaydirirken takilma olmaz
+  if (!one("[data-panel]")) [stage, one(".live-side")].forEach((el) => ["pointerdown", "focusin"].forEach((type) => el?.addEventListener(type, wake)));
+  else wake();
   all("[data-turn]").forEach((b) => b.addEventListener("click", () => load3d().then((c) => c?.turn(Number(b.dataset.turn)))));
   all("[data-floor]").forEach((b) => b.addEventListener("click", () => selectFloor(Number(b.dataset.floor))));
 }
@@ -294,6 +304,9 @@ if (panel) {
     live?.paint();
   };
   refreshAll = update;
+  // Kaydirici surerken ekran karesi basina bir kez guncellenir
+  let due = 0;
+  const soon = () => { due ||= requestAnimationFrame(() => { due = 0; update(); }); };
   lockDoor = (open) => { setDoor(open); syncPeople(); };
   const setDoor = (open) => {
     if (open === state.door) return;
@@ -325,7 +338,7 @@ if (panel) {
     dialog.querySelector("p").textContent = one("#room-name").textContent + ", " + one("#s-temp").textContent + ", " + one("#s-co2").textContent;
     dialog.showModal();
   });
-  one("#blinds").addEventListener("input", (e) => { current().blinds = Number(e.target.value); update(); });
+  one("#blinds").addEventListener("input", (e) => { current().blinds = Number(e.target.value); soon(); });
   all("[data-toggle]").forEach((b) => b.addEventListener("click", () => {
     const room = current(), key = b.dataset.toggle;
     room[key] = !room[key];
@@ -347,8 +360,8 @@ if (panel) {
     update();
     log(roomName() + ": " + (room.on ? b.dataset.on : b.dataset.off));
   });
-  one("#level").addEventListener("input", (e) => { current().level = Number(e.target.value); update(); });
-  one("#target").addEventListener("input", (e) => { current().target = Number(e.target.value); update(); });
+  one("#level").addEventListener("input", (e) => { current().level = Number(e.target.value); soon(); });
+  one("#target").addEventListener("input", (e) => { current().target = Number(e.target.value); soon(); });
   one("#target").addEventListener("change", (e) => log(roomName() + ": " + num(Number(e.target.value)) + " °C"));
   one("[data-vent-room]").addEventListener("click", (e) => { log(roomName() + ": " + e.currentTarget.dataset.idle); current().vent = 6; update(); });
   all("[data-mode]:is(button)").forEach((b) => b.addEventListener("click", () => {
