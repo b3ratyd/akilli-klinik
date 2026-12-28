@@ -14,7 +14,7 @@ HTML, CSS, JavaScript ve [Three.js](https://threejs.org) (MIT, `docs/assets/vend
 - Özel **404**
 
 ## Görseller
-Bütün bina ve oda görselleri, giriş animasyonunun kareleri (`docs/assets/seq`) ve günün saatleri (`docs/assets/gun`) bu projenin kendi 3D modelinden (`docs/assets/clinic3d.js`) gelir; model [Blender 4.5](https://www.blender.org) Cycles ile ışık hesaplanarak görselleştirildi. Doktor ve hasta fotoğrafları gerçek kişilere ait değildir: thispersondoesnotexist.com üzerinden alınan yapay zekâ (StyleGAN) üretimi yüzlerdir. Adlar ve sağlık bilgileri uydurmadır.
+Bütün bina ve oda görselleri, giriş animasyonunun filmi (`film-d.bin`, `film-m.bin`; `hero-film.js` ayrı bir iş parçacığında donanımla açar) ile yedek kareleri (`docs/assets/seq`) ve günün saatleri (`docs/assets/gun`) bu projenin kendi 3D modelinden (`docs/assets/clinic3d.js`) gelir; model [Blender 4.5](https://www.blender.org) Cycles ile ışık hesaplanarak görselleştirildi. Doktor ve hasta fotoğrafları gerçek kişilere ait değildir: thispersondoesnotexist.com üzerinden alınan yapay zekâ (StyleGAN) üretimi yüzlerdir. Adlar ve sağlık bilgileri uydurmadır.
 
 Dış cephe görsellerindeki ağaç, çalı, çim ve gökyüzü [Poly Haven](https://polyhaven.com) taramalarıdır (CC0): Jacaranda Tree, Island Tree 02, Searsia Lucida, Grass Medium 01; cephe dokuları Marble 01, Walnut Veneer, Granite Tile 03; gökyüzü Qwantani Dusk 2, Morning, Noon, Late Afternoon ve Night (Pure Sky).
 

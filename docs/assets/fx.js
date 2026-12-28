@@ -16,85 +16,37 @@ const onScroll = (paint) => {
   return queue;
 };
 
-// Giris: onceden cizilmis kareler tuvalde oynar. Oynatma basi kaydirmayi yumusakca izler,
-// akarken komsu kareler birbirine karistirilir: tekerlek adimlari hissedilmez.
+// Giris: onceden cizilmis kareler kaydirmayla oynar. Destekleyen tarayicida tek film dosyasi ayri is
+// parcaciginda donanimla acilir (hero-film.js); digerlerinde ayni kareler tek tek WebP olarak gelir (hero-frames.js).
 const hero = document.querySelector(".hero");
 if (hero && moving) {
-  const canvas = hero.querySelector("canvas"), g = canvas.getContext("2d", { alpha: false });
-  const beats = [...hero.querySelectorAll(".beat")], COUNT = small ? 71 : 106, files = [], frames = [];
-  let goal = 0, at = -1, speed = 0, before = 0, running = false, started = false, drawn = "";
-  const near = (n, step) => { for (let i = n; i >= 0 && i < COUNT; i += step) if (frames[i]) return i; return -1; };
-  const draw = (calm = true) => { // hizli akista tek kare yeter, yavaslayinca karisim baslar
-    const spot = at * (COUNT - 1);
-    let a = near(Math.floor(spot), -1), b = near(Math.ceil(spot), 1);
-    if (a < 0) a = b;
-    if (b < 0) b = a;
-    if (a < 0) return;
-    if (b - a > 1) a = b = spot - a < b - spot ? a : b; // aradaki kareler inmediyse karistirma, yakin olani goster
-    const mix = b > a && calm ? Math.round((spot - a) * 20) / 20 : 0, key = a + "/" + b + "/" + mix;
-    if (key === drawn) return;
-    drawn = key;
-    const img = frames[a];
-    if (canvas.width !== img.width) { canvas.width = img.width; canvas.height = img.height; }
-    g.globalAlpha = 1;
-    g.drawImage(img, 0, 0);
-    if (mix > 0) { g.globalAlpha = mix; g.drawImage(frames[b], 0, 0); }
+  const pin = hero.querySelector(".hero-pin"), beats = [...hero.querySelectorAll(".beat")], kind = small ? "m" : "d";
+  let goal = 0, player = null, started = false;
+  const show = (on) => hero.querySelector("canvas").classList.toggle("on", on); // en basta keskin ilk gorsel kalir
+  const frames = async () => { player = (await import("./hero-frames.js")).play({ hero, kind, small, show }); player.go(goal); };
+  const film = async () => {
+    const canvas = hero.querySelector("canvas");
+    const config = { codec: "avc1.64002a", codedWidth: small ? 720 : 1920, codedHeight: 1080 };
+    if (!canvas.transferControlToOffscreen || !window.VideoDecoder || !(await VideoDecoder.isConfigSupported(config)).supported) throw 0;
+    const worker = new Worker(new URL("./hero-film.js", import.meta.url), { type: "module" }), sheet = canvas.transferControlToOffscreen();
+    const fail = () => { worker.terminate(); canvas.replaceWith(canvas.cloneNode()); show(false); frames(); };
+    worker.onerror = fail;
+    worker.onmessage = ({ data }) => (data.fail ? fail() : show(data.on));
+    worker.postMessage({ sheet, url: new URL(hero.dataset.seq + "../film-" + kind + ".bin", document.baseURI).href, goal }, [sheet]);
+    player = { go: (to) => worker.postMessage({ goal: to }) };
   };
-  // Dosyalarin hepsi bellekte sikistirilmis durur; yalnizca oynatma basinin cevresi (ve her 7. kare) acilir
-  const opening = new Set();
-  const keep = () => {
-    const mid = Math.round(Math.max(at, 0) * (COUNT - 1)), way = goal < at ? -1 : 1;
-    frames.forEach((img, n) => { if (n % 7 && Math.abs(n - mid) > 14) { img.close(); delete frames[n]; } });
-    const wish = [];
-    for (let i = 0; i <= 10; i++) wish.push(mid + i * way, mid - Math.ceil(i / 2) * way);
-    for (let n = 0; n < COUNT; n += 7) wish.push(n);
-    for (const n of wish) {
-      if (opening.size >= 4) return;
-      if (!files[n] || frames[n] || opening.has(n)) continue;
-      opening.add(n);
-      createImageBitmap(files[n]).then((img) => { frames[n] = img; }).catch(() => { delete files[n]; }).finally(() => { opening.delete(n); wake(); });
-    }
-  };
-  const step = (now) => {
-    const dt = Math.min(now - before, 50);
-    before = now;
-    const from = at;
-    // kritik sonumlu yay: her tekerlek adiminda hiz sicramaz, akici hizlanir ve yumusak durur
-    const w = 2 / 260, x = w * dt, fade = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x), gap = at - goal, pull = (speed + w * gap) * dt;
-    speed = (speed - w * pull) * fade;
-    at = goal + (gap + pull) * fade;
-    if (Math.abs(goal - at) < 0.0004 && Math.abs(speed) < 0.00001) { at = goal; speed = 0; }
-    canvas.classList.toggle("on", at > 0.002); // en basta keskin ilk gorsel kalir
-    draw(Math.abs(at - from) * (COUNT - 1) < 1.2);
-    keep();
-    if (at === goal) running = false; else requestAnimationFrame(step);
-  };
-  const wake = () => { if (!running) { running = true; before = performance.now(); requestAnimationFrame(step); } };
+  const start = () => { if (!started) { started = true; film().catch(frames); } };
   onScroll(() => {
-    goal = Math.round(through(hero) * (COUNT - 1)) / (COUNT - 1); // durunca hep tam ve keskin bir karede kalir
-    if (at < 0) at = goal; // sayfa ortadan acildiysa bastan oynatma
+    // sabitlenen bolumun kendi boyu kullanilir: telefonda adres cubugu kapaninca oynatma basi sicramaz
+    const b = hero.getBoundingClientRect();
+    goal = Math.min(Math.max(-b.top / (b.height - pin.offsetHeight), 0), 1);
     const beat = goal < 0.2 ? 0 : goal < 0.7 ? 1 : 2;
-    beats.forEach((b, n) => { b.classList.toggle("on", n === beat); b.inert = n !== beat; });
-    if (goal !== at || !drawn) wake();
+    beats.forEach((el, n) => { if (el.inert !== (n !== beat)) { el.classList.toggle("on", n === beat); el.inert = n !== beat; } });
+    player?.go(goal);
   });
-  // Kareler ilk etkilesimde, seyrekten siga dogru yuklenir: ilk acilis hizli kalir
-  firstTouch(() => {
-    if (started) return;
-    started = true;
-    const order = [];
-    for (const gap of [21, 7, 3, 1]) for (let n = 0; n < COUNT; n += gap) if (!order.includes(n)) order.push(n);
-    const pull = async () => {
-      if (!order.length) return;
-      const n = order.shift();
-      try {
-        const file = await fetch(`${hero.dataset.seq}${small ? "m" : "d"}${n}.webp`);
-        if (file.ok) files[n] = await file.blob();
-        wake();
-      } catch { /* kare gelmezse komsulari karistirilir */ }
-      pull();
-    };
-    for (let k = 0; k < 5; k++) pull();
-  });
+  // Film ilk etkilesimde ya da sayfa sakinlesince iner: ilk acilis hizli kalir, kaydirma basladiginda hazirdir
+  firstTouch(start);
+  if (!navigator.connection?.saveData) addEventListener("load", () => setTimeout(start, 900));
 }
 
 // Klinikte bir gun: saat, gokyuzu ve olcumler kaydirmayla ilerler
@@ -136,14 +88,22 @@ if (guard) {
   close.observe(guard);
 }
 
-// Yolculuk fotograflari ilk etkilesimden sonra tek tek acilir: hepsi ayni karede acilip kaydirmayi durdurmasin
-if (moving) firstTouch(async () => {
-  for (const img of document.querySelectorAll(".file img")) {
-    img.loading = "eager";
-    await img.decode().catch(() => {});
-    await new Promise((next) => setTimeout(next, 60));
-  }
-});
+// Yolculuk fotograflari kaydirma durdugunda tek tek acilir: giris animasyonuyla yarismaz.
+// Giris biterken hala acilmamis olan varsa beklemeden acilir
+if (moving) {
+  let quiet = 0;
+  addEventListener("scroll", () => { quiet = performance.now() + 250; }, { passive: true });
+  addEventListener("load", async () => {
+    const wait = (ms) => new Promise((next) => setTimeout(next, ms));
+    await wait(400);
+    for (const img of document.querySelectorAll(".file img")) {
+      while (performance.now() < quiet && !(hero && hero.getBoundingClientRect().bottom < innerHeight * 1.6)) await wait(120);
+      img.loading = "eager";
+      await img.decode().catch(() => {});
+      await wait(90);
+    }
+  });
+}
 
 // Ust menu, sayfa kayinca yogunlasir
 const header = document.querySelector(".header");
