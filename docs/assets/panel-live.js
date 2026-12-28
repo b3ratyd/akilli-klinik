@@ -1,11 +1,12 @@
 // Panel bolumlerinin canli sahneleri. Her bolum ilk acilista kurulur; yalnizca acik ve ekrandaki bolum calisir.
 // Hareketler sadece transform ve opacity kullanir. Sayilar panelin gercek durumundan okunur.
-import { FLOORS, DOCTORS, PATIENTS, STAFF, STOCK, COSTS, INCOME, roomCost } from "./data.js";
+import { FLOORS, DOCTORS, COSTS, INCOME, roomCost } from "./data.js";
+import { people } from "./panel-people.js";
 
 const many = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`; // Ingilizce cogul
 const WORDS = {
   tr: {
-    next: (t, p) => `Sıradaki: ${t}, ${p}`, late: (p, m) => `${p} ${m} dakikadır bekliyor`, busy: (p, m) => `Muayenede: ${p}, ${m} dk`, free: "Bugün başka randevusu yok", leave: "İzinli", start: "Muayeneyi başlat", finish: "Muayeneyi bitir",
+    next: (t, p) => `Sıradaki: ${t}, ${p}`, late: (p, m) => `${p} ${m} dakikadır bekliyor`, busy: (p, m) => `Muayenede: ${p}, ${m} dk`, free: "Bugün başka randevusu yok", leave: "İzinli", empty: "Bugün randevusu yok.", stage: { waiting: "Bekliyor", busy: "Muayenede", done: "Tamamlandı" }, start: "Muayeneyi başlat", finish: "Muayeneyi bitir",
     at: "Şu an", tasks: { clean: "temizlik yapıyor", help: "muayeneye yardım ediyor", vent: "havalandırmayı kontrol ediyor", home: "görev yerinde" }, away: "Bugün izinli", finishTask: "Temizliği bitir", dirty: "Temizlik bekliyor", cleaning: "Temizleniyor", exam: "Muayene sürüyor", vent: "Havalandırılıyor",
     today: (t, d) => `Bugün ${t}, ${d}`, noVisit: (d) => `Son ziyaret ${d}`, min: "dk",
     days: (n) => (n > 30 ? "30+ gün" : `${n} gün`), depot: "Depoda hazırlanıyor", road: (m) => `Yolda, yaklaşık ${m} sn (temsili)`, here: "Kapıda, teslim alabilirsiniz", receive: "Teslim al", none: "Yolda sipariş yok.",
@@ -15,7 +16,7 @@ const WORDS = {
     did: { air: (r) => `${r} havalandırılıyor.`, empty: (n) => `${n} boş odanın ışığı kapatıldı.`, stock: (n) => `${n} ürün sipariş edildi.`, clean: (r) => `${r} için temizlik görevi verildi.` }, idle: "Sensör okundu, şu an yapılacak bir şey yok.", blocked: "Bu kural kapalı, merkez komutu durdurdu.", tried: "Kural denendi", auto: "Otomatik pilot kuralı çalıştırdı.",
   },
   en: {
-    next: (t, p) => `Next: ${t}, ${p}`, late: (p, m) => `${p} has been waiting ${m} min`, busy: (p, m) => `In exam: ${p}, ${m} min`, free: "No more appointments today", leave: "On leave", start: "Start examination", finish: "Finish examination",
+    next: (t, p) => `Next: ${t}, ${p}`, late: (p, m) => `${p} has been waiting ${m} min`, busy: (p, m) => `In exam: ${p}, ${m} min`, free: "No more appointments today", leave: "On leave", empty: "No appointments today.", stage: { waiting: "Waiting", busy: "In exam", done: "Completed" }, start: "Start examination", finish: "Finish examination",
     at: "Now", tasks: { clean: "cleaning", help: "helping with an exam", vent: "checking the ventilation", home: "at their post" }, away: "On leave today", finishTask: "Finish cleaning", dirty: "Needs cleaning", cleaning: "Being cleaned", exam: "Exam in progress", vent: "Ventilating",
     today: (t, d) => `Today ${t}, ${d}`, noVisit: (d) => `Last visit ${d}`, min: "min",
     days: (n) => (n > 30 ? "30+ days" : n === 1 ? "1 day" : `${n} days`), depot: "Being packed at the depot", road: (m) => `On the way, about ${m} s (simulated)`, here: "At the door, ready to receive", receive: "Receive delivery", none: "No deliveries on the way.",
@@ -77,211 +78,8 @@ export function initLive({ lang, state, ops, visits, ledger, money, num, moving,
   };
 
   const build = {
-    /* ---------- Doktorlar: gunun seritleri ---------- */
-    doctors(box) {
-      const nows = all(".lv-now", box), lanes = all("[data-lane]", box), cards = all("[data-doctor]").map((b) => b.closest("li"));
-      const clockEl = box.querySelector("[data-clock]"), go = box.querySelector("[data-go]"), blocks = new Map();
-      let picked = 0;
-      const doctorVisits = (n) => visits.filter((v) => Number(v.dataset.doc) === n);
-      const target = (n) => { const list = doctorVisits(n); return list.find((v) => v.dataset.status === "busy") || list.find((v) => v.dataset.status === "waiting"); };
-      const line = (n) => {
-        const v = target(n);
-        if (onLeave(n) && v?.dataset.status !== "busy") return w.leave;
-        if (!v) return w.free;
-        if (v.dataset.status === "busy") return w.busy(nameOf(v), spent(v));
-        const late = Math.floor(clock - mins(timeOf(v)));
-        return late > 4 ? w.late(nameOf(v), late) : w.next(timeOf(v), nameOf(v));
-      };
-      const pick = (n) => { picked = n; paint(); };
-      lanes.forEach((lane, n) => lane.addEventListener("click", () => pick(n)));
-      go.addEventListener("click", () => { const v = target(picked); if (v) press(v); });
-      const paint = () => {
-        for (const [v, el] of blocks) if (!visits.includes(v)) { el.remove(); blocks.delete(v); }
-        visits.forEach((v) => {
-          let el = blocks.get(v);
-          if (!el) {
-            el = make("span", { className: "lv-block" }, make("i"), make("b", { textContent: nameOf(v).split(" ")[0] }), make("em", { textContent: nameOf(v).split(/\s+/).map((p) => p[0]).slice(0, 2).join("") }), make("small", { textContent: timeOf(v) }));
-            const t = clamp(mins(timeOf(v)), OPEN, SHUT - EXAM);
-            el.style.cssText = `left:${((t - OPEN) / (SHUT - OPEN)) * 100}%;width:${(EXAM / (SHUT - OPEN)) * 100}%`;
-            blocks.set(v, el);
-            lanes[v.dataset.doc].querySelector(".lv-track").append(el);
-          }
-          el.dataset.status = v.dataset.status;
-        });
-        lanes.forEach((lane, n) => {
-          lane.classList.toggle("is-picked", n === picked);
-          lane.classList.toggle("is-away", onLeave(n));
-          lane.classList.toggle("is-live", target(n)?.dataset.status === "busy");
-          lane.querySelector("button").setAttribute("aria-pressed", String(n === picked));
-          cards[n].classList.toggle("is-picked", n === picked);
-        });
-        const v = target(picked);
-        put(box.querySelector("[data-name]"), DOCTORS[picked][0]);
-        go.hidden = !v;
-        if (v) { put(go, v.dataset.status === "busy" ? w.finish : w.start); go.disabled = locked(v); }
-        frame();
-      };
-      const frame = () => {
-        const x = `translateX(${((clock - OPEN) / (SHUT - OPEN)) * 100}%)`;
-        nows.forEach((el) => (el.style.transform = x));
-        put(clockEl, hm(clock));
-        for (const [v, el] of blocks) el.firstChild.style.transform = `scaleX(${v.dataset.status === "waiting" ? 0 : v.dataset.status === "done" ? 1 : clamp((age - began.get(v)) / EXAM, 0.04)})`;
-        lanes.forEach((lane, n) => put(lane.querySelector("small"), line(n)));
-        put(box.querySelector("[data-line]"), line(picked));
-      };
-      return { paint, frame };
-    },
-
-    /* ---------- Personel: kat plani ---------- */
-    staff(box) {
-      const plan = box.querySelector(".lv-plan"), tokens = all("[data-person]", plan), cells = all("[data-cell]", plan), go = box.querySelector("[data-go]");
-      const clockEl = box.querySelector("[data-clock]"), now = box.querySelector(".lv-shiftbar b"), spot = [];
-      let picked = 0, rects = {};
-      const crew = () => ops.view().staff;
-      // Kisi nerede: temizlik gorevi, suren muayene ya da havalandirma varsa oraya gider
-      const where = (n) => {
-        const p = crew()[n], home = STAFF[n][5];
-        if (p.off) return null;
-        const task = ops.view().tasks.find((t) => t.who === p);
-        if (task) return { f: task.f, r: task.r, why: "clean", task };
-        const nurses = STAFF.flatMap((s, k) => (s[2] === "nurse" && !crew()[k].off ? [k] : []));
-        const exam = state.busy[nurses.indexOf(n)];
-        if (p.kind === "nurse" && exam) return { f: exam[0], r: exam[1], why: "help" };
-        if (p.kind === "tech") { const at = state.rooms.flatMap((l, f) => l.map((room, r) => [room.vent > 0, f, r])).find((x) => x[0]); if (at) return { f: at[1], r: at[2], why: "vent" }; }
-        return { f: home[0], r: home[1], why: "home" };
-      };
-      const measure = () => {
-        const o = plan.getBoundingClientRect(), rel = (el) => { const b = el.getBoundingClientRect(); return { x: b.left - o.left, y: b.top - o.top, w: b.width, h: b.height }; };
-        rects = { cells: Object.fromEntries(cells.map((c) => [c.dataset.cell, rel(c)])), halls: all(".lv-hall", plan).map(rel), stairs: all(".lv-hall i", plan).map(rel) };
-      };
-      const walk = (el, from, to, next) => {
-        const mid = (f) => rects.halls[f].y + rects.halls[f].h / 2 - 22, door = (at) => { const c = rects.cells[`${at.f}-${at.r}`]; return [c.x + c.w / 2 - 22, mid(at.f)]; }, stair = (f) => [rects.stairs[f].x + rects.stairs[f].w / 2 - 22, mid(f)];
-        const path = [next.from];
-        if (from.f !== to.f || from.r !== to.r) path.push(door(from), ...(from.f !== to.f ? [stair(from.f), stair(to.f)] : []), door(to));
-        path.push(next.to);
-        const far = path.map((p, k) => (k ? Math.hypot(p[0] - path[k - 1][0], p[1] - path[k - 1][1]) : 0)), total = far.reduce((a, b) => a + b, 0);
-        if (total < 2) return;
-        let sum = 0;
-        el.animate(path.map((p, k) => ({ transform: `translate(${p[0]}px, ${p[1]}px)`, offset: (sum += far[k]) / total })), { duration: clamp(total * 3.6, 350, 3600), easing: "ease-in-out" });
-      };
-      const paint = (jump = false) => {
-        const o = plan.getBoundingClientRect(), groups = {};
-        const spots = tokens.map((_, n) => where(n));
-        spots.forEach((at, n) => at && (groups[`${at.f}-${at.r}`] ??= []).push(n));
-        tokens.forEach((el, n) => {
-          const at = spots[n];
-          el.classList.toggle("is-away", !at);
-          el.tabIndex = at ? 0 : -1;
-          el.classList.toggle("is-busy", !!at && at.why !== "home");
-          el.setAttribute("aria-pressed", String(n === picked));
-          if (!at) return;
-          const c = rects.cells[`${at.f}-${at.r}`], mates = groups[`${at.f}-${at.r}`], k = mates.indexOf(n), per = Math.max(Math.floor((c.w - 16) / 50), 1), rows = Math.ceil(mates.length / per);
-          const to = [c.x + 12 + (k % per) * 50, c.y + c.h - 54 - (rows - 1 - Math.floor(k / per)) * 48], key = to.join() + at.f + at.r;
-          if (spot[n]?.key === key) return;
-          const b = el.getBoundingClientRect(), old = spot[n];
-          el.style.transform = `translate(${to[0]}px, ${to[1]}px)`;
-          if (old && !jump && moving) walk(el, old.at, at, { from: [b.left - o.left, b.top - o.top], to });
-          spot[n] = { key, at };
-        });
-        cells.forEach((cell) => {
-          const [f, r] = cell.dataset.cell.split("-").map(Number), room = state.rooms[f][r], busy = state.busy.some((b) => b[0] === f && b[1] === r);
-          cell.classList.toggle("lit", room.on);
-          cell.classList.toggle("is-due", room.dirty || room.clean);
-          put(cell.querySelector("small"), busy ? w.exam : room.clean ? w.cleaning : room.dirty ? w.dirty : room.vent > 0 ? w.vent : "");
-        });
-        const at = spots[picked], p = crew()[picked], [, role, , shift] = STAFF[picked], [a, b] = shift.split("–").map(mins);
-        put(box.querySelector("[data-name]"), `${p.name}, ${role[i].toLocaleLowerCase(lang)}`);
-        put(box.querySelector("[data-line]"), at ? `${w.at}: ${roomName(at.f, at.r)}, ${w.tasks[at.why]}` : w.away);
-        put(box.querySelector("[data-shift]"), shift);
-        box.querySelector("[data-span]").style.cssText = `left:${((a - 420) / 780) * 100}%;width:${((b - a) / 780) * 100}%`;
-        go.hidden = p.kind !== "clean" || p.off;
-        put(go, at?.task ? w.finishTask : go.dataset.send);
-        frame();
-      };
-      tokens.forEach((el, n) => el.addEventListener("click", () => { picked = n; paint(); }));
-      go.addEventListener("click", () => {
-        const at = where(picked);
-        if (at?.task) return ops.finish(at.task);
-        // Once temizlik bekleyen, yoksa bos ve listede olmayan oda
-        const rooms = state.rooms.flatMap((l, f) => l.map((room, r) => ({ room, f, r }))).filter((x) => !x.room.clean && !state.busy.some((b) => b[0] === x.f && b[1] === x.r) && !(x.f === 1 && x.r === 2));
-        const to = rooms.find((x) => x.room.dirty) || rooms.sort((x, y) => y.room.co2 - x.room.co2)[0];
-        if (!to) return;
-        ops.clean(to.f, to.r, crew()[picked]);
-        log(`${roomName(to.f, to.r)}: ${w.cleaning.toLocaleLowerCase(lang)} (${crew()[picked].name})`);
-        refresh();
-      });
-      const frame = () => { put(clockEl, hm(clock)); now.style.transform = `translateX(${clamp((clock - 420) / 780) * 100}%)`; };
-      return { paint, frame, size() { measure(); paint(true); } };
-    },
-
-    /* ---------- Hastalar: monitor ---------- */
-    patients(box) {
-      const picks = all("[data-pick]", box), cards = all("[data-patient]").filter((c) => c.querySelector("details")), big = box.querySelector("canvas");
-      const css = getComputedStyle(panel), tone = (n) => css.getPropertyValue(n).trim();
-      const colour = { line: tone("--ok"), grid: tone("--line"), dot: tone("--text"), bg: tone("--bg-deep") };
-      const strip = make("div", { className: "lv-strip" }, make("canvas", { height: 72 }), make("p", { className: "hint", textContent: box.querySelector(".muted").textContent }));
-      strip.firstChild.setAttribute("aria-hidden", "true");
-      let picked = 0;
-      // Bir atimin temsili bicimi: P, QRS ve T dalgalari
-      const wave = (p) => [[0.16, 0.022, 0.12], [0.258, 0.01, -0.14], [0.29, 0.013, 1.05], [0.326, 0.012, -0.28], [0.52, 0.04, 0.24]].reduce((s, [c, d, h]) => s + h * Math.exp(-((p - c) ** 2) / (2 * d * d)), 0);
-      const screen = (canvas) => {
-        const ctx = canvas.getContext("2d");
-        let W = 0, H = 0, x = 0, time = 0, y0 = null, bpm = 70;
-        const y = () => H * 0.66 - wave((time * bpm / 60) % 1) * H * 0.5;
-        const grid = (from, width) => { ctx.fillStyle = colour.bg; ctx.fillRect(from, 0, width, H); ctx.fillStyle = colour.grid; for (let g = Math.ceil(from / 28) * 28; g < from + width; g += 28) ctx.fillRect(g, 0, 1, H); for (let g = 14; g < H; g += 28) ctx.fillRect(from, g, width, 1); };
-        const run = (dt) => {
-          // Yalnizca yeni parca cizilir, onundeki serit silinir
-          const from = x, steps = Math.max(Math.ceil(dt * 110 / 0.8), 1);
-          grid(from + 1, dt * 110 + 26);
-          ctx.beginPath(); ctx.strokeStyle = colour.line; ctx.lineWidth = 2.2; ctx.lineJoin = "round"; ctx.lineCap = "round";
-          ctx.moveTo(x, y0 ?? y());
-          for (let k = 0; k < steps; k++) { x += (dt * 110) / steps; time += dt / steps; ctx.lineTo(x, y()); }
-          y0 = y();
-          ctx.stroke();
-          if (x > W) { x = 0; y0 = null; }
-        };
-        const size = () => {
-          const ratio = Math.min(devicePixelRatio, 1.5);
-          W = canvas.clientWidth; H = canvas.clientHeight;
-          if (!W) return;
-          canvas.width = W * ratio; canvas.height = H * ratio;
-          ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-          x = 0; y0 = null; time = 0;
-          grid(0, W);
-          // Ekran bos baslamaz: once bir tam tur cizilir
-          for (let t = 0; t < (moving ? 0.62 : 1) * W / 110; t += 0.04) run(0.04);
-        };
-        return { size, run: (dt) => W && run(dt), beat(v) { if (v !== bpm) { bpm = v; size(); } } };
-      };
-      const main = screen(big), small = screen(strip.firstChild);
-      const choose = (n) => { picked = n; paint(); };
-      picks.forEach((b, n) => b.addEventListener("click", () => choose(n)));
-      box.querySelector("[data-go]").addEventListener("click", () => {
-        const file = cards[picked].querySelector("details");
-        file.open = true;
-        file.scrollIntoView({ block: "center", behavior: moving ? "smooth" : "auto" });
-        file.querySelector("summary").focus({ preventScroll: true });
-      });
-      const mount = (file, n) => { file.append(strip); choose(n); small.beat(PATIENTS[n][7]); small.size(); };
-      cards.forEach((card, n) => card.querySelector("details").addEventListener("toggle", (e) => {
-        if (e.target.open) mount(e.target, n);
-        else if (e.target.contains(strip)) strip.remove();
-      }));
-      const paint = () => {
-        const [name, age2, , complaint, before, , , pulse, bp] = PATIENTS[picked], [sys, dia] = bp.split("/").map(Number);
-        picks.forEach((b, n) => b.setAttribute("aria-pressed", String(n === picked)));
-        cards.forEach((c, n) => c.classList.toggle("is-picked", n === picked));
-        main.beat(pulse);
-        put(box.querySelector("[data-bpm]"), pulse); put(box.querySelector("[data-bp]"), bp);
-        const bar = box.querySelector(".lv-bp i"); // 60-160 arasi olcek
-        bar.style.transform = `translateX(${clamp((dia - 60) / 100) * 100}%) scaleX(${(sys - dia) / 100})`;
-        const v = visits.find((x) => nameOf(x) === name && x.dataset.status !== "done");
-        put(box.querySelector("[data-name]"), `${name}, ${age2}, ${complaint[i].toLocaleLowerCase(lang)}`);
-        put(box.querySelector("[data-line]"), v ? w.today(timeOf(v), DOCTORS[v.dataset.doc][0]) : w.noVisit(before));
-      };
-      cards.forEach((c, n) => { const file = c.querySelector("details"); if (file.open) mount(file, n); });
-      return { paint, frame(dt) { if (!dt) return; main.run(dt); if (strip.isConnected) small.run(dt); }, size() { main.size(); if (strip.isConnected) small.size(); } };
-    },
+    /* Doktorlar, personel ve hastalar: panel-people.js */
+    ...people({ i, w, lang, state, ops, visits, moving, log, refresh, panel, tools: { all, put, make, svg, clamp, mins, hm, nameOf, timeOf, press, locked, spent, onLeave, roomName, OPEN, SHUT, EXAM }, time: { get clock() { return clock; }, spent: (v) => age - (began.get(v) ?? age) } }),
 
     /* ---------- Muayeneler: uc asama ---------- */
     exams(box) {
@@ -537,11 +335,11 @@ export function initLive({ lang, state, ops, visits, ledger, money, num, moving,
     },
   };
 
-  /* ---------- Ortak saat: saniyede en cok 30 kare, yalnizca gorunen bolum icin ---------- */
+  /* ---------- Ortak saat: yalnizca gorunen bolum icin; insan sahneleri akici, digerleri saniyede en cok 30 kare ---------- */
   const runs = () => moving && current && seen && !document.hidden && !state.paused && !panel.classList.contains("scrolling");
   const loop = (now) => {
     raf = requestAnimationFrame(loop);
-    if (now - last < 31) return;
+    if (now - last < (current.smooth ? 12 : 31)) return;
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
     age += dt;
