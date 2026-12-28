@@ -26,7 +26,7 @@ export function createOps({ lang, state }) {
   const staff = STAFF.map(([name, , kind, , salary]) => ({ name, kind, salary, off: false }));
   const stock = STOCK.map(([name, unit, qty, min, goal, price, , words]) => ({ name: name[i], unit: unit[i], qty, min, goal, price, words: words.split(" ") }));
   const ships = SHIPMENTS.map(([no, item, qty, step, from, date]) => ({ no, item: stock[item], qty, step, from, date }));
-  let tasks = [], spent = SUPPLIES_SPENT, log = () => {}, update = () => {}, money = String, seen = "";
+  let used = 0, tasks = [], spent = SUPPLIES_SPENT, log = () => {}, update = () => {}, money = String, seen = "";
   const roomName = (f, r) => FLOORS[f].rooms[r][i];
   // Vardiya: -1 baslamadi, 0 is basinda, 1 bitti (saat temsili klinik saatidir)
   const shiftOf = (n) => { const [a, b] = STAFF[n][3].split("–").map((s) => s.split(":").reduce((h, m) => h * 60 + Number(m), 0)); return state.clock < a ? -1 : state.clock >= b ? 1 : 0; };
@@ -37,6 +37,9 @@ export function createOps({ lang, state }) {
   const pick = () => cleaners().sort((a, b) => loadOf(a) - loadOf(b))[0] || null; // en az isi olan gorevli
   const pending = (s) => ships.some((x) => x.item === s && x.step < 2);
   const roads = () => ships.filter((x) => x.step === 1);
+
+  // Temsili: siparis birkac saniye sonra yola cikar
+  const depart = (ship, wait) => setTimeout(() => { if (ship.step === 0) { ship.step = 1; log(`SV-${ship.no} ${w.onRoad}`); update(); } }, wait);
 
   const duty = (card, n) => one("[data-duty]", card).addEventListener("click", () => {
     const p = staff[n];
@@ -53,7 +56,7 @@ export function createOps({ lang, state }) {
     view: () => ({ staff, tasks, stock, ships, pending }), // canli sahneler buradan okur
     low: () => stock.filter((s) => s.qty < s.min && !pending(s)),
     // Komutta adi gecen urun, yoksa azalan tum urunler
-    find: (text) => { const hit = stock.filter((s) => s.words.some((x) => text.includes(x))); return hit.length ? hit.filter((s) => !pending(s)) : api.low(); },
+    find: (text) => { const hit = stock.filter((s) => s.words.some((x) => new RegExp("\\b" + x).test(text))); return hit.length ? hit.filter((s) => !pending(s)) : api.low(); },
     clean(f, r, who) {
       const room = state.rooms[f][r], old = tasks.find((t) => t.f === f && t.r === r);
       if (old) return old.who?.name;
@@ -97,8 +100,7 @@ export function createOps({ lang, state }) {
         const ship = { no: Math.max(...ships.map((x) => x.no)) + 1, item: s, qty: Math.max(s.goal - s.qty, 5), step: 0, from: i ? "Kuzey Medikal (fictional)" : "Kuzey Medikal (temsili)", date: new Date().toLocaleDateString("tr", { day: "2-digit", month: "2-digit" }) };
         ships.unshift(ship);
         log(`${s.name}: ${w.ordered} (${ship.qty} ${s.unit})`);
-        // Temsili: siparis birkac saniye sonra yola cikar
-        setTimeout(() => { if (ship.step === 0) { ship.step = 1; log(`SV-${ship.no} ${w.onRoad}`); update(); } }, 5000);
+        depart(ship, 5000);
       });
       update();
     },
@@ -111,13 +113,15 @@ export function createOps({ lang, state }) {
       update();
     },
     receiveAll() { const list = roads(); list.forEach(api.receive); return list.length; },
-    use() { [4, 5].forEach((n) => { if (stock[n].qty > 0) stock[n].qty--; }); }, // her muayene eldiven ve maske harcar
+    // Her muayene bir numune tupu, her altinci muayene bir kutu eldiven ve maske bitirir
+    use() { (++used % 6 ? [8] : [8, 4, 5]).forEach((n) => { if (stock[n].qty > 0) stock[n].qty--; }); },
     // Kadroya katilan ve ayrilan kisi
     hire(row, card, n) { const [name, , kind, , salary] = row; STAFF.push(row); staff.push({ name, kind, salary, off: false }); duty(card, n); tasks.forEach((t) => (t.who ??= pick())); },
     dismiss(n) { staff[n].gone = true; tasks.forEach((t) => { if (t.who === staff[n]) t.who = pick(); }); },
     bind(tools) {
       ({ log, money, update } = tools);
       all("[data-staff]").forEach(duty);
+      ships.filter((x) => x.step === 0).forEach((x) => depart(x, 25000));
       const form = one("#clean-form"), note = one(".reply", form);
       form.addEventListener("submit", (e) => {
         e.preventDefault();

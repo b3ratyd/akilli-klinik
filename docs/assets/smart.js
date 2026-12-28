@@ -16,6 +16,7 @@ q("[data-fridge]")?.addEventListener("click", (e) => {
   q("#fridge-state").textContent = bad ? button.dataset.bad : button.dataset.ok;
   q("#fridge-state").classList.toggle("is-busy", bad);
   button.textContent = bad ? button.dataset.fix : button.dataset.fail;
+  dispatchEvent(new CustomEvent("clinic-note", { detail: button.closest(".card").querySelector("h3, h4").textContent + ": " + q("#fridge-state").textContent }));
 });
 
 q("[data-power]")?.addEventListener("click", (e) => {
@@ -24,6 +25,7 @@ q("[data-power]")?.addEventListener("click", (e) => {
   button.textContent = cut ? button.dataset.fix : button.dataset.fail;
   q("#power-state").textContent = cut ? button.dataset.bad : button.dataset.ok;
   q("#power-state").classList.toggle("is-busy", cut);
+  dispatchEvent(new CustomEvent("clinic-note", { detail: button.closest(".card").querySelector("h3, h4").textContent + ": " + q("#power-state").textContent }));
 });
 
 q("[data-remind]")?.addEventListener("click", (e) => {

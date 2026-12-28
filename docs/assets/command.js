@@ -62,7 +62,7 @@ export function initCommand({ lang, state, ops, used, log, refresh, openRoom, mo
 
   const paint = () => {
     parts.forEach((p) => {
-      const { room, spot, wire } = p, busy = used(p.f, p.r), bad = room.co2 >= 1000, vent = room.vent > 0;
+      const { room, spot, wire } = p, busy = used(p.f, p.r), bad = room.co2 > 1000, vent = room.vent > 0;
       p.zone.style.opacity = room.on ? 0.35 + room.level * 0.0065 : 0;
       put(spot.querySelector("strong"), show === "temp" ? num(room.temp, 1) + " °C" : show === "air" ? num(room.co2) + " ppm" : room.on ? percent(room.level) : w.off);
       put(spot.querySelector("small"), vent ? w.vent : bad ? w.bad : busy ? w.busy : w.free);

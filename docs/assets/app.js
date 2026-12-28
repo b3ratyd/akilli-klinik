@@ -46,10 +46,12 @@ const ledger = { doctors: DOCTORS.reduce((s, d) => s + d[4], 0) }; // doktor maa
 let refreshAll = null, lockDoor = null;
 const shown = () => Math.max(state.floor, 0);
 let clinic = null;
+// Muayenesi surmeyen odalar: toplu isik komutu yalniz bunlari kapatir
+const loose = () => state.rooms.flatMap((list, f) => list.filter((_, r) => !examIn(f, r)));
 const sync = () => {
   if (!clinic) return;
   const lights = one("[data-all]");
-  if (lights) lights.textContent = state.rooms.flat().some((r) => r.on) ? lights.dataset.off : lights.dataset.on;
+  if (lights) lights.textContent = loose().some((r) => r.on) ? lights.dataset.off : lights.dataset.on;
   clinic.setRooms(state.rooms, state.mode, clinic === solid ? null : [shown(), state.room]);
 };
 const syncPeople = () => {
@@ -213,8 +215,8 @@ function paintRooms() {
 const allLights = one("[data-all]");
 if (allLights) {
   allLights.addEventListener("click", () => {
-    const on = !state.rooms.flat().some((r) => r.on); // yanan oda varsa kapatir, yoksa acar
-    state.rooms.flat().forEach((r) => (r.on = on));
+    const on = !loose().some((r) => r.on); // yanan oda varsa kapatir, yoksa acar
+    loose().forEach((r) => (r.on = on));
     building()?.then(sync);
   });
 }
@@ -286,6 +288,7 @@ if (panel) {
     while (list.children.length > 7) list.lastChild.remove();
   };
 
+  addEventListener("clinic-note", (e) => log(e.detail, "alert")); // otomasyon kartlari (smart.js)
   const charts = initCharts({ lang, state, moving });
   // Temsili enerji hesabi ve sayaclar
   const update = () => {
