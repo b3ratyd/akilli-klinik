@@ -862,7 +862,7 @@ dialog p { margin-block: var(--s2); font: var(--label); }
   @keyframes wave { from { opacity: .9; scale: .2; } to { opacity: 0; scale: 1.6; } }
 }
 
-@media (max-width: 767px) { .skies::after { background: var(--veil-up); } }
+@media (max-width: 767px) { .skies::after { background: var(--veil-day-m); } }
 @media (min-width: 1024px) {
   .lab .wrap { min-height: 100svh; grid-template-columns: 420px 1fr; grid-template-rows: auto auto auto; align-content: center; gap: var(--s2) var(--s3); padding-block: 96px var(--s3); }
   .lab h1 { font-size: 3rem; line-height: 1.02; }

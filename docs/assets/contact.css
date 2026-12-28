@@ -17,14 +17,14 @@
 @keyframes cd-in { from { opacity: 0; transform: translateY(6px); } }
 
 /* Malzemeler */
-.cd-front, .cd-front-flat { fill: color-mix(in srgb, var(--text) 72%, var(--surface)); }
+.cd-front, .cd-front-flat { fill: color-mix(in srgb, var(--text) 84%, var(--surface)); }
 .cd-side { fill: color-mix(in srgb, var(--text) 46%, var(--surface)); }
 .cd-top { fill: color-mix(in srgb, var(--text) 88%, var(--surface)); }
 .cd-deck { fill: color-mix(in srgb, var(--text) 60%, var(--surface)); }
 .cd-slab { fill: color-mix(in srgb, var(--text) 93%, var(--surface)); }
 .cd-slab-s { fill: color-mix(in srgb, var(--text) 66%, var(--surface)); }
-.cd-wood { fill: color-mix(in srgb, var(--lamp) 34%, var(--on-lamp)); }
-.cd-slat { fill: color-mix(in srgb, var(--lamp) 62%, var(--on-lamp)); }
+.cd-wood { fill: color-mix(in srgb, var(--ok) 52%, var(--data-8)); }
+.cd-slat { fill: color-mix(in srgb, var(--lamp) 58%, var(--data-6)); }
 .cd-frame { fill: color-mix(in srgb, var(--surface) 82%, var(--text)); }
 .cd-sill { fill: var(--text); }
 .cd-glass { fill: color-mix(in srgb, var(--data-5) 30%, var(--bg)); }
@@ -39,12 +39,12 @@
 .cd-base-f { fill: color-mix(in srgb, var(--text) 20%, var(--bg)); }
 .cd-base-s { fill: color-mix(in srgb, var(--text) 11%, var(--bg)); }
 .cd-shade { fill: var(--ink); opacity: .22; }
-.cd-canopy { fill: var(--on-lamp); }
-.cd-canopy-t { fill: color-mix(in srgb, var(--lamp) 30%, var(--surface)); }
-.cd-canopy-s { fill: color-mix(in srgb, var(--lamp) 16%, var(--on-lamp)); }
+.cd-canopy { fill: color-mix(in srgb, var(--ok) 34%, var(--bg-deep)); }
+.cd-canopy-t { fill: color-mix(in srgb, var(--ok) 55%, var(--surface)); }
+.cd-canopy-s { fill: color-mix(in srgb, var(--ok) 22%, var(--bg-deep)); }
 .cd-glow { fill: var(--lamp); }
 .cd-post { fill: color-mix(in srgb, var(--surface) 70%, var(--text)); }
-.cd-name { fill: var(--lamp-hover); font-family: var(--font); font-weight: 650; }
+.cd-name { fill: var(--text); font-family: var(--font); font-weight: 650; }
 .cd-hall { fill: var(--lamp-hover); }
 .cd-door { fill: color-mix(in srgb, var(--lamp) 45%, var(--on-lamp)); }
 .cd-doorglass { fill: color-mix(in srgb, var(--data-5) 30%, var(--bg)); }
@@ -72,7 +72,7 @@
 .cd-van-s { fill: color-mix(in srgb, var(--text) 62%, var(--surface)); }
 .cd-van-t { fill: color-mix(in srgb, var(--text) 80%, var(--data-2)); }
 .cd-stripe { fill: var(--data-5); }
-.cd-cross { fill: var(--alert); }
+.cd-cross { fill: color-mix(in srgb, var(--ok) 70%, var(--bg)); }
 .cd-tyre { fill: var(--bg-deep); }
 .cd-hub { fill: var(--data-8); }
 .cd-mast { fill: none; stroke: var(--text); stroke-width: 2.2; stroke-linecap: round; }
