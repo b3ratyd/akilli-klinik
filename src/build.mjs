@@ -33,7 +33,7 @@ const header = (lang, key, root) => {
   const links = m.items.map(([name, id]) => `<li><a href="${root}${path(lang, "demo")}#${id}" data-section="${id}">${name}</a></li>`).join("");
   return `<a class="skip" href="#main">${t.skip}</a>
 <header class="header"><div class="wrap">
-<a class="logo" href="${root}${path(lang, "home")}"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path class="frame" d="M5 28V8l11-5 11 5v20z"/><path class="pane" d="M10 11h5v6h-5zM17 19h5v6h-5z"/><path class="pane on" d="M17 11h5v6h-5z"/><path class="pane" d="M10 19h5v6h-5z"/></svg>Akıllı Klinik</a>
+<a class="logo" href="${root}${path(lang, "home")}"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path class="frame" d="M5 28V8l11-5 11 5v20z"/><path class="pane" d="M10 11h5v6h-5zM17 19h5v6h-5z"/><path class="pane on" d="M17 11h5v6h-5z"/><path class="pane" d="M10 19h5v6h-5z"/></svg>Klinpilot</a>
 <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="${t.menu}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <nav class="nav" id="nav" aria-label="${t.menu}"><ul class="main">
 ${link("home")}${link("tech")}${link("demo")}${link("contact")}
@@ -109,7 +109,7 @@ function layout(lang, key) {
   const root = key === "notFound" ? new URL(SITE).pathname : lang === "en" ? "../" : "./";
   const url = SITE + path(lang, key);
   const schema = { "@context": "https://schema.org", "@graph": [
-    { "@type": "Organization", name: "Akıllı Klinik", url: SITE, description: content[lang].home.description },
+    { "@type": "Organization", name: "Klinpilot", url: SITE, description: content[lang].home.description },
     { "@type": "WebPage", name: t.title, url, inLanguage: lang, description: t.description },
   ] };
   return `<!doctype html>
@@ -163,5 +163,5 @@ ${urls.map((u) => `<url><loc>${u}</loc></url>`).join("\n")}
 writeFileSync(new URL("robots.txt", out), `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
 const about = { tr: { home: "ana sayfa: hastanın yolculuğu, canlı 3D klinik ve asistan, Klinikte bir gün, güvenlik katmanları", tech: "sekiz odada sensörler ve otomatik tepkiler", demo: "örnek yönetim paneli: odalar, doktorlar, personel, hastalar, muayeneler, stok, finans, otomasyon", contact: "görüşme talebi formu" }, en: { home: "home: patient journey, live 3D clinic and assistant, a day in the clinic, safety layers", tech: "sensors and automatic responses in eight rooms", demo: "sample dashboard: rooms, doctors, staff, patients, exams, stock, finance, automation", contact: "meeting request form" } };
 const topics = [...Object.values(about.tr), ...Object.values(about.en)];
-writeFileSync(new URL("llms.txt", out), `# Akıllı Klinik\n\n> ${content.en.home.description} Course project with a fictional company; names, prices and health data are illustrative.\n\nLanguages: Turkish (root) and English (/en/).\n\n## Pages\n${urls.map((u, n) => `- [${u}](${u}): ${topics[n]}`).join("\n")}\n`);
+writeFileSync(new URL("llms.txt", out), `# Klinpilot\n\n> ${content.en.home.description} Course project with a fictional company; names, prices and health data are illustrative.\n\nLanguages: Turkish (root) and English (/en/).\n\n## Pages\n${urls.map((u, n) => `- [${u}](${u}): ${topics[n]}`).join("\n")}\n`);
 console.log("Tamam:", urls.length + 2, "sayfa");

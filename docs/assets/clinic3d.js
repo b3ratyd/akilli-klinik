@@ -632,7 +632,7 @@ export async function createClinic(host, names, { lang = "tr", calm = false, onP
   board.width = 1024; board.height = 160;
   const b = board.getContext("2d");
   b.fillStyle = "#1c5a45"; b.fillRect(0, 0, 1024, 160); b.fillStyle = "#7ff0b4"; b.fillRect(84, 66, 84, 28); b.fillRect(112, 38, 28, 84);
-  b.fillStyle = "#ffffff"; b.font = "600 88px 'Mona Sans', sans-serif"; b.textAlign = "center"; b.textBaseline = "middle"; b.fillText("AKILLI KLİNİK", 566, 86);
+  b.fillStyle = "#ffffff"; b.font = "600 112px 'Mona Sans', sans-serif"; b.textAlign = "center"; b.textBaseline = "middle"; b.fillText("Klinpilot", 566, 84);
   const boardMap = new THREE.CanvasTexture(board);
   boardMap.colorSpace = THREE.SRGBColorSpace;
   box(porch, 4.6, 0.98, 0.06, signGreen, 0, 3.13, 5.87);

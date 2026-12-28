@@ -16,12 +16,12 @@ const SENSORS = [
 
 export const techText = {
   tr: {
-    title: "Akıllı sistemler: sensörler ve otomasyon | Akıllı Klinik", description: "Akıllı Klinik nasıl ölçer, nasıl karar verir? Işık, sıcaklık, hava ve güvenlik sistemlerini oda oda gezin.",
+    title: "Akıllı sistemler: sensörler ve otomasyon | Klinpilot", description: "Klinpilot nasıl ölçer, nasıl karar verir? Işık, sıcaklık, hava ve güvenlik sistemlerini oda oda gezin.",
     h1: "Bir şey olur, bina gereğini yapar.",
     lead: "Bir olay ve bir oda seçin. Sekiz oda da ölçülür; sensörden telefonunuza kadar ne olduğunu izleyin.",
-    stageAlt: "Akıllı Klinik'in iki katının içeriden görünümü; seçilen olaya göre oda ışıkları ve ölçümler değişir",
+    stageAlt: "Klinpilot'un iki katının içeriden görünümü; seçilen olaya göre oda ışıkları ve ölçümler değişir",
     pick: "Olay seçin",
-    phone: "Akıllı Klinik, şimdi",
+    phone: "Klinpilot, şimdi",
     chain: ["Sensör ölçer","Merkez karar verir","Cihaz çalışır","Siz haberdar olursunuz"],
     scenes: [
       {name:"Hasta içeri girdi",hint:"Doluluk",metric:"use",home:"0-3",steps:["Hareket sensörü girişi görür","Randevuyla eşleştirir","Işık yanar, klima 22 °C'ye gelir","Panelde oda dolu görünür"],ping:"{room} doldu. Işık ve klima hazır."},
@@ -39,12 +39,12 @@ export const techText = {
     bandTitle: "Şimdi sıra sizde.", bandText: "Aynı bina panelde sizi bekliyor. Işığını kapatın, odasına girin, siparişini verin.", demo: "Paneli dene", talk: "Görüşme iste",
   },
   en: {
-    title: "Smart systems: sensors and automation | Akıllı Klinik", description: "How does Akıllı Klinik measure and decide? Explore the light, heat, air and security systems room by room.",
+    title: "Smart systems: sensors and automation | Klinpilot", description: "How does Klinpilot measure and decide? Explore the light, heat, air and security systems room by room.",
     h1: "Something happens. The building responds.",
     lead: "Choose an event and a room. All eight rooms are measured; follow it from the sensor to your phone.",
-    stageAlt: "Inside view of both Akıllı Klinik floors; room lights and readings change with the chosen event",
+    stageAlt: "Inside view of both Klinpilot floors; room lights and readings change with the chosen event",
     pick: "Choose an event",
-    phone: "Akıllı Klinik, now",
+    phone: "Klinpilot, now",
     chain: ["Sensor measures","Hub decides","Device acts","You are informed"],
     scenes: [
       {name:"A patient walks in",hint:"Occupancy",metric:"use",home:"0-3",steps:["Motion sensor sees the entry","Matches it to the appointment","Light goes on, AC moves to 22 °C","The dashboard shows the room as busy"],ping:"{room} is in use. Light and AC are ready."},

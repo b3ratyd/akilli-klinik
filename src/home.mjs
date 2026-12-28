@@ -8,7 +8,7 @@ import { STAFF, STOCK, SHIPMENTS } from "../docs/assets/data.js";
 
 const extra = {
   tr: {
-    heroAlt: "Akşam vakti ışıkları yanan iki katlı Akıllı Klinik binası",
+    heroAlt: "Akşam vakti ışıkları yanan iki katlı Klinpilot binası",
     beats: [["Duvarların arkasını görün.", "Hangi oda dolu, hangisinin ışığı açık, hepsi önünüzde."], ["Sekiz oda, tek bakış.", "Bir odaya dokunun; sıcaklığı, ışığı ve havası o odanın kartında açılır."]],
     liveTitle: "Yazın, klinik yapsın.", liveLead: "Asistana “ışıkları kapat” deyin ve yandaki binaya bakın. Kat seçin, odaya dokunun, sürükleyip çevirin.",
     allOn: "Tüm ışıkları aç", allOff: "Tüm ışıkları kapat",
@@ -33,7 +33,7 @@ const extra = {
     ],
   },
   en: {
-    heroAlt: "The two-storey Akıllı Klinik building at dusk with its lights on",
+    heroAlt: "The two-storey Klinpilot building at dusk with its lights on",
     beats: [["See behind the walls.", "Which room is busy and where the lights are on, all in front of you."], ["Eight rooms in one glance.", "Tap a room and its temperature, light and air open on that room's card."]],
     liveTitle: "Type it and the clinic does it.", liveLead: "Tell the assistant “turn off the lights” and watch the building. Pick a floor, tap a room, drag to turn it.",
     allOn: "Turn all lights on", allOff: "Turn all lights off",

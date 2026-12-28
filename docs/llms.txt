@@ -1,4 +1,4 @@
-# Akıllı Klinik
+# Klinpilot
 
 > Run your clinic's lights, air, staff, appointments and medicine stock from a single screen. Course project with a fictional company; names, prices and health data are illustrative.
 

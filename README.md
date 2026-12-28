@@ -1,4 +1,4 @@
-# Akıllı Klinik
+# Klinpilot
 
 Klinik sahiplerine yönelik akıllı klinik sistemini tanıtan, Türkçe ve İngilizce, mobile first web sitesi.
 Web Tasarımının Temelleri final projesi.
