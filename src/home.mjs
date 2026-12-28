@@ -90,7 +90,7 @@ ${journey(lang, links)}
 ${hygiene(lang, links.root)}
 
 <section class="section clean" aria-labelledby="ops"><div class="wrap"><div class="head"><h2 id="ops">${x.opsTitle}</h2></div>
-<div class="grid grid--12"><div class="col-7 tile tile--photo"><img src="${links.root}assets/rooms/1-2.webp" alt="" width="1440" height="960" loading="lazy"><div class="glass"><h3>${x.team}</h3><p class="muted">${x.teamText}</p>
+<div class="grid grid--12"><div class="col-7 tile tile--photo"><img src="${links.root}assets/rooms/1-2.webp" srcset="${links.root}assets/rooms/1-2-s.webp 800w, ${links.root}assets/rooms/1-2.webp 1440w" sizes="(min-width: 1024px) 760px, 260px" alt="" width="1440" height="960" loading="lazy"><div class="glass"><h3>${x.team}</h3><p class="muted">${x.teamText}</p>
 <ul class="crew">${STAFF.slice(0, 5).map(([name, role, , shift]) => `<li><span class="face small initials" aria-hidden="true">${initials(name)}</span><strong>${name}</strong><span class="muted">${role[i]}</span><span class="shift">${shift}</span></li>`).join("")}</ul>
 ${button(`${links.demo}#${i ? "staff" : "personel"}`, x.teamBtn, true)}</div></div>
 <div class="col-5 tile tile--ship"><h3>${x.ship}</h3><p class="readout">${ship[2]} <small>${item[1][i]}</small></p><p><strong>${item[0][i]}</strong><br><span class="muted">SV-${ship[0]}</span></p>

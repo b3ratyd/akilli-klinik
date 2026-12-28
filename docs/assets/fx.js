@@ -56,19 +56,27 @@ if (day && moving) {
   const skies = [...day.querySelectorAll(".sky")], moments = [...day.querySelectorAll(".moment")], gauges = [...day.querySelectorAll("[data-gauge]")];
   const clock = day.querySelector(".clock"), line = day.querySelector(".day-line i");
   const two = (n) => String(n).padStart(2, "0");
+  // Yalnizca degisen deger yazilir; yazi dugumu yerinde kalir, sayfa yeniden yerlestirilmez
+  const write = (el, value) => { const node = el.firstChild; if (!node) el.textContent = value; else if (node.data !== value) node.data = value; };
+  let last = -1;
   onScroll(() => {
-    const p = through(day), at = p * (data.length - 0.55), n = Math.min(Math.floor(at), end);
+    const p = through(day);
+    if (p === last) return; // bolum ekranda degilken is yapilmaz
+    last = p;
+    const at = p * (data.length - 0.55), n = Math.min(Math.floor(at), end);
     // her anin ilk yarisi durur, ikinci yarisi sonrakine akar
     const k = n < end ? Math.min(Math.max((at - n - 0.45) / 0.55, 0), 1) : 0, e = k * k * (3 - 2 * k);
     const next = data[Math.min(n + 1, end)], mix = (i) => data[n][i] + (next[i] - data[n][i]) * e;
     const minutes = Math.round(mix(0)), current = k > 0.5 ? n + 1 : n;
-    clock.textContent = `${two(Math.floor(minutes / 60))}:${two(minutes % 60)}`;
-    skies.forEach((s, i) => (s.style.opacity = i <= n ? 1 : i === n + 1 ? e : 0));
+    write(clock, `${two(Math.floor(minutes / 60))}:${two(minutes % 60)}`);
+    skies.forEach((s, i) => { const o = i <= n ? 1 : i === n + 1 ? e : 0; if (s.shown !== o) s.style.opacity = s.shown = o; });
     moments.forEach((m, i) => m.classList.toggle("on", i === current));
     gauges.forEach((el, i) => {
       const v = Math.round(mix(i + 1));
       el.style.setProperty("--v", v / Number(el.dataset.gauge));
-      el.querySelector("strong").textContent = (el.dataset.unit === "%" && lang === "tr" ? "%" + v : v.toLocaleString(lang) + el.dataset.unit);
+      if (el.shown === v) return;
+      el.shown = v;
+      write(el.querySelector("strong"), el.dataset.unit === "%" && lang === "tr" ? "%" + v : v.toLocaleString(lang) + el.dataset.unit);
     });
     line.style.scale = `${p} 1`;
   });

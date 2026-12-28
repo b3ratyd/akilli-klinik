@@ -87,7 +87,7 @@ ${split(lang)}</section>
 <section class="card b-log" aria-labelledby="log-title"><h3 id="log-title">${t.log}</h3><ul id="log" class="log" aria-live="polite"><li data-empty class="muted">${t.empty}</li></ul></section></div>`,
     // Klinik: oda secici + buyuk kontroller
     `<h2 class="big-title">${t.roomsTitle}</h2>
-<div class="roomlist" role="group" aria-label="${t.pickRoom}">${allRooms.map(([f, r, name], n) => `<button type="button" data-at="${f}" data-room="${r}" aria-pressed="${n === 0}"><img src="${root}assets/rooms/${f}-${r}.webp" alt="" width="96" height="64" loading="lazy"><strong>${name}</strong><span></span></button>`).join("")}</div>
+<div class="roomlist" role="group" aria-label="${t.pickRoom}">${allRooms.map(([f, r, name], n) => `<button type="button" data-at="${f}" data-room="${r}" aria-pressed="${n === 0}"><img src="${root}assets/rooms/${f}-${r}-s.webp" alt="" width="96" height="64" loading="lazy"><strong>${name}</strong><span></span></button>`).join("")}</div>
 <div class="control"><div class="map"><div class="modes seg" role="group" aria-label="${t.modeLabel}">${["light", "temp", "air"].map((m, n) => `<button type="button" data-mode="${m}" data-from="${t.legend[n][0]}" data-to="${t.legend[n][1]}" aria-pressed="${n === 0}">${t.modes[n]}</button>`).join("")}</div>
 ${stage(lang, root)}
 <p class="legend" id="legend" data-mode="light"><span>${t.legend[0][0]}</span><i></i><span>${t.legend[0][1]}</span></p></div>
