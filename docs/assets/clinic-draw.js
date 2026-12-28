@@ -31,7 +31,7 @@ function signAt(cols) {
 // Oda sayisina gore her hareketli parcanin yeri
 export function layout(rooms) {
   const floors = Math.ceil(rooms / 4), cols = Math.min(rooms, 4);
-  const s = Math.min(1.27, 528 / (290 + floors * H));
+  const s = Math.min(1.27, 508 / (290 + floors * H));
   const t = (x, y, z = 0) => { const [a, b] = P(x, y, z); return `translate(${a}px,${b}px)`; };
   return {
     fit: `translate(${n2(300 - 57 * s)}px,${n2(270 - ((211 - floors * H) / 2) * s)}px) scale(${n2(s * 100) / 100})`,
@@ -48,7 +48,8 @@ export function clinicSvg({ rooms = 8, sign, label, dir, id = "cd-svg" }) {
   const mods = Array.from({ length: ROOMS }, (_, i) => `<g class="cd-room${i < rooms ? "" : " off"}" style="--floor:${Math.floor(i / 4)}"><g transform="translate(${P((i % 4) * W, 0, Math.floor(i / 4) * H)})"><g class="cd-hop">${piece(dir, "m" + kind(i), i >= rooms)}${front(W - 11, D, 45, `<circle class="cd-halo" r="8"/><circle class="cd-sensor" r="3.8"/>`)}</g></g></g>`).join("");
   const post = (u) => `<rect class="cd-post" x="${u}" y="0" width="3" height="69"/>`;
   return `<svg id="${id}" class="cd-svg" viewBox="0 0 600 540" role="img" aria-label="${label}" data-topic="0">
-<g class="cd-fit" ${st(L.fit)}>${piece(dir, "zemin")}
+<defs><radialGradient id="cd-under"><stop offset=".35" class="cd-dark"/><stop offset="1" class="cd-dark" stop-opacity="0"/></radialGradient></defs>
+<g class="cd-fit" ${st(L.fit)}><ellipse cx="56" cy="158" rx="262" ry="132" fill="url(#cd-under)"/>${piece(dir, "zemin")}
 <g class="cd-shift" ${st(L.shift)}>
 <g class="cd-apos" ${st(L.antenna)}><g class="cd-antenna cd-on-email">${piece(dir, "direk", 1)}<path class="cd-wave" d="M7-39Q13-32 7-25M13-44Q23-32 13-20M-7-39Q-13-32-7-25M-13-44Q-23-32-13-20"/></g></g>
 <g>${mods}</g>

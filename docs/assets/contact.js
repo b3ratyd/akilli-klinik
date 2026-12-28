@@ -16,7 +16,7 @@ function paintCount() {
   [...wall.children].forEach((w, n) => w.classList.toggle("lit", n < Number(count.value)));
 }
 const choice = (name) => [...form.elements[name]].findIndex((el) => el.checked);
-const clinic = liveClinic(document.querySelector(".clinic"), calm);
+const clinic = liveClinic(document.querySelector(".contact"), calm);
 function tell(text) {
   note.textContent = text;
   note.classList.remove("fresh"); void note.offsetWidth; note.classList.add("fresh");

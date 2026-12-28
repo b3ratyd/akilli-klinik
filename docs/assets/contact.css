@@ -1,24 +1,30 @@
 /* Iletisim: canli bina cizimi. Yalnizca transform ve opacity hareket eder. */
-.clinic { margin: var(--s3) 0 0; }
-.cd-frame-box { position: relative; isolation: isolate; height: 290px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r3); background: var(--bg); }
-.cd-svg { position: relative; display: block; width: 100%; height: 100%; }
-.cd-sky { position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .7s var(--ease); }
-.cd-sky::before { content: ""; position: absolute; width: 260px; margin: -130px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, var(--sun) 13%, color-mix(in srgb, var(--sun) 42%, transparent) 15%, color-mix(in srgb, var(--sun) 14%, transparent) 45%, transparent); }
-.cd-sky-0 { background: linear-gradient(color-mix(in srgb, var(--data-2) 22%, var(--bg)), color-mix(in srgb, var(--data-5) 34%, var(--surface)) 52%, color-mix(in srgb, var(--lamp-hover) 48%, var(--surface))); }
-.cd-sky-0::before { --sun: var(--lamp-hover); left: 13%; top: 22%; }
-.cd-sky-1 { background: linear-gradient(color-mix(in srgb, var(--data-5) 30%, var(--bg)), color-mix(in srgb, var(--data-5) 58%, var(--surface))); }
-.cd-sky-1::before { --sun: var(--text); left: 80%; top: 11%; }
-.cd-sky-2 { background: linear-gradient(var(--bg-deep), color-mix(in srgb, var(--data-7) 30%, var(--bg)) 55%, color-mix(in srgb, var(--data-4) 52%, var(--bg))); }
-.cd-sky-2::before { --sun: var(--lamp); left: 88%; top: 34%; }
-.clinic[data-time="0"] .cd-sky-0, .clinic[data-time="1"] .cd-sky-1, .clinic[data-time="2"] .cd-sky-2, .party .cd-sky-2 { opacity: 1; }
-.cd-note { display: flex; align-items: center; gap: var(--s1); min-height: 2.9em; margin-top: var(--s1); font: var(--small); color: var(--muted); }
+.contact { position: relative; isolation: isolate; }
+.contact-side > .muted { color: var(--text); }
+.clinic { margin: 0; }
+/* Cerceve yok: gokyuzu butun bolumun arka planidir, klinik onun onunde serbest durur */
+/* Ayri katman: parcalar oynarken arkadaki gokyuzu yeniden boyanmaz */
+.cd-stage { will-change: transform; height: 330px; margin: 0 calc(var(--s2) * -1); }
+.cd-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cd-dark { stop-color: var(--ink); stop-opacity: .5; }
+.cd-dark + .cd-dark { stop-opacity: 0; }
+.cd-sky { position: absolute; inset: 0 0 auto; z-index: -1; height: min(100%, 1180px); opacity: 0; transition: opacity .9s var(--ease); will-change: opacity; }
+.cd-sky::before { content: ""; position: absolute; left: var(--x); top: var(--y); width: 420px; margin: -210px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, var(--sun) 11%, color-mix(in srgb, var(--sun) 40%, transparent) 12.5%, color-mix(in srgb, var(--sun) 13%, transparent) 45%, transparent); }
+.cd-sky-0 { background: linear-gradient(transparent 62%, var(--bg-deep)), linear-gradient(color-mix(in srgb, var(--data-2) 16%, var(--bg-deep)), color-mix(in srgb, var(--data-5) 30%, var(--surface)) 52%, color-mix(in srgb, var(--lamp-hover) 44%, var(--surface))); }
+.cd-sky-0::before { --sun: var(--lamp-hover); --x: 12%; --y: 330px; }
+.cd-sky-1 { background: linear-gradient(transparent 62%, var(--bg-deep)), linear-gradient(color-mix(in srgb, var(--data-5) 20%, var(--bg-deep)), color-mix(in srgb, var(--data-5) 52%, var(--surface))); }
+.cd-sky-1::before { --sun: var(--text); --x: 86%; --y: 330px; }
+.cd-sky-2 { background: linear-gradient(transparent 62%, var(--bg-deep)), linear-gradient(var(--bg-deep), color-mix(in srgb, var(--data-7) 26%, var(--bg)) 48%, color-mix(in srgb, var(--data-4) 48%, var(--bg))); }
+.cd-sky-2::before { --sun: var(--lamp); --x: 86%; --y: 370px; }
+[data-time="0"] > .cd-sky-0, [data-time="1"] > .cd-sky-1, [data-time="2"] > .cd-sky-2, .party > .cd-sky-2 { opacity: 1; }
+.cd-note { display: flex; align-items: center; gap: var(--s1); min-height: 2.9em; margin-top: var(--s1); font: var(--small); color: var(--text); }
 .cd-note::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 2px; background: var(--lamp); }
 .cd-note.fresh { animation: cd-in .35s var(--ease); }
 @keyframes cd-in { from { opacity: 0; transform: translateY(6px); } }
 
 /* Parcalar: aksam gorseli gunduzun ustunde belirir */
 .cd-a { opacity: 0; transition: opacity .8s var(--ease); }
-.clinic[data-time="2"] .cd-a, .party .cd-a { opacity: 1; }
+[data-time="2"] .cd-a, .party .cd-a { opacity: 1; }
 .party .cd-room .cd-a { transition: opacity .5s var(--ease) calc(var(--floor) * 260ms + 300ms); }
 .party .cd-hop { animation: cd-hop .5s var(--ease) calc(var(--floor) * 260ms + 300ms); }
 @keyframes cd-hop { 40% { transform: translateY(-7px); } }
@@ -43,9 +49,21 @@
 .has-email .cd-on-email, .has-message .cd-on-message,
 .cd-svg[data-topic="0"] .cd-topic-0, .cd-svg[data-topic="1"] .cd-topic-1, .cd-svg[data-topic="2"] .cd-topic-2 { opacity: 1; transform: none; }
 
+@media (min-width: 768px) {
+  .cd-stage { height: 520px; }
+}
 @media (min-width: 1024px) {
-  .cd-frame-box { height: clamp(320px, calc(100vh - 440px), 580px); }
+  .contact .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .contact-side { z-index: 0; }
+  /* Sol bosluga dogru tasar: sayfanin sol yarisini klinik kaplar */
+  .cd-stage { height: clamp(400px, calc(100vh - 326px), 780px); margin: -4px 0 0 calc(-1 * clamp(16px, (100vw - 1280px) / 2, 190px)); }
+  .cd-sky-0::before { --x: 7%; --y: 400px; }
+  .cd-sky-1::before { --x: 46%; --y: 340px; }
+  .cd-sky-2::before { --x: 45%; --y: 380px; }
+}
+@media (min-width: 1280px) {
+  .cd-sky-1::before { --y: 180px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .clinic *, .clinic *::before { transition: none !important; animation: none !important; }
+  .contact *, .contact *::before { transition: none !important; animation: none !important; }
 }

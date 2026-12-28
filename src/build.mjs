@@ -79,10 +79,9 @@ const pages = {
     const words = { to: FORM_TO,  fields: ["name", "email", "message", "consent"], draw: t.draw, send: t.send, sending: t.sending, missing: t.missing, failed: t.failed, success: FORM_TO ? t.delivered : t.success, subject: t.subject, inactive: t.inactive };
     const label = t.draw.label.replace("{n}", 8).replace("{sign}", t.draw.sign);
     const to = { demo: root + path(lang, "demo"), tech: root + path(lang, "tech"), code: "https://github.com/b3ratyd/akilli-klinik" };
-    return `<section class="contact"><div class="wrap">
+    return `<section class="contact" data-time="0">${[0, 1, 2].map((n) => `<div class="cd-sky cd-sky-${n}" aria-hidden="true"></div>`).join("")}<div class="wrap">
 <div class="contact-side"><h1>${t.h1}</h1><p class="muted">${t.lead}</p>
-<div class="clinic" data-time="0"><div class="cd-frame-box">${[0, 1, 2].map((n) => `<div class="cd-sky cd-sky-${n}" aria-hidden="true"></div>`).join("")}
-${clinicSvg({ rooms: 8, sign: t.draw.sign, label, dir: root + "assets/bina/" })}</div>
+<div class="clinic"><div class="cd-stage">${clinicSvg({ rooms: 8, sign: t.draw.sign, label, dir: root + "assets/bina/" })}</div>
 <p class="cd-note" aria-hidden="true">${t.draw.start}</p></div></div>
 <form class="form" data-contact='${JSON.stringify(words).replace(/'/g, "&#39;")}' novalidate aria-labelledby="form-title"><div class="form-head"><h2 id="form-title">${t.formTitle}</h2><p><strong id="done">0/4</strong> ${t.ready}</p><div class="lamps" aria-hidden="true">${"<i></i>".repeat(4)}</div><p class="muted">${t.required}</p></div>
 ${pills("topic", t.topic, t.topics)}
