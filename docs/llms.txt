@@ -1,13 +1,15 @@
 # Akıllı Klinik
 
-> Run your clinic's lights, air, staff, appointments and medicine stock from a single screen. Course project with a fictional company.
+> Run your clinic's lights, air, staff, appointments and medicine stock from a single screen. Course project with a fictional company; names, prices and health data are illustrative.
+
+Languages: Turkish (root) and English (/en/).
 
 ## Pages
-- https://b3ratyd.github.io/akilli-klinik/
-- https://b3ratyd.github.io/akilli-klinik/akilli-sistemler.html
-- https://b3ratyd.github.io/akilli-klinik/demo.html
-- https://b3ratyd.github.io/akilli-klinik/iletisim.html
-- https://b3ratyd.github.io/akilli-klinik/en/
-- https://b3ratyd.github.io/akilli-klinik/en/akilli-sistemler.html
-- https://b3ratyd.github.io/akilli-klinik/en/demo.html
-- https://b3ratyd.github.io/akilli-klinik/en/iletisim.html
+- [https://b3ratyd.github.io/akilli-klinik/](https://b3ratyd.github.io/akilli-klinik/): ana sayfa: hastanın yolculuğu, canlı 3D klinik ve asistan, Klinikte bir gün, güvenlik katmanları
+- [https://b3ratyd.github.io/akilli-klinik/akilli-sistemler.html](https://b3ratyd.github.io/akilli-klinik/akilli-sistemler.html): sekiz odada sensörler ve otomatik tepkiler
+- [https://b3ratyd.github.io/akilli-klinik/demo.html](https://b3ratyd.github.io/akilli-klinik/demo.html): örnek yönetim paneli: odalar, doktorlar, personel, hastalar, muayeneler, stok, finans, otomasyon
+- [https://b3ratyd.github.io/akilli-klinik/iletisim.html](https://b3ratyd.github.io/akilli-klinik/iletisim.html): görüşme talebi formu
+- [https://b3ratyd.github.io/akilli-klinik/en/](https://b3ratyd.github.io/akilli-klinik/en/): home: patient journey, live 3D clinic and assistant, a day in the clinic, safety layers
+- [https://b3ratyd.github.io/akilli-klinik/en/akilli-sistemler.html](https://b3ratyd.github.io/akilli-klinik/en/akilli-sistemler.html): sensors and automatic responses in eight rooms
+- [https://b3ratyd.github.io/akilli-klinik/en/demo.html](https://b3ratyd.github.io/akilli-klinik/en/demo.html): sample dashboard: rooms, doctors, staff, patients, exams, stock, finance, automation
+- [https://b3ratyd.github.io/akilli-klinik/en/iletisim.html](https://b3ratyd.github.io/akilli-klinik/en/iletisim.html): meeting request form

@@ -160,5 +160,7 @@ ${urls.map((u) => `<url><loc>${u}</loc></url>`).join("\n")}
 </urlset>
 `);
 writeFileSync(new URL("robots.txt", out), `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
-writeFileSync(new URL("llms.txt", out), `# Akıllı Klinik\n\n> ${content.en.home.description} Course project with a fictional company.\n\n## Pages\n${urls.map((u) => `- ${u}`).join("\n")}\n`);
+const about = { tr: { home: "ana sayfa: hastanın yolculuğu, canlı 3D klinik ve asistan, Klinikte bir gün, güvenlik katmanları", tech: "sekiz odada sensörler ve otomatik tepkiler", demo: "örnek yönetim paneli: odalar, doktorlar, personel, hastalar, muayeneler, stok, finans, otomasyon", contact: "görüşme talebi formu" }, en: { home: "home: patient journey, live 3D clinic and assistant, a day in the clinic, safety layers", tech: "sensors and automatic responses in eight rooms", demo: "sample dashboard: rooms, doctors, staff, patients, exams, stock, finance, automation", contact: "meeting request form" } };
+const topics = [...Object.values(about.tr), ...Object.values(about.en)];
+writeFileSync(new URL("llms.txt", out), `# Akıllı Klinik\n\n> ${content.en.home.description} Course project with a fictional company; names, prices and health data are illustrative.\n\nLanguages: Turkish (root) and English (/en/).\n\n## Pages\n${urls.map((u, n) => `- [${u}](${u}): ${topics[n]}`).join("\n")}\n`);
 console.log("Tamam:", urls.length + 2, "sayfa");
