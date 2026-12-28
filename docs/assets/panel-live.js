@@ -106,8 +106,9 @@ export function initLive({ lang, state, ops, visits, ledger, money, num, moving,
         }
         all("[data-n]", box).forEach((n) => put(n, visits.filter((v) => v.dataset.status === n.dataset.n).length));
         all("[data-slot]", box).forEach((slot) => {
-          const [f, r] = slot.dataset.slot.split("-").map(Number), room = state.rooms[f][r], doc = DOCTORS.findIndex((d) => d[2] === f && d[3] === r);
-          const busy = visits.some((v) => v.dataset.status === "busy" && v.dataset.at === slot.dataset.slot);
+          const [f, r] = slot.dataset.slot.split("-").map(Number), room = state.rooms[f][r], live = visits.find((v) => v.dataset.status === "busy" && v.dataset.at === slot.dataset.slot), busy = !!live;
+          // Muayene suruyorsa o doktor, yoksa bu saatte vardiyada olan
+          const team = DOCTORS.flatMap((d, n) => (d[2] === f && d[3] === r ? [n] : [])), doc = busy ? Number(live.dataset.doc) : team.findLast((n) => clock >= mins(DOCTORS[n][5].split("–")[0])) ?? team[0];
           slot.classList.toggle("is-live", busy);
           put(slot.querySelector("small"), !busy && room.clean ? w.cleaning : !busy && room.dirty ? w.dirty : !busy && onLeave(doc) ? w.leave : DOCTORS[doc][0]);
         });

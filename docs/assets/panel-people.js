@@ -28,16 +28,21 @@ export function people({ i, w, lang, state, ops, visits, moving, log, refresh, p
     const near = (n) => { let d = (n - goal) % count; if (d > count / 2) d -= count; if (d < -count / 2) d += count; return goal + d; }; // en kisa yon
     const pick = (n) => { picked = n; goal = near(n); paint(); };
 
-    // Halkadaki yer: one gelen buyur ve parlar, arkadaki yukselip kuculur
+    // Halkadaki yer: one gelen buyur ve parlar, digerleri iki yanda uzaklastikca yukselip kuculur.
+    // Her satir ondekinden 0, 1, 2, 3, 4 adim uzaktaki deger; aradaki degerler egriyle bulunur
+    const PATH = [0, 0.88, 1.27, 1.16, 0], SIZE = [1, 0.55, 0.33, 0.22, 0.16], GLOW = [1, 0.74, 0.44, 0.14, 0];
+    const along = (list, d, odd) => { const n = Math.min(Math.floor(d), 3), k = d - n, at = (m) => (m < 0 ? (odd ? -list[1] : list[1]) : list[Math.min(m, 4)]), [a, b, c, e] = [at(n - 1), at(n), at(n + 1), at(n + 2)]; return b + 0.5 * k * (c - a + k * (2 * a - 5 * b + 4 * c - e + k * (3 * (b - c) + e - a))); };
     const place = () => {
       if (!W || drawn === turn) return;
       drawn = turn;
       const reach = Math.min(W * 0.36, 330);
       orbs.forEach((orb, n) => {
-        const a = ((n - turn) * 2 * Math.PI) / count, front = (Math.cos(a) + 1) / 2;
-        orb.style.transform = `translate(${(Math.sin(a) * reach).toFixed(1)}px, ${((front - 1) * W * 0.09).toFixed(1)}px) scale(${(0.4 + 0.6 * front ** 1.3).toFixed(4)})`;
-        orb.style.opacity = (0.14 + 0.86 * front ** 1.05).toFixed(3);
-        orb.style.zIndex = Math.round(front * 20);
+        let d = (((n - turn) % count) + count) % count;
+        if (d > count / 2) d -= count;
+        const far = Math.min(Math.abs(d), 4), size = along(SIZE, far);
+        orb.style.transform = `translate(${(Math.sign(d) * along(PATH, far, true) * reach).toFixed(1)}px, ${((size - 1) * W * 0.085).toFixed(1)}px) scale(${size.toFixed(4)})`;
+        orb.style.opacity = clamp(along(GLOW, far)).toFixed(3);
+        orb.style.zIndex = Math.round((4 - far) * 10);
       });
     };
     ring.addEventListener("pointerdown", (e) => { if (e.button) return; hold = { x: e.clientX, from: turn, last: turn, v: 0, at: e.timeStamp, moved: false, orb: e.target.closest("[data-orb]") }; });
@@ -248,8 +253,8 @@ export function people({ i, w, lang, state, ops, visits, moving, log, refresh, p
   }
 
   /* ---------- Hastalar: nokta bulutundan figur ---------- */
-  const DOTS = 6400, TALL = [1.61, 1.77], BODY = [0, 1, 0, 1, 0, 1]; // figur.bin: iki beden
-  const SORE = [[0, 0.76, 0.05, 0.3], [0, 0.61, 0.08, 0.24], [0, 0.94, 0.02, 0.2], [-0.25, 0.68, 0, 0.17], [0, 0.61, 0.08, 0.2], [0, 0.5, 0.05, 0]]; // sikayet bolgesi: x, boy orani, z, yaricap
+  const DOTS = 6400, TALL = [1.61, 1.77], BODY = [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1]; // figur.bin: iki beden
+  const SORE = [[0, 0.925, 0.08, 0.13], [0, 0.61, 0.08, 0.24], [-0.22, 0.56, 0.05, 0.18], [0, 0.99, 0, 0.12], [0, 0.6, -0.06, 0.24], [0, 0.5, 0.05, 0], [0.04, 0.925, 0.08, 0.1], [0, 0.6, 0.08, 0.22], [0, 0.63, 0.08, 0.18], [0, 0.95, 0.02, 0.18], [0, 0.85, -0.03, 0.13], [-0.26, 0.56, 0.05, 0.18]]; // sikayet bolgesi: x, boy orani, z, yaricap
   const EYE = 4.2, ZOOM = 3.95, TILT = 0.13;
   const VERTEX = `attribute vec3 a,b,p,q;attribute float r;uniform float k,t,yaw,beat,dot,asp,scan;uniform vec4 sore;uniform vec3 heart,body,lamp,red;varying vec4 c;
 void main(){float e=smoothstep(r*.5,r*.5+.5,k),u=sin(3.1416*e),w=r*37.+t*.5;vec3 s=mix(a,b,e),n=mix(p,q,e);

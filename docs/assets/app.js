@@ -47,7 +47,7 @@ const sync = () => {
 };
 const syncPeople = () => {
   if (!clinic) return;
-  clinic.setPeople(DOCTORS.map((d) => [d[2], d[3]]), state.busy, state.waiting);
+  clinic.setPeople(DOCTORS.map((d) => [d[2], d[3]]).filter((a, n, list) => list.findIndex((b) => String(b) === String(a)) === n), state.busy, state.waiting);
   clinic.setDoor(state.door);
 };
 
@@ -470,7 +470,7 @@ if (panel) {
     steps.push(() => { selectFloor(-1); close.click(); }, stop);
     play.textContent = play.dataset.stop;
     load3d();
-    timers = steps.map((run, i) => setTimeout(run, i * 1700 + 300));
+    timers = steps.map((run, i) => setTimeout(run, i * 1150 + 300));
   });
 
   // Kaydirirken suren animasyonlar bekler

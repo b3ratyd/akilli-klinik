@@ -72,7 +72,7 @@ export function panel(lang, root, head) {
   const costs = [["doctors", t.salaries, sum(DOCTORS.map((d) => d[4]))], ["staff", t.staffCost, sum(STAFF.map((p) => p[4]))], ["supplies", t.supplyCost, SUPPLIES_SPENT], ...COSTS.map((c, n) => ["c" + n, c[i], c[2]]), ["heat", t.heating, sum(used.map((c) => c.heat))], ["light", t.lighting, sum(used.map((c) => c.light))]];
   const total = sum(costs.map((c) => c[2]));
   const percent = (n) => (n / total).toLocaleString(i ? "en" : "tr", { style: "percent", maximumFractionDigits: 1 });
-  const history = [[1310, 1120], [1285, 1135], [1362, 1128], [1405, 1150], [1448, 1171], [INCOME / 1000, Math.round(total / 1000)]];
+  const history = [[1985, 1788], [1960, 1812], [2070, 1820], [2140, 1851], [2205, 1884], [INCOME / 1000, Math.round(total / 1000)]];
 
   const views = [
     // Genel bakis
@@ -137,9 +137,9 @@ ${info([[t.salary, money(salary)], [t.shift, shift], [t.exp, `${years} ${t.years
     `<h2 class="big-title">${t.tabs[7]}</h2>${live(lang, root, "finance")}<ul class="stats three">${kpi("money-income", money(INCOME), t.income)}${kpi("money-total", money(total), t.totalCost)}${kpi("money-net", money(INCOME - total), t.net)}</ul>
 <div class="split"><section class="card expenses" aria-labelledby="costs-title"><h3 id="costs-title">${t.expenses}</h3><p class="muted">${t.costNote}</p>
 <div class="stack" aria-hidden="true">${costs.map(([id, , v]) => `<i data-part="${id}" style="flex-grow:${(v / total).toFixed(4)}"></i>`).join("")}</div>
-<ul class="bars">${costs.map(([id, name, v]) => `<li data-cost="${id}"><span>${name}</span><meter min="0" max="1000000" value="${v}" aria-label="${name}"></meter><strong>${money(v)} · ${percent(v)}</strong></li>`).join("")}</ul></section>
+<ul class="bars">${costs.map(([id, name, v]) => `<li data-cost="${id}"><span>${name}</span><meter min="0" max="1500000" value="${v}" aria-label="${name}"></meter><strong>${money(v)} · ${percent(v)}</strong></li>`).join("")}</ul></section>
 <div class="side"><section class="card" aria-labelledby="months-title"><h3 id="months-title">${t.monthsTitle}</h3><p class="keys"><span class="k-in">${t.earned}</span><span class="k-out">${t.paid}</span></p>
-<ul class="months">${history.map(([a, b], n) => `<li><span class="cols" style="--a:${(a / 1500).toFixed(2)};--b:${(b / 1500).toFixed(2)}" aria-hidden="true"><i></i><i></i></span><span>${t.months[n]}</span><span class="sr">${t.earned} ${money(a * 1000)}, ${t.paid} ${money(b * 1000)}</span></li>`).join("")}</ul></section>
+<ul class="months">${history.map(([a, b], n) => `<li><span class="cols" style="--a:${(a / 2400).toFixed(2)};--b:${(b / 2400).toFixed(2)}" aria-hidden="true"><i></i><i></i></span><span>${t.months[n]}</span><span class="sr">${t.earned} ${money(a * 1000)}, ${t.paid} ${money(b * 1000)}</span></li>`).join("")}</ul></section>
 <section class="card" aria-labelledby="pay-title"><h3 id="pay-title">${t.byDoctor}</h3><ul class="bars" id="doctor-pay">${DOCTORS.map((d) => `<li><span>${d[0]}</span><meter min="0" max="300000" value="${d[4]}" aria-label="${d[0]}"></meter><strong>${money(d[4])}</strong></li>`).join("")}</ul></section></div></div>`,
 
     `<h2 class="big-title">${t.tabs[8]}</h2>${live(lang, root, "systems")}${rules(lang)}${smart(lang)}`,

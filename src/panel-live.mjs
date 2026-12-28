@@ -61,7 +61,7 @@ ${ZONES.map(([at]) => `<small class="lv-note" data-cell="${at}" style="left:${NO
 
     exams: () => box(t.flow, t.flowLead, `<div class="lv-stages">
 <div class="lv-stage" role="group" aria-labelledby="st-0"><h4 id="st-0">${t.stages[0]} <strong data-n="waiting"></strong></h4><div class="lv-chips" data-stage="waiting" data-none="${t.none[0]}"></div></div>
-<div class="lv-stage lv-stage--rooms" role="group" aria-labelledby="st-1"><h4 id="st-1">${t.stages[1]} <strong data-n="busy"></strong></h4><div class="lv-slots">${DOCTORS.map(([, , f, r]) => `<div class="lv-slot" data-slot="${f}-${r}"><p>${FLOORS[f].rooms[r][i]}<small></small></p><div></div></div>`).join("")}</div></div>
+<div class="lv-stage lv-stage--rooms" role="group" aria-labelledby="st-1"><h4 id="st-1">${t.stages[1]} <strong data-n="busy"></strong></h4><div class="lv-slots">${DOCTORS.filter(([, , f, r], n) => DOCTORS.findIndex((d) => d[2] === f && d[3] === r) === n).map(([, , f, r]) => `<div class="lv-slot" data-slot="${f}-${r}"><p>${FLOORS[f].rooms[r][i]}<small></small></p><div></div></div>`).join("")}</div></div>
 <div class="lv-stage" role="group" aria-labelledby="st-2"><h4 id="st-2">${t.stages[2]} <strong data-n="done"></strong></h4><div class="lv-chips" data-stage="done" data-none="${t.none[1]}"></div></div></div>`, clock),
 
     stock: () => `<div class="split lv-pair">${box(t.days, t.daysLead, `<ul class="lv-days">${STOCK.map(([name], n) => `<li data-day="${n}"><span>${name[i]}</span><div class="lv-lane" aria-hidden="true"><i class="ghost"></i><i class="bar"></i><b></b></div><strong></strong></li>`).join("")}</ul>

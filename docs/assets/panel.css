@@ -271,6 +271,17 @@
   .lv-duo { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: var(--s3); }
   .lv-duo--body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
   .lv-duo .lv-crew { grid-template-columns: minmax(0, 1fr); }
+  .lv-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
+  .lv-ring { height: auto; min-height: 460px; }
+  .lv-pick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lv-screen { align-content: space-between; }
   .lv-duo--body .lv-screen > canvas { height: 270px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .lv-staff .lv-duo { grid-template-columns: minmax(0, 1fr); }
+  .lv-staff .lv-crew { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) {
+  .lv-pick { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .lv-orb { --orb: 430px; }
 }
