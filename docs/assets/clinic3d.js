@@ -599,7 +599,7 @@ export async function createClinic(host, names, { lang = "tr", calm = false, onP
   for (const rooms of names) { await breathe(); floors.push(raise(rooms, floors.length)); }
   await breathe();
 
-  // Cati: ince genis sacak, gunes panelleri, teras bitkileri, klima dis uniteleri
+  // Cati: ince genis sacak, gunes panelleri, teras, klima dis uniteleri
   const roof = new THREE.Group();
   roof.position.y = floors.length * H;
   world.add(roof);
@@ -614,7 +614,7 @@ export async function createClinic(host, names, { lang = "tr", calm = false, onP
     box(g, 1.06, 0.035, 1.6, metal, 0, 0, 0); add(g, new THREE.PlaneGeometry(1.04, 1.58).rotateX(-Math.PI / 2), solar, 0, 0.037, 0); [-0.4, 0.4].forEach((dx) => limb(roof, 0.018, [x + dx, -0.07, z - 0.65], [x + dx, 0.48, z - 0.65], metal));
   }
   [2.6, 4.1].forEach((x) => { soft(roof, 1.1, 0.75, 0.42, mat(0xdedbd4, { roughness: 0.5 }), x, -0.02, -2.6, 0.03); const fan = add(roof, new THREE.TorusGeometry(0.26, 0.012, 6, 32), profile, x - 0.18, 0.36, -2.38); for (let i = 1; i < 5; i++) add(roof, new THREE.TorusGeometry(i * 0.055, 0.005, 4, 24), profile, fan.position.x, 0.36, -2.38); });
-  box(roof, 4.8, 0.05, 2.6, wood, 2.9, -0.07, 1.9); [1.2, 4.6].forEach((x) => { box(roof, 1.5, 0.42, 0.5, plaster(0xcfc8bc), x, -0.02, 3); add(roof, foliage([-0.5, -0.15, 0.2, 0.52].map((d) => [x + d, 0.62, 3, 0.3]), 220, 0.32), leafMat, 0, 0, 0); });
+  box(roof, 4.8, 0.05, 2.6, wood, 2.9, -0.07, 1.9);
   merge(roof);
 
   await breathe();
