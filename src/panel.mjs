@@ -26,7 +26,7 @@ const text = {
     stockTitle: "Stok durumu", med: "İlaç", supply: "Tıbbi malzeme", min: "alt sınır", order: "Sipariş ver", orderLow: "Azalanların tümünü sipariş et", shipsTitle: "Sevkiyatlar", lowCount: "Alt sınırın altında", shipCount: "Bekleyen sevkiyat", spent: "Bu ay teslim alınan", ok: "Yeterli",
     staffCost: "Personel maaşları", supplyCost: "İlaç ve malzeme", months: ["Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"], monthsTitle: "Son altı ay", earned: "Gelir", paid: "Gider", tabsLabel: "Panel bölümleri",
     stats: ["Açık oda", "Bekleyen", "Muayenede", "Randevu"], scenes: ["Sabah açılışı", "Öğle arası", "Kapanış"], sceneTitle: "Akıllı senaryolar", play: "Günü canlandır", stop: "Durdur",
-    lights: "Oda ışıkları", on: "Açık", off: "Kapalı", door: "Giriş kapısı", locked: "Kilitli", unlocked: "Açık", climate: "Klima", cooler: "Sıcaklığı azalt", warmer: "Sıcaklığı artır",
+    lights: "Oda ışıkları", on: "Açık", off: "Kapalı", door: "Giriş kapısı", locked: "Kilitli", unlocked: "Açık", unlock: "Kilitsiz", climate: "Klima", cooler: "Sıcaklığı azalt", warmer: "Sıcaklığı artır",
     energy: "Anlık tüketim (temsili)", log: "Olay günlüğü", empty: "Henüz bir işlem yok.",
     free: "Müsait", busy: "Muayenede", waiting: "Bekliyor", done: "Tamamlandı", start: "Muayeneyi başlat", finish: "Muayeneyi bitir",
     salary: "Aylık maaş", shift: "Vardiya", exp: "Deneyim", years: "yıl", room: "Oda",
@@ -47,7 +47,7 @@ const text = {
     stockTitle: "Stock levels", med: "Medicine", supply: "Medical supply", min: "minimum", order: "Order", orderLow: "Order all low items", shipsTitle: "Deliveries", lowCount: "Below minimum", shipCount: "Pending deliveries", spent: "Received this month", ok: "In stock",
     staffCost: "Staff salaries", supplyCost: "Medicine and supplies", months: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], monthsTitle: "Last six months", earned: "Income", paid: "Expenses", tabsLabel: "Panel sections",
     stats: ["Rooms lit", "Waiting", "In exam", "Appointments"], scenes: ["Morning opening", "Lunch break", "Closing"], sceneTitle: "Smart scenes", play: "Play a clinic day", stop: "Stop",
-    lights: "Room lights", on: "On", off: "Off", door: "Entrance door", locked: "Locked", unlocked: "Open", climate: "Climate", cooler: "Lower temperature", warmer: "Raise temperature",
+    lights: "Room lights", on: "On", off: "Off", door: "Entrance door", locked: "Locked", unlocked: "Open", unlock: "Unlocked", climate: "Climate", cooler: "Lower temperature", warmer: "Raise temperature",
     energy: "Current usage (illustrative)", log: "Activity log", empty: "No activity yet.",
     free: "Available", busy: "In exam", waiting: "Waiting", done: "Completed", start: "Start examination", finish: "Finish examination",
     salary: "Monthly salary", shift: "Shift", exp: "Experience", years: "years", room: "Room",
@@ -102,7 +102,7 @@ ${plan(lang, root)}
 <div class="ruler"><input id="target" type="range" min="17" max="28" step="0.5" value="22"><i aria-hidden="true"></i><p aria-hidden="true"><span>17°</span><span>20°</span><span>23°</span><span>28°</span></p></div></div>
 <div class="card c-light"><label for="level">${t.level}</label><div class="dial"><svg viewBox="0 0 200 112" aria-hidden="true"><path class="rail" pathLength="100" d="M16 100a84 84 0 0 1 168 0"/><path class="fill" pathLength="100" d="M16 100a84 84 0 0 1 168 0"/></svg><output class="readout" id="level-out" for="level"></output><input id="level" type="range" min="10" max="100" step="5" value="${ROOMS[0][0][1]}"></div>
 ${sw(t.roomLight, t.on, t.off, "data-light", "light")}</div>
-<div class="card c-switches">${sw(t.purifier, t.on, t.off, 'data-toggle="purifier"', "purifier")}${sw(t.music, t.on, t.off, 'data-toggle="music"', "music")}${sw(t.lock, t.locked, t.unlocked, 'data-toggle="lock"', "lock")}
+<div class="card c-switches">${sw(t.purifier, t.on, t.off, 'data-toggle="purifier"', "purifier")}${sw(t.music, t.on, t.off, 'data-toggle="music"', "music")}${sw(t.lock, t.locked, t.unlock, 'data-toggle="lock"', "lock")}
 <div class="range"><label for="blinds">${t.blinds}</label><output id="blinds-out" for="blinds"></output><input id="blinds" type="range" min="0" max="100" step="10" value="70"></div></div>
 <div class="card c-air"><div class="cardhead"><h4>${t.modes[2]}</h4><p class="badge" id="s-air"></p></div><p class="readout" id="s-co2"></p><div class="airbar" aria-hidden="true"></div><p class="muted">${t.humidity} <strong id="s-hum"></strong></p>
 <button class="btn btn--ghost" type="button" data-vent-room data-idle="${t.vent}" data-run="${t.venting}">${t.vent}</button></div>

@@ -1,0 +1,44 @@
+/* Bina gorunumu (ana sayfa ve panel): hazir gorsel, yalnizca opacity ve transform oynar */
+.plan .canvas { color: var(--text); }
+.pl-film { position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 16 / 9; transform: translateX(-50%); transform-origin: 50% 0; transition: transform .7s var(--ease); }
+.pl-film > * { position: absolute; }
+.pl-lit, .pl-shade, .pl-film svg { inset: 0; width: 100%; height: 100%; }
+.pl-film[data-view="1"] { transform: translateX(-50%) scale(1.14); }
+.pl-film[data-view="0"] { transform: translate(-50%, -20%) scale(1.2); }
+.pl-lit { transition: opacity .5s; pointer-events: none; }
+.pl-shade { background: var(--bg-deep); opacity: 0; transition: opacity .5s; pointer-events: none; }
+.pl-shade[data-shade="1"] { clip-path: polygon(27% 6%, 73% 6%, 78% 56.4%, 22% 56.4%); }
+.pl-shade[data-shade="0"] { clip-path: polygon(20% 56.4%, 80% 56.4%, 80% 100%, 20% 100%); }
+[data-view="1"] [data-shade="0"], [data-view="0"] [data-shade="1"] { opacity: .72; }
+.pl-film polygon { fill: transparent; stroke: transparent; stroke-width: 2.5; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill .4s, stroke .3s; }
+[data-view="1"] polygon[data-zone^="0-"], [data-view="0"] polygon[data-zone^="1-"] { opacity: .2; }
+.pl-film polygon.is-on { stroke: var(--lamp); }
+.plan:not([data-mode="light"]) polygon { fill: hsl(var(--h, 120) 75% 55% / .42); }
+.pl-chip { display: grid; justify-items: center; align-content: center; min-width: 60px; min-height: 44px; max-width: 24%; padding: 4px 10px; translate: -50% -50%; border: 1px solid var(--line-strong); border-radius: var(--r1); background: var(--bar-bg); cursor: pointer; transition: opacity .4s, border-color .3s; }
+.pl-chip strong { font: var(--label); white-space: nowrap; }
+.pl-chip span { display: none; font: var(--small); font-size: .8125rem; line-height: 1.25; color: var(--muted); }
+.pl-chip.is-busy strong::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--lamp); }
+.pl-chip:hover { border-color: var(--lamp); }
+.pl-chip[aria-pressed="true"] { border-color: var(--lamp); box-shadow: 0 0 0 1px var(--lamp); }
+[data-view="1"] [data-chip^="1-"] span, [data-view="0"] [data-chip^="0-"] span { display: block; }
+[data-view="1"] [data-chip^="0-"], [data-view="0"] [data-chip^="1-"] { opacity: 0; visibility: hidden; }
+.pl-room { --reach: 16.6%; position: absolute; inset: 0; overflow: hidden; touch-action: pan-y; cursor: grab; }
+.pl-room.is-held { cursor: grabbing; }
+.canvas .pl-room img { inset: 0 auto auto 50%; width: auto; height: 100%; aspect-ratio: 3 / 2; max-width: none; transform: translateX(calc(-50% - var(--pan, 0) * var(--reach))); transition: transform .5s var(--ease); user-select: none; pointer-events: none; }
+.canvas .pl-room.is-held img { transition: none; }
+.pl-room i { position: absolute; inset: 0; background: var(--bg-deep); opacity: 0; transition: opacity .4s; pointer-events: none; }
+.pl-note { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px); padding: 6px 14px; border-radius: var(--pill); background: var(--bar-bg); font: var(--small); pointer-events: none; }
+.plan .turn { min-height: 52px; text-align: center; }
+.plan .turn :disabled { opacity: .4; cursor: default; }
+@media (max-width: 767px) { .control .plan .floors { position: static; translate: none; width: auto; } .control .plan .canvas { aspect-ratio: 1; } .pl-chip { min-width: 52px; padding: 3px 7px; } .pl-film .pl-chip span { display: none; } }
+@media (min-width: 768px) and (max-width: 1023px) { .pl-room { --reach: 5.5%; } }
+@media (prefers-reduced-motion: no-preference) { .pl-room { animation: pl-in .5s var(--ease); } }
+@keyframes pl-in { from { opacity: 0; transform: scale(1.06); } }
+/* Istege bagli 3D model */
+.solid { justify-self: center; }
+.is-3d .pl-film, .is-3d .pl-room, .is-3d .pl-note, .plan:not(.is-3d) canvas { display: none; }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .control .plan .floors { position: static; translate: none; width: auto; }
+  .control .pl-film .pl-chip span { display: none; }
+  .control .pl-chip { min-width: 52px; padding: 3px 7px; }
+}

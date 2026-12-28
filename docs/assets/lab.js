@@ -1,4 +1,5 @@
 // Akilli Sistemler sayfasi: sekiz oda canli olculur; secilen olay secilen odada, sensorden telefona kadar oynatilir
+import { number, percent } from "./format.js";
 const lab = document.querySelector(".lab");
 const lang = document.documentElement.lang;
 const { scenes, use, off } = JSON.parse(lab.dataset.lab);
@@ -11,10 +12,10 @@ const rooms = [...lab.querySelectorAll("[data-probe]")].map((el, n) => ({ ...JSO
 let run = 0, scene = scenes[0], focus = null, seen = true; // yeni olay secilince eskisi birakilir
 const wait = (ms) => new Promise((ok) => setTimeout(ok, calm ? 0 : ms));
 const light = (at, on) => lit[at].classList.toggle("off", !on);
-const degree = (n) => n.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " °C";
-const ppm = (n) => (Math.round(n / 5) * 5).toLocaleString(lang) + " ppm";
+const degree = (n) => number(n, lang, 1) + " °C";
+const ppm = (n) => number(Math.round(n / 5) * 5, lang) + " ppm";
 const show = (n) => (scene.metric === "temp" ? degree(n) : ppm(n));
-const read = (r, sway = 0) => ({ use: () => use[r.on], air: () => ppm(Math.min(r.co2, 960) + sway * 12), temp: () => degree(r.temp + sway * 0.12), light: () => (r.on ? (r.level / 100).toLocaleString(lang, { style: "percent" }) : off) })[scene.metric]();
+const read = (r, sway = 0) => ({ use: () => use[r.on], air: () => ppm(Math.min(r.co2, 960) + sway * 12), temp: () => degree(r.temp + sway * 0.12), light: () => (r.on ? percent(r.level, lang) : off) })[scene.metric]();
 const write = (r, text) => { if (r.out.textContent !== text) r.out.textContent = text; };
 
 // Olayin disindaki odalar da olculmeye devam eder: her saniye birkac oda yeni degerini yazar
@@ -54,7 +55,7 @@ async function play(index, at) {
     r.el.setAttribute("aria-pressed", String(r === focus));
     r.title.textContent = r === focus && cold ? cold.label : r.name;
     light(r.at, scene.metric === "use" ? (r === focus ? 0 : r.on) : 1);
-    write(r, whole ? (r.level / 100).toLocaleString(lang, { style: "percent" }) : r === focus && scene.metric === "use" ? use[0] : r === focus && cold ? degree(cold.base) : read(r));
+    write(r, whole ? percent(r.level, lang) : r === focus && scene.metric === "use" ? use[0] : r === focus && cold ? degree(cold.base) : read(r));
   }
   steps.forEach((li, n) => { li.classList.remove("on"); li.querySelector("strong").textContent = told.steps[n]; });
   ping.classList.remove("on");

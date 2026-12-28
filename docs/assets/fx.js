@@ -1,4 +1,5 @@
 // Hareket katmani: kaydirdikca bina acilir ve klinikte bir gun akar (hareket kisitlanmissa hic calismaz)
+import { number } from "./format.js";
 const moving = document.documentElement.classList.contains("scrub"); // sayfa basindaki kisa betik karar verir
 const small = matchMedia("(max-width: 767px)").matches;
 const lang = document.documentElement.lang;
@@ -76,7 +77,7 @@ if (day && moving) {
       el.style.setProperty("--v", v / Number(el.dataset.gauge));
       if (el.shown === v) return;
       el.shown = v;
-      write(el.querySelector("strong"), el.dataset.unit === "%" && lang === "tr" ? "%" + v : v.toLocaleString(lang) + el.dataset.unit);
+      write(el.querySelector("strong"), el.dataset.unit === "%" && lang === "tr" ? "%" + v : number(v, lang, 0, 3) + el.dataset.unit);
     });
     line.style.scale = `${p} 1`;
   });

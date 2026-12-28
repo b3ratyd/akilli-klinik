@@ -895,3 +895,12 @@ body:has(.lab) .header .wrap, .header.stuck .wrap { background: var(--bar-bg); b
 
 /* Tablette yazi binanin ustune geldigi icin karartma alttan gelir */
 @media (min-width: 768px) and (max-width: 1279px) { .hero-pin::after, .cta::before { background: var(--veil-up); } }
+/* Dar masaustu (1024-1279): oda kartlari ve dugmeler sigacak kadar sadelesir */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .roomlist { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .roomlist button { height: 96px; }
+  .c-switches { grid-template-columns: minmax(0, 1fr); }
+  .c-switches .icon, .c-light .switch .icon { display: none; }
+  .c-switches .switch, .c-light .switch { padding-inline: 12px; font-size: .875rem; }
+  .c-switches [data-state], .c-light [data-state] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}

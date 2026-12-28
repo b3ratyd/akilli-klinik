@@ -1,5 +1,5 @@
 // Ana sayfa
-import { stage } from "./plan.mjs";
+import { plan } from "./plan.mjs";
 import { button, band, icon } from "./ui.mjs";
 import { assistant } from "./assistant.mjs";
 import { journey } from "./clinic.mjs";
@@ -10,7 +10,7 @@ const extra = {
   tr: {
     heroAlt: "Akşam vakti ışıkları yanan iki katlı Klinpilot binası",
     beats: [["Duvarların arkasını görün.", "Hangi oda dolu, hangisinin ışığı açık, hepsi önünüzde."], ["Sekiz oda, tek bakış.", "Bir odaya dokunun; sıcaklığı, ışığı ve havası o odanın kartında açılır."]],
-    liveTitle: "Yazın, klinik yapsın.", liveLead: "Asistana “ışıkları kapat” deyin ve yandaki binaya bakın. Kat seçin, odaya dokunun, sürükleyip çevirin.",
+    liveTitle: "Yazın, klinik yapsın.", liveLead: "Asistana “ışıkları kapat” deyin ve yandaki binaya bakın. Kat seçin, odaya dokunun, içine girin.",
     allOn: "Tüm ışıkları aç", allOff: "Tüm ışıkları kapat",
     dayTitle: "Klinikte bir gün", dayLead: "Siz hastalarınızla ilgilenirken arka planda olanlar.", gauges: ["Dolu oda", "CO₂", "Aydınlatma"],
     day: [
@@ -35,7 +35,7 @@ const extra = {
   en: {
     heroAlt: "The two-storey Klinpilot building at dusk with its lights on",
     beats: [["See behind the walls.", "Which room is busy and where the lights are on, all in front of you."], ["Eight rooms in one glance.", "Tap a room and its temperature, light and air open on that room's card."]],
-    liveTitle: "Type it and the clinic does it.", liveLead: "Tell the assistant “turn off the lights” and watch the building. Pick a floor, tap a room, drag to turn it.",
+    liveTitle: "Type it and the clinic does it.", liveLead: "Tell the assistant “turn off the lights” and watch the building. Pick a floor, tap a room, step inside.",
     allOn: "Turn all lights on", allOff: "Turn all lights off",
     dayTitle: "A day at the clinic", dayLead: "What happens in the background while you look after your patients.", gauges: ["Rooms in use", "CO₂", "Lighting"],
     day: [
@@ -76,7 +76,7 @@ ${x.beats.map(([h, p]) => `<div class="beat"><p class="beat-title">${h}</p><p>${
 ${journey(lang, links)}
 
 <section class="section live clean" aria-labelledby="live"><div class="wrap"><div class="head"><h2 id="live">${x.liveTitle}</h2><p class="muted">${x.liveLead}</p></div>
-<div class="grid grid--12"><div class="col-8">${stage(lang, links.root, { lazy: true })}</div>
+<div class="grid grid--12"><div class="col-8">${plan(lang, links.root, { solid: true })}</div>
 <div class="col-4 live-side">${assistant(lang)}<p class="now" data-live-status></p><button class="btn btn--ghost" type="button" data-all data-on="${x.allOn}" data-off="${x.allOff}">${x.allOff}</button></div></div></div></section>
 
 <section class="day" aria-labelledby="day" data-moments='${JSON.stringify(DAY)}'><div class="day-pin">
@@ -90,7 +90,7 @@ ${journey(lang, links)}
 ${hygiene(lang, links.root)}
 
 <section class="section clean" aria-labelledby="ops"><div class="wrap"><div class="head"><h2 id="ops">${x.opsTitle}</h2></div>
-<div class="grid grid--12"><div class="col-7 tile tile--photo"><img src="${links.root}assets/rooms/1-2.webp" srcset="${links.root}assets/rooms/1-2-s.webp 800w, ${links.root}assets/rooms/1-2.webp 1440w" sizes="(min-width: 1024px) 760px, 260px" alt="" width="1440" height="960" loading="lazy"><div class="glass"><h3>${x.team}</h3><p class="muted">${x.teamText}</p>
+<div class="grid grid--12"><div class="col-7 tile tile--photo"><img src="${links.root}assets/rooms/1-2.webp" srcset="${links.root}assets/rooms/1-2-s.webp 800w, ${links.root}assets/rooms/1-2.webp 1440w" sizes="(min-width: 1024px) 760px, 260px" alt="${lang === "tr" ? "Personel Odası" : "Staff Room"}" width="1440" height="960" loading="lazy"><div class="glass"><h3>${x.team}</h3><p class="muted">${x.teamText}</p>
 <ul class="crew">${STAFF.slice(0, 5).map(([name, role, , shift]) => `<li><span class="face small initials" aria-hidden="true">${initials(name)}</span><strong>${name}</strong><span class="muted">${role[i]}</span><span class="shift">${shift}</span></li>`).join("")}</ul>
 ${button(`${links.demo}#${i ? "staff" : "personel"}`, x.teamBtn, true)}</div></div>
 <div class="col-5 tile tile--ship"><h3>${x.ship}</h3><p class="readout">${ship[2]} <small>${item[1][i]}</small></p><p><strong>${item[0][i]}</strong><br><span class="muted">SV-${ship[0]}</span></p>

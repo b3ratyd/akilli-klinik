@@ -1,5 +1,6 @@
 // Genel Bakis'in canli katmani: bina haritasi, bina puani, sayaclar ve otomatik pilot
 import { FLOORS } from "./data.js";
+import { number, percent as share } from "./format.js";
 
 const WORDS = {
   tr: {
@@ -41,8 +42,8 @@ export function initCommand({ lang, state, ops, used, log, refresh, openRoom, mo
   const li = lang === "tr" ? 0 : 1, w = WORDS[lang];
   const one = (s) => document.querySelector(s), all = (s) => [...document.querySelectorAll(s)];
   const twin = one(".twin"), count = createCounter(moving);
-  const num = (n, d = 0) => n.toLocaleString(lang, { minimumFractionDigits: d, maximumFractionDigits: d });
-  const percent = (n) => (n / 100).toLocaleString(lang, { style: "percent" });
+  const num = (n, d = 0) => number(n, lang, d);
+  const percent = (n) => share(n, lang);
   const parts = all("[data-spot]").map((spot) => {
     const at = spot.dataset.spot, [f, r] = at.split("-").map(Number);
     return { at, f, r, spot, room: state.rooms[f][r], name: FLOORS[f].rooms[r][li], zone: one(`[data-zone="${at}"]`), wire: one(`[data-wire="${at}"]`), node: one(`[data-node="${at}"]`), over: false };

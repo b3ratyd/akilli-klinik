@@ -7,6 +7,7 @@ import { createOps } from "./ops.js";
 import { initCharts } from "./charts.js";
 import { initCommand } from "./command.js";
 import { createPlan } from "./plan.js";
+import { number, percent as share, lira, clock as hm } from "./format.js";
 
 const lang = document.documentElement.lang;
 const li = lang === "tr" ? 0 : 1;
@@ -29,7 +30,7 @@ document.addEventListener("keydown", (e) => {
 // Ust menudeki panel bolumune tiklayinca mobil menu kapanir
 all("[data-section]").forEach((a) => a.addEventListener("click", () => setMenu(false)));
 
-// Klinigin durumu; 3D sahne yuklenince buradan beslenir
+// Klinigin durumu; bina gorunumu buradan beslenir
 const state = {
   rooms: ROOMS.map((list) => list.map(([on, level, temp, hum, co2]) => ({ on: !!on, level, temp, target: 22, hum, co2, vent: 0, blinds: 70, purifier: false, music: false, lock: false, clean: false, dirty: false, off: new Set() }))),
   mode: "light", close: false, room: 0, floor: -1, door: true, paused: false, clock: 540, waiting: 4,
@@ -44,10 +45,12 @@ const ledger = { doctors: DOCTORS.reduce((s, d) => s + d[4], 0) }; // doktor maa
 // Panel varsa asagida daha genis bir guncelleme ve kapi kontrolu baglanir
 let refreshAll = null, lockDoor = null;
 const shown = () => Math.max(state.floor, 0);
-let clinic = null, loading = null;
+let clinic = null;
 const sync = () => {
   if (!clinic) return;
-  clinic.setRooms(state.rooms, state.mode, one("[data-panel]") ? [shown(), state.room] : null);
+  const lights = one("[data-all]");
+  if (lights) lights.textContent = state.rooms.flat().some((r) => r.on) ? lights.dataset.off : lights.dataset.on;
+  clinic.setRooms(state.rooms, state.mode, clinic === solid ? null : [shown(), state.room]);
 };
 const syncPeople = () => {
   if (!clinic) return;
@@ -55,64 +58,72 @@ const syncPeople = () => {
   clinic.setDoor(state.door);
 };
 
-// Ana sayfada Three.js ilk etkilesimde yuklenir. Panelde hazir gorsellerden kurulan plan kullanilir, 3D hesap yapilmaz.
+// Bina gorunumu hazir gorsellerden kurulur, 3D hesap yapilmaz (plan.js)
 const stage = one(".stage");
-function load3d() {
-  if (!stage || loading) return loading;
-  if (stage.classList.contains("plan")) {
-    clinic = createPlan(stage, { lang, onPick: (floor, room) => {
+let flat = null, solid = null;
+function building() {
+  if (!stage) return null;
+  if (!flat) {
+    clinic = flat = createPlan(stage, { lang, onPick: (floor, room) => {
       const again = state.floor === floor && state.room === room; // secili odaya yeniden dokununca iceri girilir
       state.room = room;
       if (again) enterRoom(); else selectFloor(floor);
     } });
     sync();
     syncPeople();
-    return (loading = Promise.resolve(clinic));
   }
-  if (!stage.offsetParent) return Promise.resolve(null); // gizli bolumde yuklenmez
-  loading = import("./clinic3d.js").then(async ({ createClinic }) => {
-    const host = stage.querySelector(".canvas");
-    const names = JSON.parse(stage.dataset.names);
-    const made = await createClinic(host, names, {
-      lang,
-      calm: matchMedia("(prefers-reduced-motion: reduce)").matches,
-      onPick: (floor, room) => { if (room !== null) state.room = room; selectFloor(floor); },
-    });
-    clinic = made;
-    clinic.setFloor(state.floor);
-    if (state.close) clinic.enter(shown(), state.room);
-    sync();
-    syncPeople();
-    clinic.ready.then(() => host.querySelector("img")?.remove()); // dokular gelene dek onizleme kalir
-    return clinic;
-  }).catch(() => null); // WebGL yoksa onizleme gorseli kalir
-  return loading;
+  return Promise.resolve(clinic);
 }
 if (stage) {
-  const wake = () => load3d()?.then(sync);
-  // Ana sayfada 3B bina ancak dokununca yuklenir: kaydirirken takilma olmaz
-  if (!one("[data-panel]")) [stage, one(".live-side")].forEach((el) => ["pointerdown", "focusin"].forEach((type) => el?.addEventListener(type, wake)));
-  else wake();
-  all("[data-turn]").forEach((b) => b.addEventListener("click", () => load3d().then((c) => c?.turn(Number(b.dataset.turn)))));
+  building();
+  all("[data-turn]").forEach((b) => b.addEventListener("click", () => clinic.turn(Number(b.dataset.turn))));
   all("[data-floor]").forEach((b) => b.addEventListener("click", () => selectFloor(Number(b.dataset.floor))));
 }
+// Dondurulebilen 3D model: Three.js ancak bu dugmeye basilinca yuklenir
+one("[data-solid]")?.addEventListener("click", async (e) => {
+  const b = e.currentTarget, hint = stage.querySelector(".turn span"), tap = hint.dataset.tap ??= hint.textContent, on = !stage.classList.contains("is-3d");
+  setClose(false);
+  if (on && !solid) {
+    b.disabled = true;
+    b.textContent = b.dataset.wait;
+    await new Promise((ok) => setTimeout(ok, 60)); // yazi once ekrana gelsin
+    solid = await import("./clinic3d.js").then(async ({ createClinic }) => {
+      const made = await createClinic(stage.querySelector(".canvas"), JSON.parse(stage.dataset.names), { lang, calm: !moving, onPick: (floor, room) => { if (room !== null) state.room = room; selectFloor(floor); } });
+      made.setFloor(state.floor);
+      made.setRooms(state.rooms, state.mode, null);
+      await made.ready;
+      return made;
+    }).catch(() => null); // WebGL yoksa gorsel kalir
+    b.disabled = false;
+    if (!solid) return void (b.hidden = true);
+  }
+  clinic = on ? solid : flat;
+  clinic.setFloor(state.floor);
+  stage.classList.toggle("is-3d", on);
+  b.textContent = on ? b.dataset.close : b.dataset.open;
+  hint.textContent = on ? b.dataset.hint : tap;
+  hint.hidden = false;
+  all("[data-turn]").forEach((x) => { x.hidden = !on; x.disabled = false; });
+  sync();
+  syncPeople();
+});
 const exit = one("[data-exit]");
 const setClose = (close) => { state.close = close; if (exit) exit.hidden = !close; };
 function enterRoom() {
   if (state.floor < 0) selectFloor(0);
   setClose(true);
-  load3d().then((c) => c?.enter(shown(), state.room));
+  building().then((c) => c?.enter(shown(), state.room));
 }
 exit?.addEventListener("click", () => selectFloor(shown()));
 function selectFloor(floor) {
   setClose(false);
   state.floor = floor;
   all("[data-floor]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.floor) === floor)));
-  load3d().then((c) => { c?.setFloor(floor); sync(); });
+  building().then((c) => { c?.setFloor(floor); sync(); });
   paintRooms();
 }
 
-const money = (n) => new Intl.NumberFormat(li ? "en-GB" : "tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 0 }).format(n);
+const money = (n) => lira(n, lang);
 // Finans: isitma ve aydinlatma oda ayarlarindan hesaplanir
 function paintCosts() {
   const box = one(".expenses");
@@ -125,7 +136,7 @@ function paintCosts() {
     const row = box.querySelector(`[data-cost="${id}"]`);
     row.querySelector("meter").value = value;
     box.querySelector(`[data-part="${id}"]`).style.flexGrow = value / total;
-    row.querySelector("strong").textContent = money(value) + " · " + (value / total).toLocaleString(lang, { style: "percent", maximumFractionDigits: 1 });
+    row.querySelector("strong").textContent = money(value) + " · " + share(value / total * 100, lang, 1);
   }
   const month = one(".months li:last-child"); // icinde bulunulan ay da guncellenir
   month.querySelector(".cols").style.setProperty("--b", (total / 2400000).toFixed(2));
@@ -139,8 +150,8 @@ const setSwitch = (button, on) => {
   button.setAttribute("aria-pressed", String(on));
   button.querySelector("[data-state]").textContent = on ? button.dataset.on : button.dataset.off;
 };
-const num = (n, digits = 1) => n.toLocaleString(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits });
-const percent = (n) => (n / 100).toLocaleString(lang, { style: "percent" });
+const num = (n, digits = 1) => number(n, lang, digits);
+const percent = (n) => share(n, lang);
 const airLevel = (co2) => (co2 < 800 ? "good" : co2 < 1000 ? "mid" : "bad");
 function paintRooms() {
   const card = one(".roomcard");
@@ -201,12 +212,10 @@ function paintRooms() {
 // Ana sayfa: tum isiklar
 const allLights = one("[data-all]");
 if (allLights) {
-  let on = true;
   allLights.addEventListener("click", () => {
-    on = !on;
+    const on = !state.rooms.flat().some((r) => r.on); // yanan oda varsa kapatir, yoksa acar
     state.rooms.flat().forEach((r) => (r.on = on));
-    allLights.textContent = on ? allLights.dataset.off : allLights.dataset.on;
-    load3d()?.then(sync);
+    building()?.then(sync);
   });
 }
 
@@ -269,7 +278,7 @@ if (panel) {
     const item = document.createElement("li");
     item.className = "log-" + kind;
     const time = document.createElement("time");
-    time.textContent = new Date().toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    time.textContent = hm(state.clock);
     item.append(time, Object.assign(document.createElement("span"), { textContent: message }));
     const list = document.getElementById("log");
     list.querySelector("[data-empty]")?.remove();
@@ -288,7 +297,7 @@ if (panel) {
     center.count(one("#kw"), kw, (v) => num(v) + " kW");
     parts.forEach((v, n) => { one(`[data-kw="${n}"]`).style.flexGrow = v; one(`[data-kwout="${n}"]`).textContent = num(v); });
     const waitAir = Math.round(state.rooms[0][2].co2), airTag = one("#air-state"), airVent = one("[data-vent]");
-    set("co2", waitAir.toLocaleString(lang) + " ppm");
+    set("co2", number(waitAir, lang) + " ppm");
     airTag.textContent = waitAir > 1000 ? airTag.dataset.bad : airTag.dataset.ok;
     airTag.classList.toggle("is-busy", waitAir > 1000);
     one("#co2-bar").style.setProperty("--v", Math.min((waitAir - 400) / 1000, 1));
@@ -319,7 +328,7 @@ if (panel) {
   all("[data-room]").forEach((b) => b.addEventListener("click", () => {
     const f = Number(b.dataset.at), inside = state.close;
     state.room = Number(b.dataset.room);
-    if (state.floor !== f) selectFloor(f); else { paintRooms(); load3d().then(sync); }
+    if (state.floor !== f) selectFloor(f); else { paintRooms(); building().then(sync); }
     if (inside) enterRoom();
   }));
   one("[data-vent]").addEventListener("click", () => { state.rooms[0][2].vent = 6; log(FLOORS[0].rooms[2][li] + ": " + one("[data-vent]").textContent); update(); });
@@ -328,7 +337,7 @@ if (panel) {
   one("[data-enter]").addEventListener("click", () => {
     enterRoom();
     stage.scrollIntoView({ block: "center" });
-    load3d().then(sync);
+    building().then(sync);
   });
   const dialog = one("#zoom");
   one("[data-zoom]").addEventListener("click", () => {
@@ -372,7 +381,7 @@ if (panel) {
     legend.firstElementChild.textContent = b.dataset.from;
     legend.lastElementChild.textContent = b.dataset.to;
     if (state.floor < 0) selectFloor(0);
-    else load3d().then(sync);
+    else building().then(sync);
   }));
   door.addEventListener("click", () => { setDoor(!state.door); update(); syncPeople(); });
 
@@ -381,6 +390,14 @@ if (panel) {
     e.currentTarget.querySelector("span").textContent = state.paused ? e.currentTarget.dataset.resume : e.currentTarget.dataset.pause;
     panel.classList.toggle("paused", state.paused);
   });
+
+  // Temsili saat her bolumde ilerler; canli sahne aciksa saati o yurutur
+  const passTime = (min) => {
+    if (live && (!moving || live.ticking())) return;
+    live?.rest(min);
+    if ((state.clock += min) >= 1110) { state.clock = 510; newDay(); }
+  };
+  const setTime = (min) => { state.clock = min; live?.at(min); };
 
   // Canli sensor benzetimi: dolu odada CO2 artar, havalandirinca duser, sicaklik hedefe yaklasir
   setInterval(() => {
@@ -392,6 +409,7 @@ if (panel) {
       else room.co2 = Math.min(Math.max(room.co2 + (crowded(f, r) ? 9 : used(f, r) ? 1 : -4) - (room.purifier ? 14 : 0), 450), 1350);
     }));
     ops.tick(2.5);
+    passTime(2.5);
     center.tick();
     update();
   }, 2500);
@@ -402,15 +420,18 @@ if (panel) {
     { lit: (f, r) => r === 2, open: false, temp: 23 },
     { lit: () => false, open: false, temp: 18 },
   ];
-  all("[data-scene]").forEach((button) => button.addEventListener("click", () => {
-    const scene = scenes[button.dataset.scene];
-    log(button.textContent);
+  const applyScene = (n) => {
+    const scene = scenes[n];
     state.rooms.forEach((list, f) => list.forEach((room, r) => { const exam = examIn(f, r); room.on = exam || scene.lit(f, r); if (!exam) room.target = scene.temp; }));
     setDoor(scene.open);
+  };
+  all("[data-scene]").forEach((button) => button.addEventListener("click", () => {
+    log(button.textContent);
+    applyScene(button.dataset.scene);
     all("[data-scene]").forEach((b) => b.classList.toggle("active", b === button));
     update();
     syncPeople();
-    load3d();
+    building();
   }));
 
   // Muayene akisi: bekliyor -> muayenede -> tamamlandi
@@ -447,6 +468,7 @@ if (panel) {
     state.waiting = visits.filter((v) => v.dataset.status === "waiting").length;
     set("stat-wait", state.waiting);
     set("stat-exam", active.length);
+    syncPeople();
     paintVisits();
     live?.paint();
   };
@@ -471,6 +493,7 @@ if (panel) {
       const [f, r] = visit.dataset.at.split("-").map(Number);
       state.rooms[f][r].on = true;
       state.room = r;
+      if (!live) state.clock = Math.max(state.clock, minutes(timeOf(visit))); // muayene randevu saatinde baslar
     }
     if (status !== "waiting") log(visit.querySelector("h3").textContent + ": " + badge.textContent);
     refresh();
@@ -481,7 +504,7 @@ if (panel) {
     // Oda once temizlenir, sonra yeni hasta alinir
     if (v.dataset.status === "waiting" && roomOf(v).dirty) { const [f, r] = v.dataset.at.split("-").map(Number), who = ops.clean(f, r); log(FLOORS[f].rooms[r][li] + ": " + (who ? `${say.cleaning} (${who})` : say.nobody)); return update(); }
     move(v, v.dataset.status === "waiting" ? "busy" : "done");
-    load3d();
+    building();
   });
   visits.forEach(bindVisit);
   initManage({ lang, money, log, visits, bindVisit, refresh, update, ledger, ops, state, syncPeople });
@@ -511,16 +534,18 @@ if (panel) {
     state.rooms.forEach((l, f) => l.forEach((_, r) => ops.tidy(f, r)));
     list.forEach((v) => move(v, "waiting"));
     const [open, noon, close] = all("[data-scene]");
-    const steps = [() => { selectFloor(-1); open.click(); }];
-    const day = [...list], last = day.pop();
-    day.forEach((v) => steps.push(
-      () => { const [f, r] = v.dataset.at.split("-").map(Number); selectFloor(f); ops.tidy(f, r); move(v, "busy"); },
-      () => move(v, "done")));
-    steps.push(() => noon.click());
-    if (last) steps.push(() => { ops.tidy(...last.dataset.at.split("-").map(Number)); move(last, "busy"); }, () => move(last, "done"));
-    steps.push(() => { selectFloor(-1); close.click(); }, stop);
+    const steps = [() => { selectFloor(-1); setTime(510); open.click(); }];
+    // Sabah muayeneleri, ogle arasi, ogleden sonra muayeneleri, kapanis
+    const later = list.findIndex((v) => minutes(timeOf(v)) >= 780), cut = later < 0 ? list.length : later;
+    list.forEach((v, n) => {
+      if (n === cut) steps.push(() => { selectFloor(-1); setTime(780); noon.click(); }, () => applyScene(0));
+      steps.push(
+        () => { const [f, r] = v.dataset.at.split("-").map(Number); selectFloor(f); ops.tidy(f, r); setTime(minutes(timeOf(v))); move(v, "busy"); },
+        () => { setTime(Math.min(minutes(timeOf(v)) + 45, list[n + 1] ? minutes(timeOf(list[n + 1])) : 1080)); move(v, "done"); });
+    });
+    steps.push(() => { selectFloor(-1); setTime(1080); close.click(); }, stop);
     play.textContent = play.dataset.stop;
-    load3d();
+    building();
     timers = steps.map((run, i) => setTimeout(run, i * 1150 + 300));
   });
 
@@ -551,7 +576,7 @@ if (panel) {
 initAssistant({
   state, lang, money, ops,
   used,
-  refresh: () => { if (refreshAll) refreshAll(); else { paintRooms(); load3d()?.then(sync); } },
+  refresh: () => { if (refreshAll) refreshAll(); else { paintRooms(); building()?.then(sync); } },
   setDoor: (open) => { if (lockDoor) lockDoor(open); else { state.door = open; syncPeople(); } },
 });
 

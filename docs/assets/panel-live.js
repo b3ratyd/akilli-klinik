@@ -130,12 +130,12 @@ export function initLive({ lang, state, ops, visits, ledger, money, num, moving,
     /* ---------- Stok: kac gun yeter ve teslimat yolu ---------- */
     stock(box) {
       const rows = all("[data-day]", box), list = box.querySelector(".lv-days"), road = box.parentElement.querySelector(".lv-road"), map = road.querySelector(".lv-map"), way = map.querySelector(".way"), note = road.querySelector(".lv-ships");
-      const length = way.getTotalLength(), dots = Array.from({ length: 121 }, (_, k) => { const p = way.getPointAtLength((k / 120) * length); return [p.x, p.y]; });
+      const length = way.getTotalLength(), dots = Array.from({ length: 61 }, (_, k) => { const p = way.getPointAtLength((k / 60) * length); return [p.x, p.y]; });
       const vans = new Map(), gone = new Set();
       let load = 1, order = "", ready = false;
       all("[data-load]", box).forEach((b) => b.addEventListener("click", () => { load = Number(b.dataset.load); all("[data-load]", box).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); paint(); }));
       const put3 = (van) => {
-        const k = clamp(van.p) * 120, a = dots[Math.floor(k)], b = dots[Math.min(Math.floor(k) + 1, 120)], m = k % 1, s = map.clientWidth / 480;
+        const k = clamp(van.p) * 60, a = dots[Math.floor(k)], b = dots[Math.min(Math.floor(k) + 1, 60)], m = k % 1, s = map.clientWidth / 480;
         van.el.style.transform = `translate(${((a[0] + (b[0] - a[0]) * m) * s).toFixed(1)}px, ${((a[1] + (b[1] - a[1]) * m) * s).toFixed(1)}px)`;
       };
       const say = (van) => (van.ship.step === 0 ? w.depot : van.p >= 0.9 ? w.here : w.road(Math.ceil((0.9 - van.p) * RIDE * van.slow)));
@@ -352,7 +352,7 @@ export function initLive({ lang, state, ops, visits, ledger, money, num, moving,
     current.frame(dt);
   };
   const wake = () => {
-    if (runs()) { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+    if (runs()) { if (!raf) { clock = Math.max(state.clock, OPEN); last = performance.now(); raf = requestAnimationFrame(loop); } }
     else if (raf) { cancelAnimationFrame(raf); raf = 0; }
   };
   const eye = new IntersectionObserver((list) => { list.forEach((e) => { if (e.target === current?.box) seen = e.isIntersecting; }); wake(); });
@@ -361,6 +361,10 @@ export function initLive({ lang, state, ops, visits, ledger, money, num, moving,
   new MutationObserver(wake).observe(panel, { attributes: true, attributeFilter: ["class"] });
 
   return {
+    // Canli sahne acik degilken saati app.js ilerletir, buradaki sayac ona uyar
+    ticking: () => !!raf,
+    rest(min) { age += min; },
+    at(min) { clock = min; goal = null; },
     open(id) {
       const box = document.querySelector(`#${id} [data-lv]`), kind = box?.dataset.lv;
       if (current) { eye.unobserve(current.box); ruler.unobserve(current.box); }
@@ -375,7 +379,9 @@ export function initLive({ lang, state, ops, visits, ledger, money, num, moving,
       wake();
     },
     paint() {
+      if (moving && !raf) clock = state.clock;
       track();
+      if (moving && !raf && goal !== null) { clock = state.clock = goal; goal = null; }
       // Hareket kisitliysa saat olcumlerle ilerler
       const now = performance.now();
       if (!moving && !state.paused) { const dt = Math.min((now - painted) / 1000, 3); age += dt; const over = goal === null && clock + dt >= SHUT; clock = state.clock = goal ?? (over ? OPEN : clock + dt); goal = null; if (over) return newDay(); }

@@ -1,4 +1,5 @@
 // Canli olcum seridi: her sensor kendi sikliginda olcer; sinir asilinca otomasyon degeri geri getirir (degerler temsilidir)
+import { number } from "./format.js";
 const root = document.querySelector(".pulse");
 const lang = document.documentElement.lang;
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -14,7 +15,7 @@ const rows = [...root.querySelectorAll("li")].map((el) => {
   return { ...d, el, canvas, pen: canvas.getContext("2d"), out: el.querySelector(".p-now strong"), v: d.base, shown: d.base, log: [], dots: [], next: 0, event: -1, state: "" };
 });
 const past = (r, v) => r.below ? v < r.limit : v > r.limit;
-const text = (r, v) => r.words ? r.words[v > .5 ? 1 : 0] : v.toLocaleString(lang, { minimumFractionDigits: r.digits, maximumFractionDigits: r.digits }) + " " + r.unit;
+const text = (r, v) => r.words ? r.words[v > .5 ? 1 : 0] : number(v, lang, r.digits) + " " + r.unit;
 const smooth = (k) => { k = Math.min(Math.max(k, 0), 1); return k * k * (3 - 2 * k); };
 
 // Olay: deger yukselir, sinirda bekler, cihaz calisinca geri doner

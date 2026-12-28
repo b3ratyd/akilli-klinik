@@ -7,7 +7,7 @@ Web Tasarımının Temelleri final projesi.
 HTML, CSS, JavaScript ve [Three.js](https://threejs.org) (MIT, `docs/assets/vendor/LICENSE`). Yazı tipi: [Mona Sans](https://github.com/github/mona-sans) (SIL OFL 1.1, `docs/assets/fonts/OFL.txt`), siteyle birlikte sunulur; dış CDN kullanılmaz.
 
 ## Sayfalar (TR ve EN)
-- **Ana Sayfa:** kaydırdıkça katlarına ayrılan bina, dosya kartlarıyla hastanın yolculuğu, asistan ve canlı 3D model (ışık, sıcaklık ve durum soruları yazıyla yanıtlanır), kaydırdıkça saat ve gökyüzü değişen “Klinikte bir gün”, bina kesitinde temizlik, hava, soğuk zincir ve gizlilik katmanlarını canlı gösteren güven bölümü, ekip ve sevkiyat
+- **Ana Sayfa:** kaydırdıkça katlarına ayrılan bina, dosya kartlarıyla hastanın yolculuğu, asistan ve kat planı (ışık, sıcaklık ve durum soruları yazıyla yanıtlanır; istenirse bina 3D modelde döndürülür), kaydırdıkça saat ve gökyüzü değişen “Klinikte bir gün”, bina kesitinde temizlik, hava, soğuk zincir ve gizlilik katmanlarını canlı gösteren güven bölümü, ekip ve sevkiyat
 - **Akıllı Sistemler:** seçilen olaya (hasta girişi, kalabalık, ısınan aşı dolabı, kapanış) binanın tepkisi, sekiz odanın her birinde canlı ölçüm (olay istenen odada başlatılabilir), sensörlerin sıklığını ve sınırını gösteren canlı ölçüm şeridi
 - **Yönetim Paneli:** genel bakış (canlı bina haritası, bina puanı ve otomatik pilot), oda yönetimi (hazır görsellerden kurulan kat planı), doktor, personel ve hasta ekleme/çıkarma, doktorların günlük akışı, personelin kat planındaki yeri, hasta monitörü, muayene akışı, stok öngörüsü ve teslimat yolu, para akışı ve ayar denemesi, otomasyon kural devresi
 - **İletişim:** yanıtlara göre binanın çizildiği görüşme talebi formu (oda sayısı katları, klinik adı tabelayı değiştirir)

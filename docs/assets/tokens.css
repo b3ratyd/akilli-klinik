@@ -117,3 +117,12 @@
     --clock: 220 10rem/.86 var(--font);
   }
 }
+
+/* Acik bolumdeki gece gorseli: ustundeki etiketler koyu temanin renklerini kullanir */
+.clean .plan .canvas {
+  --bg-deep: #100c14;
+  --text: #f8f2ec;
+  --muted: #cabfce;
+  --line-strong: #8d7f96;
+  --lamp: #ffc27a;
+}

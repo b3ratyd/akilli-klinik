@@ -19,4 +19,4 @@ const paths = {
 export const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 
 export const band = (root, title, text, action, id = "band") =>
-  `<section class="cta" aria-labelledby="${id}"><img src="${root}assets/aksam.webp" srcset="${root}assets/aksam-s.webp 960w, ${root}assets/aksam.webp 1920w" sizes="(min-width: 768px) 100vw, 320px" alt="" width="1920" height="1080" loading="lazy"><div class="wrap"><h2 id="${id}">${title}</h2><p>${text}</p><div class="actions">${action}</div></div></section>`;
+  `<section class="cta" aria-labelledby="${id}"><img src="${root}assets/aksam.webp" srcset="${root}assets/aksam-s.webp 960w, ${root}assets/aksam.webp 1920w" sizes="(min-width: 768px) 100vw, 320px" alt="${root === "../" ? "Klinpilot building with its evening lights on" : "Akşam ışıkları yanan Klinpilot binası"}" width="1920" height="1080" loading="lazy"><div class="wrap"><h2 id="${id}">${title}</h2><p>${text}</p><div class="actions">${action}</div></div></section>`;

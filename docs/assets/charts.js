@@ -1,10 +1,11 @@
 // Canli enerji grafigi: egri saga dogru akar, uzerine gelince o anin degeri okunur
+import { number } from "./format.js";
 const NS = "http://www.w3.org/2000/svg";
 
 export function initCharts({ lang, state, moving }) {
   const svg = document.querySelector("#energy"), tip = document.querySelector("#energy-tip"), box = svg.parentElement;
   const W = 600, H = 200, SIZE = 40, MAX = 5, STEP = 2500, GAP = W / (SIZE - 1); // 2,5 saniyede bir olcum
-  const num = (n) => n.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const num = (n) => number(n, lang, 1);
   const data = Array.from({ length: SIZE + 1 }, (_, n) => 2.7 + Math.sin(n / 5) * 0.5 + Math.sin(n / 1.7) * 0.18);
   const make = (tag, attrs, to = svg) => { const n = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); to.append(n); return n; };
   [1, 2, 3, 4].forEach((v) => make("line", { x1: 0, x2: W, y1: H - (v / MAX) * H, y2: H - (v / MAX) * H, class: "gridline" }));

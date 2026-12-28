@@ -1,5 +1,6 @@
 // Beyaz bina kesiti uzerindeki dort katman tek tuvalde cizilir: temizlik taramasi, hava akisi, soguk zincir, gizlilik.
 // Yalnizca ekrandayken ve saniyede en cok 40 kare calisir; hareket kisitliysa durgun son hali gosterilir.
+import { number } from "./format.js";
 const section = document.querySelector(".guard");
 const { zones, words } = JSON.parse(section.dataset.guard);
 const lang = document.documentElement.lang;
@@ -51,7 +52,7 @@ function air(t) {
     const heavy = z.air > 1000, k = heavy ? ease((t - 2.5) / 5) : 0, now = Math.round((heavy ? z.air - 450 * k : z.air + Math.sin(t * 0.8 + z.x0) * 8) / 5) * 5;
     z.now = now;
     trace(z); fill(now > 1000 ? C.bad : C.green, now > 1000 ? 0.2 : 0.07); edge(now > 1000 ? C.bad : C.green, 0.45);
-    say(z, now.toLocaleString(lang) + " ppm", now > 1000 ? "bad" : "ok");
+    say(z, number(now, lang) + " ppm", now > 1000 ? "bad" : "ok");
   }
   for (const d of dust) {
     const { z } = d, life = (d.p + t * d.v) % 1, w = z.x1 - z.x0, h = z.y1 - z.y0, inflow = d.b < 0.5;
@@ -86,7 +87,7 @@ function cold(t) {
   for (let n = 0; n <= upto; n++) coldPen.lineTo(...at(n));
   coldPen.lineTo(...at(upto)); coldPen.stroke();
   const [ex, ey] = at(upto); coldPen.fillStyle = C.green; coldPen.beginPath(); coldPen.arc(ex, ey, 5 * s, 0, 7); coldPen.fill();
-  const now = COLD[Math.round(upto)].toLocaleString(lang, { minimumFractionDigits: 1 }) + " °C";
+  const now = number(COLD[Math.round(upto)], lang, 1) + " °C";
   if (coldNow.textContent !== now) coldNow.textContent = now;
 }
 

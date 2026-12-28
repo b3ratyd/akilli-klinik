@@ -102,7 +102,7 @@ ${field("message", t.message, `<textarea ${attrs("message")} rows="4" placeholde
 };
 
 /* ---- Sayfa kabugu ---- */
-const sheets = { demo: "panel.css", contact: "contact.css", tech: "tech.css", home: "home.css" }; // yalnizca o sayfada gereken stiller
+const sheets = { demo: ["panel.css", "plan.css"], contact: ["contact.css"], tech: ["tech.css"], home: ["home.css", "plan.css"] }; // yalnizca o sayfada gereken stiller
 function layout(lang, key) {
   const t = content[lang][key];
   // 404 her derinlikte acilabildigi icin tam yol kullanir
@@ -132,7 +132,7 @@ ${key === "notFound" ? '<meta name="robots" content="noindex">' : `<link rel="ca
 <link rel="preload" href="${root}assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}assets/tokens.css">
 <link rel="stylesheet" href="${root}assets/style.css">
-${sheets[key] ? `<link rel="stylesheet" href="${root}assets/${sheets[key]}">\n` : ""}<script>document.documentElement.classList.add("js", ...(matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData ? [] : ["scrub"]))</script>
+${(sheets[key] ?? []).map((name) => `<link rel="stylesheet" href="${root}assets/${name}">\n`).join("")}<script>document.documentElement.classList.add("js", ...(matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData ? [] : ["scrub"]))</script>
 <script type="module" src="${root}assets/app.js"></script>
 <script type="application/ld+json">${JSON.stringify(schema)}</script>
 </head>

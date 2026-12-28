@@ -5,7 +5,7 @@ const text = {
     air: "Hava kalitesi", co2: "Bekleme alanı CO₂", airOk: "İyi", airBad: "Havalandırma gerekli", vent: "Havalandır",
     fridge: "Aşı dolabı", fridgeText: "Güvenli aralık 2–8 °C", fridgeOk: "Güvenli", fridgeBad: "Uyarı: sıcaklık yükseldi!", fail: "Arıza simüle et", fix: "Soğutmayı düzelt",
     power: "Kesintisiz güç", powerText: "Aşı dolabı, kilit ve sunucu bataryadan beslenir.", powerOk: "Şebekeden besleniyor", powerBad: "Batarya devrede: yaklaşık 6 saat", cut: "Kesintiyi dene", restore: "Elektriği geri ver",
-    remind: "Randevu hatırlatma", remindText: "Yarınki randevular için SMS ve e-posta.", sample: "Merhaba Ayşe Hanım, yarın saat 09.30'da Muayene Odası 2'de bekleniyorsunuz.", send: "Hatırlatmaları gönder", sent: "6 hatırlatma gönderildi (demo)",
+    remind: "Randevu hatırlatma", remindText: "Yarınki randevular için SMS ve e-posta.", sample: "Merhaba Ayşe Hanım, yarın saat 09:30'da Muayene Odası 2'de bekleniyorsunuz.", send: "Hatırlatmaları gönder", sent: "6 hatırlatma gönderildi (demo)",
     service: "Cihaz bakımı", devices: [["EKG cihazı", "14.01.2027"], ["Sterilizatör", "03.01.2027"], ["Klima ünitesi", "20.02.2027"]], next: "Sonraki bakım",
   },
   en: {

@@ -1,5 +1,7 @@
-// Paneldeki bina gorunumu. clinic3d.js ile ayni komutlari alir ama hazir cizilmis gorselleri kullanir:
+// Bina gorunumu (ana sayfa ve panel). clinic3d.js ile ayni komutlari alir ama hazir cizilmis gorselleri kullanir:
 // yalnizca saydamlik ve tasima degisir, bu yuzden telefonda da takilmaz.
+import { number, percent } from "./format.js";
+
 export function createPlan(root, { lang, onPick }) {
   const one = (s) => root.querySelector(s), all = (s) => [...root.querySelectorAll(s)];
   const [busyWord, openWord, shutWord, waitWord, offWord] = JSON.parse(root.dataset.say);
@@ -10,12 +12,11 @@ export function createPlan(root, { lang, onPick }) {
     [chip, part.zone].forEach((el) => el.addEventListener("click", () => onPick(f, r)));
     return part;
   });
-  const percent = (n) => (n / 100).toLocaleString(lang, { style: "percent" });
-  const degree = (n) => n.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "°";
+  const degree = (n) => number(n, lang, 1) + "°";
   const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
   let rooms = null, mode = "light", inside = null, picked = parts[0], busy = [], waiting = 0, open = true, pan = 0;
 
-  const value = (it) => (mode === "air" ? Math.round(it.co2) + " ppm" : mode === "temp" ? degree(it.temp) : it.on ? percent(it.level) : offWord);
+  const value = (it) => (mode === "air" ? Math.round(it.co2) + " ppm" : mode === "temp" ? degree(it.temp) : it.on ? percent(it.level, lang) : offWord);
   const examIn = (p) => busy.some(([f, r]) => f === p.f && r === p.r);
   // Lejanttaki renk gecisi: maviden kirmiziya
   const hue = (it) => 209 - Math.min(Math.max(mode === "temp" ? (it.temp - 17) / 11 : (it.co2 - 450) / 900, 0), 1) * 202;
