@@ -34,3 +34,5 @@ Node.js gerekir; kurulacak paket yoktur.
 
 1. `node src/build.mjs` komutu sayfaları `docs/` klasörüne üretir.
 2. `docs/` klasörünü bir yerel sunucuyla açın (ör. `npx serve docs`).
+
+İletişim formu [FormSubmit](https://formsubmit.co/) ile e-postaya iletilir; alıcı adresi yerine hizmetin verdiği takma kod kullanılır (`src/build.mjs`, `FORM_TO`).

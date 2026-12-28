@@ -14,7 +14,7 @@ for (const lang of ["tr", "en"]) {
 }
 
 // Gorusme formu: FormSubmit takma kodu (e-posta adresi acik yazilmaz). Bos ise form yalnizca ornek calisir, hicbir sey iletilmez.
-const FORM_TO = "";
+const FORM_TO = "af7bf7a427e7c0481430cca872396c68";
 const SITE = "https://b3ratyd.github.io/akilli-klinik/";
 const out = new URL("../docs/", import.meta.url);
 const files = { home: "index.html", tech: "akilli-sistemler.html", demo: "demo.html", contact: "iletisim.html", notFound: "404.html" };
@@ -92,7 +92,7 @@ ${field("email", t.email, `<input ${attrs("email")} type="email" autocomplete="e
 ${pills("time", t.when, t.times)}
 ${field("message", t.message, `<textarea ${attrs("message")} rows="4" placeholder="${t.hint}"></textarea>`)}
 <div class="field"><label class="check"><input type="checkbox" ${attrs("consent")}><span>${t.consent}</span></label><p class="error" id="consent-error"></p></div>
-${FORM_TO ? `<p class="muted">${t.service}</p>` : ""}<button class="btn" type="submit">${t.send}</button><p id="status" role="status"></p></form>
+<input type="text" name="_honey" hidden tabindex="-1" autocomplete="off">${FORM_TO ? `<p class="muted">${t.service}</p>` : ""}<button class="btn" type="submit">${t.send}</button><p id="status" role="status"></p></form>
 </div></section>
 <section class="section more clean sheet" aria-labelledby="more"><div class="wrap"><img src="${root}assets/giris.webp" alt="${t.photoAlt}" width="1400" height="1120" loading="lazy"><div><h2 id="more">${t.moreTitle}</h2><ul>${t.more.map(([k, h, p]) => `<li><a href="${to[k]}"><strong>${h}</strong><span>${p}</span></a></li>`).join("")}</ul></div></div></section>`;
   },

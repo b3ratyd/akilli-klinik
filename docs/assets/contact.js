@@ -1,4 +1,4 @@
-// Iletisim: yanitlar geldikce bina cizilir; form dogrulanir (bu ders projesinde bilgi saklanmaz ve iletilmez)
+// Iletisim: yanitlar geldikce bina cizilir; form dogrulanir ve talep FormSubmit ile e-postaya iletilir
 import { liveClinic, signText } from "./clinic-draw.js";
 
 const form = document.querySelector("form[data-contact]");
