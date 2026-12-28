@@ -70,7 +70,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sub ul { display: grid; grid-template-columns: 1fr 1fr; }
 
 .footer { position: relative; background: var(--bg-deep); padding-block: var(--s4); font: var(--small); color: var(--muted); }
-.footer .wrap::before { content: "Klinpilot" / ""; display: block; font: var(--h1); font-stretch: 125%; font-size: clamp(2.5rem, 13vw, 12rem); letter-spacing: -.05em; color: var(--surface); white-space: nowrap; }
+.footer .wrap::before { content: "Klinpilot" / ""; display: block; font: var(--h1); font-stretch: 125%; font-size: clamp(3rem, 21.5vw, 19.5rem); letter-spacing: -.05em; color: var(--surface); white-space: nowrap; }
 .footer ul { display: flex; flex-wrap: wrap; gap: 0 var(--s3); margin-block: var(--s2); }
 .footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); }
 
