@@ -43,6 +43,9 @@
 .lv-orb { --orb: 218px; position: absolute; top: 50%; left: 50%; width: var(--orb); margin: calc(var(--orb) * -.5 - 40px) 0 0 calc(var(--orb) * -.5); overflow: hidden; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); will-change: transform, opacity; }
 .lv-orb > * { pointer-events: none; }
 .lv-face { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.lv-face.initials { display: grid; font-size: 4.5rem; }
+.lv-orb:not(.is-front) > div > * { opacity: 0; }
+.lv-orb > div > * { transition: opacity .25s; }
 .lv-orb > div { display: grid; align-content: center; gap: 2px; height: 80px; padding-inline: 20px; }
 .lv-orb strong { font: var(--h3); white-space: nowrap; }
 .lv-orb.is-live { border-color: var(--lamp); }

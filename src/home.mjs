@@ -16,7 +16,7 @@ const extra = {
     day: [
       ["08:30", "Kapı açılır, bina uyanır", "Sabah açılışı ışıkları yakar, odaları 22 °C'ye getirir."],
       ["09:00", "İlk hasta içeride", "Muayene başlayınca oda dolu görünür, ikinci randevu o odaya alınamaz."],
-      ["11:20", "Bekleme alanı kalabalık", "Hava 1.000 ppm sınırını geçer, asistan havalandırmayı önerir."],
+      ["11:20", "Bekleme alanı kalabalık", "Hava 1.000 ppm sınırını geçer, otomatik pilot havalandırmayı açar."],
       ["12:40", "Oda temizliğe geçer", "Biten muayenenin odası listeye düşer, görevdeki temizlikçiye atanır."],
       ["15:10", "Aşı sevkiyatı kapıda", "Teslim alırsınız; stok da bu ayın gideri de kendiliğinden güncellenir."],
       ["19:00", "Tek dokunuşla kapanış", "Işıklar söner, ısıtma kısılır, giriş kilitlenir."],
@@ -41,7 +41,7 @@ const extra = {
     day: [
       ["08:30", "Doors open, the building wakes", "The morning scene lights the rooms and brings them to 22 °C."],
       ["09:00", "First patient is in", "Once an exam starts the room shows as busy and cannot be booked twice."],
-      ["11:20", "The waiting area fills up", "Air passes the 1,000 ppm limit and the assistant suggests ventilating."],
+      ["11:20", "The waiting area fills up", "Air passes the 1,000 ppm limit and autopilot starts the ventilation."],
       ["12:40", "The room goes to cleaning", "A finished exam room joins the list and goes to the cleaner on duty."],
       ["15:10", "Vaccines at the door", "You receive the delivery; stock and this month's costs update themselves."],
       ["19:00", "Closing with one tap", "Lights go out, heating drops and the entrance locks."],

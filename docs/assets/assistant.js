@@ -13,7 +13,7 @@ const WORDS = {
     fine: "Her şey yolunda. Şu an yapılacak bir şey yok.",
     on: (n) => `${n}: ışık açıldı.`, off: (n) => `${n}: ışık kapatıldı.`, vent: (n) => `${n}: havalandırma başladı.`,
     temp: (n, v) => `${n}: hedef sıcaklık ${v} °C.`, locked: "Giriş kapısı kilitlendi.", opened: "Giriş kapısı açıldı.",
-    cost: (h, l) => `Bu ayki ısıtma ${h}, aydınlatma ${l}.`, all: "Tüm odalar", dim: (n, v) => `${n}: ışık %${v} parlaklıkta.`, closed: "Klinik kapandı: ışıklar söndü, ısıtma 18 °C, giriş kilitli.", ready: "Klinik açıldı: ışıklar yandı, hedef 22 °C, giriş açık.",
+    cost: (h, l) => `Bu ayki ısıtma ${h}, aydınlatma ${l}.`, all: "Tüm odalar", dim: (n, v) => `${n}: ışık %${v} parlaklıkta.`, closed: "Klinik kapandı: ışıklar söndü, ısıtma 18 °C, giriş kilitli.", closedBut: "Klinik kapandı, giriş kilitli. Muayenesi süren odanın ışığı ve ısıtması açık kaldı.", ready: "Klinik açıldı: ışıklar yandı, hedef 22 °C, giriş açık.",
     room: (n, t, c, on) => `${n}: ${t} °C, ${c} ppm, ışık ${on ? "açık" : "kapalı"}.`, sum: (t, c, lit) => `Ortalama ${t} °C, ${c} ppm. ${lit}/8 odada ışık açık.`, busy: (n, list) => (n ? `${n} oda dolu: ${list}.` : "Şu an dolu oda yok."),
     help: "Işık, sıcaklık, hava, kapı, temizlik ve sipariş işlerini yaparım. Örnek: “Muayene Odası 1 ışığını %40 yap”.",
     unknown: "Bunu anlayamadım. Örnek: “ışıkları kapat” ya da “sıcaklığı 21 yap”.",
@@ -29,7 +29,7 @@ const WORDS = {
     fine: "All good. Nothing needs your attention.",
     on: (n) => `${n}: lights on.`, off: (n) => `${n}: lights off.`, vent: (n) => `${n}: ventilating.`,
     temp: (n, v) => `${n}: target temperature ${v} °C.`, locked: "Entrance locked.", opened: "Entrance unlocked.",
-    cost: (h, l) => `This month: heating ${h}, lighting ${l}.`, all: "All rooms", dim: (n, v) => `${n}: lights at ${v}%.`, closed: "Clinic closed: lights off, heating at 18 °C, entrance locked.", ready: "Clinic open: lights on, target 22 °C, entrance unlocked.",
+    cost: (h, l) => `This month: heating ${h}, lighting ${l}.`, all: "All rooms", dim: (n, v) => `${n}: lights at ${v}%.`, closed: "Clinic closed: lights off, heating at 18 °C, entrance locked.", closedBut: "Clinic closed, entrance locked. Light and heating stay on where an exam is in progress.", ready: "Clinic open: lights on, target 22 °C, entrance unlocked.",
     room: (n, t, c, on) => `${n}: ${t} °C, ${c} ppm, light ${on ? "on" : "off"}.`, sum: (t, c, lit) => `Average ${t} °C, ${c} ppm. Lights on in ${lit}/8 rooms.`, busy: (n, list) => (n ? `In use: ${list}.` : "No room is in use right now."),
     help: "I can handle lights, temperature, air, the door, cleaning and orders. Try “set Examination Room 1 lights to 40%”.",
     unknown: "I didn't get that. Try “turn off the lights” or “set temperature to 21”.",
@@ -101,7 +101,7 @@ export function initAssistant({ state, lang, used, money, refresh, setDoor, ops 
       const who = list.map((x) => ops.clean(x.f, x.r));
       return w.cleaning(list.map((x) => x.name).join(", "), who.find(Boolean));
     }
-    if (/klinig?i? kapat|gunu bitir|kapanis|close the clinic|closing/.test(c)) { rooms().forEach((x) => { x.room.on = false; x.room.target = 18; }); setDoor(false); return w.closed; }
+    if (/klinig?i? kapat|gunu bitir|kapanis|close the clinic|closing/.test(c)) { const exam = (x) => state.busy.some(([f, r]) => f === x.f && r === x.r); rooms().forEach((x) => { x.room.on = exam(x); x.room.target = exam(x) ? x.room.target : 18; }); setDoor(false); return state.busy.length ? w.closedBut : w.closed; }
     if (/klinig?i? ac|gunu basla|sabah acilis|open the clinic|morning/.test(c)) { rooms().forEach((x) => { x.room.on = true; x.room.target = 22; }); setDoor(true); return w.ready; }
     if (/kilit|lock|kapi(?!at|al)|door/.test(c)) { const open = /kilidi ac|unlock|kapi(yi|si|sini)? ac|open/.test(c); setDoor(open); return open ? w.opened : w.locked; }
     if (/gider|tasarruf|maliyet|cost|expense/.test(c)) return w.cost(money(sum("heat")), money(sum("light")));

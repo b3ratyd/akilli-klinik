@@ -7,7 +7,7 @@ export const FLOORS = [
 // Odalarin baslangic degerleri: [isik, parlaklik %, sicaklik, nem %, CO2 ppm]
 export const ROOMS = [
   [[1, 80, 22.4, 46, 640], [1, 90, 22.1, 44, 710], [1, 70, 23.2, 49, 1080], [0, 80, 21.3, 43, 520]],
-  [[1, 85, 22.0, 45, 690], [0, 75, 21.6, 47, 560], [1, 65, 22.8, 42, 830], [0, 60, 21.0, 44, 490]],
+  [[1, 85, 22.0, 45, 690], [0, 75, 21.6, 47, 560], [1, 65, 22.8, 42, 830], [1, 60, 21.0, 44, 490]],
 ];
 export const DEVICES = {
   exam: [["Hasta monitörü", "Muayene lambası", "Hava sensörü"], ["Patient monitor", "Exam lamp", "Air sensor"]],
@@ -30,8 +30,8 @@ export const roomCost = (target, on, level) => ({ heat: Math.round(1800 + Math.m
 // [ad, brans(tr,en), kat, oda, maas TL, vardiya, deneyim yili]; bir odayi sabah ve ogleden sonra iki kisi paylasir
 export const DOCTORS = [
   ["Dr. Elif Aksoy", ["Genel muayene", "General check-up"], 0, 1, 185000, "09:00–13:30", 11],
-  ["Dr. Mert Demir", ["Medikal estetik", "Aesthetic medicine"], 0, 3, 195000, "09:00–13:30", 7],
-  ["Dr. Selin Kurt", ["Cilt sağlığı", "Skin health"], 1, 0, 210000, "09:00–13:30", 14],
+  ["Dr. Mert Demir", ["Medikal estetik", "Aesthetic medicine"], 1, 0, 195000, "09:00–13:30", 7],
+  ["Dr. Selin Kurt", ["Cilt sağlığı", "Skin health"], 0, 3, 210000, "09:00–13:30", 14],
   ["Can Yıldız", ["Beslenme ve diyet", "Nutrition"], 1, 1, 115000, "09:00–13:30", 9],
   ["Ece Tunç", ["Fizyoterapi", "Physiotherapy"], 0, 1, 110000, "13:30–18:00", 6],
   ["Dr. Kerem Aydın", ["Saç sağlığı", "Hair health"], 1, 0, 190000, "13:30–18:00", 12],

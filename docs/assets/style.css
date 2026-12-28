@@ -571,7 +571,19 @@ dialog p { margin-block: var(--s2); font: var(--label); }
 .manage { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s1); }
 .manage .btn { padding-inline: 14px; }
 .adder { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s2); }
-.view > .adder { margin-top: var(--s3); }
+.viewhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px var(--s2); margin-bottom: var(--s1); }
+.viewhead .big-title { margin-bottom: 0; }
+.viewhead .reply { order: 3; flex: 0 0 100%; max-width: none; min-height: 0; margin: 0; }
+.viewhead .reply:empty { display: none; }
+.btn--out { color: var(--alert); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.modal { position: fixed; inset: 0; width: min(620px, 100% - 32px); height: fit-content; max-height: calc(100dvh - 32px); padding: var(--s3); overflow-y: auto; overscroll-behavior: contain; }
+.modal h2 { font: var(--h3); margin-bottom: var(--s2); }
+.modal p { margin: 0; font: var(--body); }
+.modal .hint { flex-basis: 100%; font: var(--small); }
+.modal > .acts { margin-top: var(--s3); }
+::file-selector-button { margin-right: 12px; padding: 4px 12px; border: 1px solid var(--line-strong); border-radius: var(--pill); background: var(--well); color: var(--text); font: var(--small); cursor: pointer; }
+.adder > .acts { display: flex; flex-basis: 100%; }
 .adder h3, .adder .reply { flex-basis: 100%; margin: 0 !important; }
 .adder .reply:empty { display: none; }
 .adder > div { display: grid; gap: var(--s1); flex: 1 1 12rem; min-width: 0; font: var(--label); }
@@ -581,7 +593,7 @@ dialog p { margin-block: var(--s2); font: var(--label); }
 .staff li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding-block: var(--s2); border-top: 1px solid var(--line); }
 .staff .face { width: 44px; height: 44px; border-radius: 14px; }
 .staff dl { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s1); font: var(--small); }
-.staff .btn { grid-column: 1 / -1; justify-self: start; }
+.staff .acts { grid-column: 1 / -1; justify-self: start; }
 .tasks li { display: grid; grid-template-columns: 1fr; gap: 6px; padding-block: 12px; border-top: 1px solid var(--line); font: var(--small); }
 .tasks strong { font: var(--label); }
 .tasks .btn { justify-self: start; margin-top: 4px; }
@@ -712,7 +724,7 @@ dialog p { margin-block: var(--s2); font: var(--label); }
   .row .cancel { grid-column: 6; }
   .staff li { grid-template-columns: 44px minmax(0, 1fr) auto auto; }
   .staff .badge { grid-area: 1 / 3; }
-  .staff .btn { grid-area: 1 / 4; }
+  .staff .acts { grid-column: 2 / -1; }
   .staff dl { grid-column: 2 / -1; }
   .stock li { grid-template-columns: minmax(0, 1.200fr) minmax(120px, 1fr) 96px auto; }
   .stock .who { grid-area: 1 / 1 / span 2; }

@@ -37,7 +37,7 @@ const initials = (name) => name.split(" ").map((p) => p[0]).join("");
 export function live(lang, root, id) {
   const t = text[lang], i = lang === "tr" ? 0 : 1;
   const box = (title, lead, body, extra = "") => `<section class="card lv lv-${id}" data-lv="${id}" aria-labelledby="lv-${id}"><div class="cardhead"><div><h3 id="lv-${id}">${title}</h3><p class="muted">${lead}</p></div>${extra}</div>${body}</section>`;
-  const clock = `<p class="lv-clock"><span>${t.clock}</span><strong data-clock>08:55</strong></p>`;
+  const clock = `<p class="lv-clock"><span>${t.clock}</span><strong data-clock>09:00</strong></p>`;
 
   const views = {
     doctors: () => box(t.day, t.dayLead, `<div class="lv-duo"><div class="lv-ring" aria-hidden="true">${DOCTORS.map(([name, field], n) => `<div class="lv-orb" data-orb="${n}">${portrait(root, "d", n, "", "lv-face")}<div><strong>${name}</strong><small>${field[i]}</small></div><i class="lv-run"></i></div>`).join("")}</div>

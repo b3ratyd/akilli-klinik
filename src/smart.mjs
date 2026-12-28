@@ -5,7 +5,7 @@ const text = {
     air: "Hava kalitesi", co2: "Bekleme alanı CO₂", airOk: "İyi", airBad: "Havalandırma gerekli", vent: "Havalandır",
     fridge: "Aşı dolabı", fridgeText: "Güvenli aralık 2–8 °C", fridgeOk: "Güvenli", fridgeBad: "Uyarı: sıcaklık yükseldi!", fail: "Arıza simüle et", fix: "Soğutmayı düzelt",
     power: "Kesintisiz güç", powerText: "Aşı dolabı, kilit ve sunucu bataryadan beslenir.", powerOk: "Şebekeden besleniyor", powerBad: "Batarya devrede: yaklaşık 6 saat", cut: "Kesintiyi dene", restore: "Elektriği geri ver",
-    remind: "Randevu hatırlatma", remindText: "Yarınki randevular için SMS ve e-posta.", sample: "Merhaba Ayşe Hanım, yarın saat 09.30'da Muayene Odası 1'de bekleniyorsunuz.", send: "Hatırlatmaları gönder", sent: "6 hatırlatma gönderildi (demo)",
+    remind: "Randevu hatırlatma", remindText: "Yarınki randevular için SMS ve e-posta.", sample: "Merhaba Ayşe Hanım, yarın saat 09.30'da Muayene Odası 2'de bekleniyorsunuz.", send: "Hatırlatmaları gönder", sent: "6 hatırlatma gönderildi (demo)",
     service: "Cihaz bakımı", devices: [["EKG cihazı", "14.01.2027"], ["Sterilizatör", "03.01.2027"], ["Klima ünitesi", "20.02.2027"]], next: "Sonraki bakım",
   },
   en: {
@@ -13,7 +13,7 @@ const text = {
     air: "Air quality", co2: "Waiting area CO₂", airOk: "Good", airBad: "Ventilation needed", vent: "Ventilate",
     fridge: "Vaccine fridge", fridgeText: "Safe range 2–8 °C", fridgeOk: "Safe", fridgeBad: "Warning: temperature rising!", fail: "Simulate a fault", fix: "Restore cooling",
     power: "Backup power", powerText: "The vaccine fridge, lock and server can run on battery.", powerOk: "On mains power", powerBad: "On battery: about 6 hours", cut: "Test an outage", restore: "Restore power",
-    remind: "Appointment reminders", remindText: "SMS and email for tomorrow's appointments.", sample: "Hello Ayşe, we expect you tomorrow at 09:30 in Examination Room 1.", send: "Send reminders", sent: "6 reminders sent (demo)",
+    remind: "Appointment reminders", remindText: "SMS and email for tomorrow's appointments.", sample: "Hello Ayşe, we expect you tomorrow at 09:30 in Examination Room 2.", send: "Send reminders", sent: "6 reminders sent (demo)",
     service: "Equipment service", devices: [["ECG device", "14.01.2027"], ["Sterilizer", "03.01.2027"], ["Air conditioner", "20.02.2027"]], next: "Next service",
   },
 };

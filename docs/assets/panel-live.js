@@ -6,8 +6,8 @@ import { people } from "./panel-people.js";
 const many = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`; // Ingilizce cogul
 const WORDS = {
   tr: {
-    next: (t, p) => `Sıradaki: ${t}, ${p}`, late: (p, m) => `${p} ${m} dakikadır bekliyor`, busy: (p, m) => `Muayenede: ${p}, ${m} dk`, free: "Bugün başka randevusu yok", leave: "İzinli", empty: "Bugün randevusu yok.", stage: { waiting: "Bekliyor", busy: "Muayenede", done: "Tamamlandı" }, start: "Muayeneyi başlat", finish: "Muayeneyi bitir",
-    at: "Şu an", tasks: { clean: "temizlik yapıyor", help: "muayeneye yardım ediyor", vent: "havalandırmayı kontrol ediyor", home: "görev yerinde" }, away: "Bugün izinli", finishTask: "Temizliği bitir", dirty: "Temizlik bekliyor", cleaning: "Temizleniyor", exam: "Muayene sürüyor", vent: "Havalandırılıyor",
+    next: (t, p) => `Sıradaki: ${t}, ${p}`, late: (p, m) => `${p} ${m} dakikadır bekliyor`, busy: (p, m) => `Muayenede: ${p}, ${m} dk`, free: "Bugün başka randevusu yok", leave: "İzinli", noDoctor: "Doktor atanmadı", empty: "Bugün randevusu yok.", stage: { waiting: "Bekliyor", busy: "Muayenede", done: "Tamamlandı" }, start: "Muayeneyi başlat", finish: "Muayeneyi bitir",
+    at: "Şu an", tasks: { clean: "temizlik yapıyor", help: "muayeneye yardım ediyor", vent: "havalandırmayı kontrol ediyor", home: "görev yerinde" }, away: "Bugün izinli", starts: (t) => `Vardiya başlangıcı ${t}`, ended: "Vardiyası bitti", finishTask: "Temizliği bitir", dirty: "Temizlik bekliyor", cleaning: "Temizleniyor", exam: "Muayene sürüyor", vent: "Havalandırılıyor",
     today: (t, d) => `Bugün ${t}, ${d}`, noVisit: (d) => `Son ziyaret ${d}`, min: "dk",
     days: (n) => (n > 30 ? "30+ gün" : `${n} gün`), depot: "Depoda hazırlanıyor", road: (m) => `Yolda, yaklaşık ${m} sn (temsili)`, here: "Kapıda, teslim alabilirsiniz", receive: "Teslim al", none: "Yolda sipariş yok.",
     left: "Kalan", costs: ["Doktor maaşları", "Personel maaşları", "İlaç ve malzeme"], heat: "Isıtma", light: "Aydınlatma", save: "ayda tasarruf", year: (m) => `Yılda ${m}`, more: "ayda ek gider", same: "Şimdiki ayarlarla aynı", applied: "Yeni ayarlar tüm odalara uygulandı.",
@@ -16,8 +16,8 @@ const WORDS = {
     did: { air: (r) => `${r} havalandırılıyor.`, empty: (n) => `${n} boş odanın ışığı kapatıldı.`, stock: (n) => `${n} ürün sipariş edildi.`, clean: (r) => `${r} için temizlik görevi verildi.` }, idle: "Sensör okundu, şu an yapılacak bir şey yok.", blocked: "Bu kural kapalı, merkez komutu durdurdu.", tried: "Kural denendi", auto: "Otomatik pilot kuralı çalıştırdı.",
   },
   en: {
-    next: (t, p) => `Next: ${t}, ${p}`, late: (p, m) => `${p} has been waiting ${m} min`, busy: (p, m) => `In exam: ${p}, ${m} min`, free: "No more appointments today", leave: "On leave", empty: "No appointments today.", stage: { waiting: "Waiting", busy: "In exam", done: "Completed" }, start: "Start examination", finish: "Finish examination",
-    at: "Now", tasks: { clean: "cleaning", help: "helping with an exam", vent: "checking the ventilation", home: "at their post" }, away: "On leave today", finishTask: "Finish cleaning", dirty: "Needs cleaning", cleaning: "Being cleaned", exam: "Exam in progress", vent: "Ventilating",
+    next: (t, p) => `Next: ${t}, ${p}`, late: (p, m) => `${p} has been waiting ${m} min`, busy: (p, m) => `In exam: ${p}, ${m} min`, free: "No more appointments today", leave: "On leave", noDoctor: "No doctor assigned", empty: "No appointments today.", stage: { waiting: "Waiting", busy: "In exam", done: "Completed" }, start: "Start examination", finish: "Finish examination",
+    at: "Now", tasks: { clean: "cleaning", help: "helping with an exam", vent: "checking the ventilation", home: "at their post" }, away: "On leave today", starts: (t) => `Shift starts at ${t}`, ended: "Shift ended", finishTask: "Finish cleaning", dirty: "Needs cleaning", cleaning: "Being cleaned", exam: "Exam in progress", vent: "Ventilating",
     today: (t, d) => `Today ${t}, ${d}`, noVisit: (d) => `Last visit ${d}`, min: "min",
     days: (n) => (n > 30 ? "30+ days" : n === 1 ? "1 day" : `${n} days`), depot: "Being packed at the depot", road: (m) => `On the way, about ${m} s (simulated)`, here: "At the door, ready to receive", receive: "Receive delivery", none: "No deliveries on the way.",
     left: "Left over", costs: ["Doctor salaries", "Staff salaries", "Medicine and supplies"], heat: "Heating", light: "Lighting", save: "saved per month", year: (m) => `${m} a year`, more: "extra per month", same: "Same as your current settings", applied: "New settings applied to all rooms.",
@@ -39,10 +39,10 @@ const put = (el, value) => { if (el.textContent !== String(value)) el.textConten
 const make = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const svg = (tag, attrs) => { const n = document.createElementNS("http://www.w3.org/2000/svg", tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
 
-export function initLive({ lang, state, ops, visits, ledger, money, num, moving, log, panel, refresh }) {
+export function initLive({ lang, state, ops, visits, ledger, money, num, moving, log, panel, refresh, used: usedAt, newDay }) {
   const i = lang === "tr" ? 0 : 1, w = WORDS[lang];
   const scenes = {}, began = new Map();
-  let clock = 535, goal = null, age = 0, current = null, seen = true, raf = 0, last = 0, painted = performance.now();
+  let clock = state.clock, goal = null, age = 0, current = null, seen = true, raf = 0, last = 0, painted = performance.now();
   const roomName = (f, r) => FLOORS[f].rooms[r][i];
   const nameOf = (v) => v.querySelector("h3").textContent, timeOf = (v) => v.querySelector(".time").textContent;
   const press = (v) => v.querySelector(".btn").click(); // listedeki ayni dugme calisir: kural tek yerde kalir
@@ -73,7 +73,8 @@ export function initLive({ lang, state, ops, visits, ledger, money, num, moving,
       if (began.has(v)) return;
       began.set(v, age);
       const t = clamp(mins(timeOf(v)), OPEN, SHUT);
-      if (clock < t) goal = t;
+      // Daha erken randevular bekliyorsa saat ilerlemez: hasta erken alinmis olur
+      if (clock < t && !visits.some((x) => x.dataset.status === "waiting" && timeOf(x) < timeOf(v))) goal = t;
     });
   };
 
@@ -102,15 +103,16 @@ export function initLive({ lang, state, ops, visits, ledger, money, num, moving,
           const s = v.dataset.status, off = s === "done" || locked(v);
           el.dataset.status = s;
           el.setAttribute("aria-disabled", String(off));
+          el.title = v.dataset.why || ""; // neden bekledigi
           el.setAttribute("aria-label", `${nameOf(v)}, ${timeOf(v)}${s === "done" ? "" : ": " + v.querySelector(".btn").textContent}`);
         }
         all("[data-n]", box).forEach((n) => put(n, visits.filter((v) => v.dataset.status === n.dataset.n).length));
         all("[data-slot]", box).forEach((slot) => {
           const [f, r] = slot.dataset.slot.split("-").map(Number), room = state.rooms[f][r], live = visits.find((v) => v.dataset.status === "busy" && v.dataset.at === slot.dataset.slot), busy = !!live;
           // Muayene suruyorsa o doktor, yoksa bu saatte vardiyada olan
-          const team = DOCTORS.flatMap((d, n) => (d[2] === f && d[3] === r ? [n] : [])), doc = busy ? Number(live.dataset.doc) : team.findLast((n) => clock >= mins(DOCTORS[n][5].split("–")[0])) ?? team[0];
+          const team = DOCTORS.flatMap((d, n) => (!d.gone && d[2] === f && d[3] === r ? [n] : [])), doc = busy ? Number(live.dataset.doc) : team.findLast((n) => clock >= mins(DOCTORS[n][5].split("–")[0])) ?? team[0];
           slot.classList.toggle("is-live", busy);
-          put(slot.querySelector("small"), !busy && room.clean ? w.cleaning : !busy && room.dirty ? w.dirty : !busy && onLeave(doc) ? w.leave : DOCTORS[doc][0]);
+          put(slot.querySelector("small"), !busy && room.clean ? w.cleaning : !busy && room.dirty ? w.dirty : doc === undefined ? w.noDoctor : !busy && onLeave(doc) ? w.leave : DOCTORS[doc][0]);
         });
         frame();
       };
@@ -269,7 +271,7 @@ export function initLive({ lang, state, ops, visits, ledger, money, num, moving,
       ids.forEach((id) => { const a = svg("path", { class: "wire" }), b = svg("path", { class: "wire" }); art.append(a, b); wires[id] = { a, b, in: board.querySelector(`[data-in="${id}"]`), out: board.querySelector(`[data-out="${id}"]`), button: board.querySelector(`[data-try="${id}"]`) }; });
       const enabled = (id) => document.querySelector(`[data-rule="${id}"]`).getAttribute("aria-pressed") === "true";
       const rooms = () => state.rooms.flatMap((l, f) => l.map((room, r) => ({ room, f, r, name: roomName(f, r) })));
-      const used = (x) => state.busy.some((b) => b[0] === x.f && b[1] === x.r) || (x.f === 0 && x.r === 2 && state.waiting > 0) || (x.f === 0 && x.r === 0 && state.door);
+      const used = (x) => usedAt(x.f, x.r);
       const lonely = () => rooms().filter((x) => x.room.on && !used(x)), due = () => rooms().filter((x) => x.room.dirty && !x.room.clean);
       const stuffy = () => rooms().sort((a, b) => b.room.co2 - a.room.co2)[0];
       const act = {
@@ -345,7 +347,8 @@ export function initLive({ lang, state, ops, visits, ledger, money, num, moving,
     last = now;
     age += dt;
     if (goal !== null) { clock += (goal - clock) * Math.min(dt * 5, 1); if (goal - clock < 0.3) { clock = goal; goal = null; } }
-    else if ((clock += dt) >= SHUT) clock = OPEN;
+    else if ((clock += dt) >= SHUT) { clock = state.clock = OPEN; newDay(); }
+    state.clock = clock;
     current.frame(dt);
   };
   const wake = () => {
@@ -375,7 +378,7 @@ export function initLive({ lang, state, ops, visits, ledger, money, num, moving,
       track();
       // Hareket kisitliysa saat olcumlerle ilerler
       const now = performance.now();
-      if (!moving && !state.paused) { const dt = Math.min((now - painted) / 1000, 3); age += dt; clock = goal ?? (clock + dt >= SHUT ? OPEN : clock + dt); goal = null; }
+      if (!moving && !state.paused) { const dt = Math.min((now - painted) / 1000, 3); age += dt; const over = goal === null && clock + dt >= SHUT; clock = state.clock = goal ?? (over ? OPEN : clock + dt); goal = null; if (over) return newDay(); }
       painted = now;
       if (current && !document.hidden) current.paint();
     },

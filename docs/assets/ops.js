@@ -3,11 +3,13 @@ import { FLOORS, STAFF, STOCK, SHIPMENTS, SUPPLIES_SPENT } from "./data.js";
 
 const WORDS = {
   tr: {
+    starts: (t) => `Vardiya ${t}`, ended: "Vardiyası bitti", after: "muayene bitince temizlenecek",
     on: "Görevde", off: "İzinli", leave: "İzne ayır", back: "Göreve al", working: "Temizlikte", done: "Tamamlandı olarak işaretle", nobody: "Görevli atanmadı",
     assigned: "temizlik görevi verildi", finished: "temizlik tamamlandı", noTask: "Açık temizlik görevi yok.", pickFirst: "Bu oda zaten temizlik listesinde.",
     ok: "Yeterli", low: "Azaldı", coming: "Yolda", order: "Sipariş ver", min: "alt sınır", ordered: "sipariş verildi", receive: "Teslim al", received: "teslim alındı", steps: ["Sipariş verildi", "Yolda", "Teslim edildi"], onRoad: "yola çıktı",
   },
   en: {
+    starts: (t) => `Shift from ${t}`, ended: "Shift ended", after: "will be cleaned after the exam",
     on: "On duty", off: "On leave", leave: "Put on leave", back: "Back on duty", working: "Cleaning", done: "Mark as done", nobody: "No one assigned",
     assigned: "cleaning assigned", finished: "cleaning done", noTask: "No open cleaning tasks.", pickFirst: "This room is already on the cleaning list.",
     ok: "In stock", low: "Low", coming: "On the way", order: "Order", min: "minimum", ordered: "ordered", receive: "Receive delivery", received: "received", steps: ["Ordered", "On the way", "Delivered"], onRoad: "is on the way",
@@ -26,14 +28,27 @@ export function createOps({ lang, state }) {
   const ships = SHIPMENTS.map(([no, item, qty, step, from, date]) => ({ no, item: stock[item], qty, step, from, date }));
   let tasks = [], spent = SUPPLIES_SPENT, log = () => {}, update = () => {}, money = String, seen = "";
   const roomName = (f, r) => FLOORS[f].rooms[r][i];
-  const cleaners = () => staff.filter((p) => p.kind === "clean" && !p.off);
+  // Vardiya: -1 baslamadi, 0 is basinda, 1 bitti (saat temsili klinik saatidir)
+  const shiftOf = (n) => { const [a, b] = STAFF[n][3].split("–").map((s) => s.split(":").reduce((h, m) => h * 60 + Number(m), 0)); return state.clock < a ? -1 : state.clock >= b ? 1 : 0; };
+  const ready = (p) => !p.off && !p.gone && shiftOf(staff.indexOf(p)) === 0;
+  const inExam = (t) => state.busy.some(([f, r]) => f === t.f && r === t.r);
+  const cleaners = () => staff.filter((p) => p.kind === "clean" && ready(p));
   const loadOf = (p) => tasks.filter((t) => t.who === p).length;
   const pick = () => cleaners().sort((a, b) => loadOf(a) - loadOf(b))[0] || null; // en az isi olan gorevli
   const pending = (s) => ships.some((x) => x.item === s && x.step < 2);
   const roads = () => ships.filter((x) => x.step === 1);
 
+  const duty = (card, n) => one("[data-duty]", card).addEventListener("click", () => {
+    const p = staff[n];
+    p.off = !p.off;
+    // izne ayrilanin isleri baskasina gecer; donen kisi bosta kalan isleri alir
+    tasks.forEach((t) => { if (t.who === p && p.off) t.who = pick(); else if (!t.who) t.who = pick(); });
+    log(p.name + ": " + (p.off ? w.off : w.on));
+    update();
+  });
+
   const api = {
-    payroll: () => staff.reduce((sum, p) => sum + p.salary, 0),
+    payroll: () => staff.reduce((sum, p) => sum + (p.gone ? 0 : p.salary), 0),
     spent: () => spent,
     view: () => ({ staff, tasks, stock, ships, pending }), // canli sahneler buradan okur
     low: () => stock.filter((s) => s.qty < s.min && !pending(s)),
@@ -42,11 +57,35 @@ export function createOps({ lang, state }) {
     clean(f, r, who) {
       const room = state.rooms[f][r], old = tasks.find((t) => t.f === f && t.r === r);
       if (old) return old.who?.name;
-      const task = { f, r, who: who || pick() };
+      const task = { f, r, who: who || pick(), left: 10 };
       tasks.push(task);
       room.clean = true;
       return task.who?.name;
     },
+    shiftOf,
+    // Kisi nerede: temizlik gorevi, suren muayene ya da havalandirma varsa oraya gider
+    place(n) {
+      const p = staff[n], [f, r] = STAFF[n][5];
+      if (!ready(p)) return null;
+      const task = tasks.find((t) => t.who === p && !inExam(t));
+      if (task) return { f: task.f, r: task.r, why: "clean", task };
+      const exam = p.kind === "nurse" && state.busy[staff.filter((q) => q.kind === "nurse" && ready(q)).indexOf(p)];
+      if (exam) return { f: exam[0], r: exam[1], why: "help" };
+      if (p.kind === "tech") { const at = state.rooms.flatMap((l, a) => l.map((room, b) => [room.vent > 0, a, b])).find((x) => x[0]); if (at) return { f: at[1], r: at[2], why: "vent" }; }
+      return { f, r, why: "home" };
+    },
+    inside: (f, r) => staff.some((_, n) => { const at = api.place(n); return at && at.f === f && at.r === r; }),
+    // Temizlik temsili 10 saniye surer; her gorevli sirayla calisir, muayene suren oda bekler
+    tick(sec) {
+      const hands = new Set();
+      tasks.slice().forEach((t) => {
+        if (!t.who || !ready(t.who)) t.who = pick();
+        if (!t.who || hands.has(t.who) || inExam(t)) return;
+        hands.add(t.who);
+        if ((t.left -= sec) <= 0) api.finish(t);
+      });
+    },
+    tidy(f, r) { tasks = tasks.filter((t) => t.f !== f || t.r !== r); Object.assign(state.rooms[f][r], { clean: false, dirty: false }); },
     finish(task) {
       tasks = tasks.filter((t) => t !== task);
       Object.assign(state.rooms[task.f][task.r], { clean: false, dirty: false });
@@ -73,23 +112,19 @@ export function createOps({ lang, state }) {
     },
     receiveAll() { const list = roads(); list.forEach(api.receive); return list.length; },
     use() { [4, 5].forEach((n) => { if (stock[n].qty > 0) stock[n].qty--; }); }, // her muayene eldiven ve maske harcar
+    // Kadroya katilan ve ayrilan kisi
+    hire(row, card, n) { const [name, , kind, , salary] = row; STAFF.push(row); staff.push({ name, kind, salary, off: false }); duty(card, n); tasks.forEach((t) => (t.who ??= pick())); },
+    dismiss(n) { staff[n].gone = true; tasks.forEach((t) => { if (t.who === staff[n]) t.who = pick(); }); },
     bind(tools) {
       ({ log, money, update } = tools);
-      all("[data-staff]").forEach((card, n) => one("[data-duty]", card).addEventListener("click", () => {
-        const p = staff[n];
-        p.off = !p.off;
-        // izne ayrilanin isleri baskasina gecer; donen kisi bosta kalan isleri alir
-        tasks.forEach((t) => { if (t.who === p && p.off) t.who = pick(); else if (!t.who) t.who = pick(); });
-        log(p.name + ": " + (p.off ? w.off : w.on));
-        update();
-      }));
+      all("[data-staff]").forEach(duty);
       const form = one("#clean-form"), note = one(".reply", form);
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         const [f, r] = one("#clean-room").value.split("-").map(Number);
         if (tasks.some((t) => t.f === f && t.r === r)) return (note.textContent = w.pickFirst);
         const who = api.clean(f, r, staff[Number(one("#clean-who").value)]);
-        note.textContent = `${roomName(f, r)}: ${w.assigned} (${who || w.nobody}).`;
+        note.textContent = `${roomName(f, r)}: ${inExam({ f, r }) ? w.after : w.assigned} (${who || w.nobody}).`;
         log(note.textContent);
         update();
       });
@@ -99,18 +134,19 @@ export function createOps({ lang, state }) {
     },
     paint() {
       if (!one("[data-staff]")) return;
-      const key = JSON.stringify([staff.map((p) => p.off), tasks.map((t) => [t.f, t.r, t.who?.name]), stock.map((s) => s.qty), ships.map((s) => [s.no, s.step])]);
+      const key = JSON.stringify([staff.map((p, n) => [p.off, p.gone, shiftOf(n)]), tasks.map((t) => [t.f, t.r, t.who?.name]), stock.map((s) => s.qty), ships.map((s) => [s.no, s.step])]);
       if (key === seen) return;
       seen = key;
       all("[data-staff]").forEach((card, n) => {
         const p = staff[n], busy = loadOf(p) > 0, badge = one(".badge", card);
-        badge.textContent = p.off ? w.off : busy ? w.working : w.on;
-        badge.classList.toggle("is-busy", busy);
-        badge.classList.toggle("is-off", p.off);
+        const turn = shiftOf(n);
+        badge.textContent = p.off ? w.off : turn < 0 ? w.starts(STAFF[n][3].slice(0, 5)) : turn ? w.ended : busy ? w.working : w.on;
+        badge.classList.toggle("is-busy", busy && !turn);
+        badge.classList.toggle("is-off", p.off || turn !== 0);
         one("[data-duty]", card).firstChild.textContent = p.off ? w.back : w.leave;
       });
       const who = one("#clean-who"), kept = who.value;
-      who.replaceChildren(...staff.map((p, n) => [p, n]).filter(([p]) => p.kind === "clean" && !p.off).map(([p, n]) => new Option(p.name, n)));
+      who.replaceChildren(...staff.map((p, n) => [p, n]).filter(([p]) => p.kind === "clean" && ready(p)).map(([p, n]) => new Option(p.name, n)));
       if ([...who.options].some((o) => o.value === kept)) who.value = kept;
       one("#clean-form button").disabled = !who.options.length;
       one("#tasks").replaceChildren(...(tasks.length ? tasks.map((t) => {
@@ -119,8 +155,9 @@ export function createOps({ lang, state }) {
         b.addEventListener("click", () => api.finish(t));
         return el("li", {}, el("strong", { textContent: roomName(t.f, t.r) }), el("span", { className: "muted", textContent: t.who?.name || w.nobody }), b);
       }) : [el("li", { className: "muted", textContent: w.noTask })]));
-      const duty = staff.filter((p) => !p.off).length;
-      one("#duty-count").textContent = `${duty}/${staff.length}`;
+      const team = staff.filter((p) => !p.gone);
+      one("#duty-count").textContent = `${team.filter(ready).length}/${team.length}`;
+      one("#staff-pay").textContent = money(api.payroll());
       one("#task-count").textContent = tasks.length;
 
       // Stok

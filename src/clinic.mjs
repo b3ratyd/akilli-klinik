@@ -7,7 +7,7 @@ const text = {
     does: "Bu sırada bina", light: "Işık", temp: "Sıcaklık", air: "Hava", open: "Odayı panelde aç",
     // [saat, adim, kat, oda, baslik, metin, binanin yaptiklari]
     steps: [
-      ["09:00", "Karşılama", 0, 0, "Adıyla karşılanır.", "Randevu danışma ekranında hazırdır. Hasta sıra numarası beklemez.", ["Girişi algılar, ışığı açar", "Danışmaya “hastanız geldi” der"]],
+      ["09:00", "Karşılama", 0, 0, "Adıyla karşılanır.", "Hasta girişte telefonundaki kodu okutur, randevusu danışma ekranına düşer.", ["Girişi algılar, ışığı açar", "Danışmaya “hastanız geldi” der"]],
       ["09:05", "Bekleme", 0, 2, "Beklerken de rahat eder.", "Gün ışığı, temiz hava ve sessiz bir oda. Kalabalık artınca hava kendini toparlar.", ["Karbondioksiti izler", "1.000 ppm geçilince havalandırır"]],
       ["09:15", "Ön değerlendirme", 1, 3, "Ölçümler doktordan önce hazır.", "Tansiyon, nabız ve gerekirse EKG alınır; sonuç doktorun ekranına düşer.", ["Hasta girince ışığı yakar", "Odayı 22 °C'ye getirir"]],
       ["09:30", "Muayene", 0, 1, "Kapı kapanır, oda onundur.", "Doktor ekrana değil hastaya bakar. Muayene bitene kadar oda kimseye verilmez.", ["Odayı dolu gösterir", "Görüntü ve ses kaydı yapmaz"]],
@@ -18,7 +18,7 @@ const text = {
     title: "The patient walks in and the building is ready.", lead: "Follow one appointment from start to finish. The patient sees only care; the clinic handles the rest.",
     does: "Meanwhile the building", light: "Light", temp: "Temperature", air: "Air", open: "Open room in dashboard",
     steps: [
-      ["09:00", "Welcome", 0, 0, "Greeted by name.", "The appointment is already on the reception screen. No ticket, no queue number.", ["Senses the arrival, turns on the light", "Tells reception “your patient is here”"]],
+      ["09:00", "Welcome", 0, 0, "Greeted by name.", "The patient scans a code at the door and the appointment appears on the reception screen.", ["Senses the arrival, turns on the light", "Tells reception “your patient is here”"]],
       ["09:05", "Waiting", 0, 2, "Comfortable while waiting.", "Daylight, clean air and a quiet room. When it fills up, the air recovers by itself.", ["Watches carbon dioxide", "Ventilates above 1,000 ppm"]],
       ["09:15", "Triage", 1, 3, "Measurements ready before the doctor.", "Blood pressure, pulse and an ECG if needed; results land on the doctor's screen.", ["Lights the room on entry", "Brings it to 22 °C"]],
       ["09:30", "Examination", 0, 1, "The door closes, the room is theirs.", "The doctor looks at the patient, not the screen. Nobody else can book the room meanwhile.", ["Shows the room as busy", "Records no video or sound"]],

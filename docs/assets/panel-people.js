@@ -1,19 +1,22 @@
 // Panelin insan bolumleri: yana kayan doktor kartlari, bina kesitinde personel, nokta bulutundan hasta figuru.
 // panel-live.js kurar ve calistirir; hareket kisitliysa ya da duraklatildiysa sahneler son halinde durur.
 import { FLOORS, DOCTORS, PATIENTS, STAFF } from "./data.js";
+import { letters } from "./manage.js";
 
 export function people({ i, w, lang, state, ops, visits, moving, log, refresh, panel, time, tools }) {
   const { all, put, make, clamp, mins, hm, nameOf, timeOf, press, locked, spent, onLeave, roomName, EXAM } = tools;
   const css = getComputedStyle(panel), tone = (n) => css.getPropertyValue(n).trim();
   const still = () => !moving || state.paused;
   const ease = (k) => k * k * (3 - 2 * k);
+  // Sonradan eklenen kisinin yuzu: yukledigi fotograf ya da bas harfleri
+  const face = (name, cls, photo) => (photo ? make("img", { className: cls, src: photo, alt: "" }) : make("span", { className: cls + " initials", textContent: letters(name) }));
   const ratio = (max) => Math.min(devicePixelRatio || 1, max);
 
   /* ---------- Doktorlar: yana kayan portre kartlari; suren muayene kartin altinda cizgiyle dolar ---------- */
   function doctors(box) {
     const ring = box.querySelector(".lv-ring"), orbs = all("[data-orb]", ring), runs = all(".lv-run", ring), rows = all("[data-lane]", box), agenda = box.querySelector(".lv-agenda");
-    const cards = all("[data-doctor]").map((b) => b.closest("li")), clockEl = box.querySelector("[data-clock]"), go = box.querySelector("[data-go]");
-    const count = orbs.length;
+    const card = (n) => document.querySelector(`[data-doctor="${n}"]`).closest("li"), clockEl = box.querySelector("[data-clock]"), go = box.querySelector("[data-go]");
+    let team = DOCTORS.map((_, n) => n).slice(0, orbs.length), count = team.length; // kadrodakilerin sira numaralari
     let picked = 0, turn = moving ? -1.6 : 0, goal = 0, speed = 0, W = 0, drawn = null, hold = null, listed = "";
     const mine = (n) => visits.filter((v) => Number(v.dataset.doc) === n);
     const target = (n) => { const list = mine(n); return list.find((v) => v.dataset.status === "busy") || list.find((v) => v.dataset.status === "waiting"); };
@@ -25,23 +28,45 @@ export function people({ i, w, lang, state, ops, visits, moving, log, refresh, p
       const late = Math.floor(time.clock - mins(timeOf(v)));
       return late > 4 ? w.late(nameOf(v), late) : w.next(timeOf(v), nameOf(v));
     };
-    const near = (n) => { let d = (n - goal) % count; if (d > count / 2) d -= count; if (d < -count / 2) d += count; return goal + d; }; // en kisa yon
+    const near = (n) => { let d = (team.indexOf(n) - goal) % count; if (d > count / 2) d -= count; if (d < -count / 2) d += count; return goal + d; }; // en kisa yon
     const pick = (n) => { picked = n; goal = near(n); paint(); };
+
+    // Kadro degisince kartlar yenilenir: yeni gelen one alinir, ayrilan gizlenir
+    const muster = () => {
+      const built = orbs.length, was = team.indexOf(picked);
+      for (let n = built; n < DOCTORS.length; n++) {
+        const [name, field] = DOCTORS[n], photo = DOCTORS[n].photo, run = make("i", { className: "lv-run" });
+        const orb = make("div", { className: "lv-orb" }, face(name, "lv-face", photo), make("div", {}, make("strong", { textContent: name }), make("small", { textContent: field[i] })), run);
+        const row = make("li", {}, make("button", { type: "button", className: "lv-who" }, face(name, "face small", photo), make("span", {}, make("strong", { textContent: name }), make("small"))));
+        orb.dataset.orb = row.dataset.lane = n;
+        row.addEventListener("click", () => pick(n));
+        ring.append(orb); rows[0].parentElement.append(row);
+        orbs.push(orb); runs.push(run); rows.push(row);
+      }
+      const next = DOCTORS.flatMap((d, n) => (d.gone ? [] : [n]));
+      if (String(next) === String(team)) return;
+      team = next; count = team.length;
+      orbs.forEach((orb, n) => { orb.hidden = rows[n].hidden = !team.includes(n); });
+      if (!team.includes(picked)) picked = team[Math.min(was, count - 1)];
+      turn = goal = team.indexOf(picked); speed = 0; drawn = null;
+      if (DOCTORS.length > built) { picked = team[count - 1]; goal = near(picked); }
+    };
 
     // Siradaki yer: secilen kart onde ve tam boy, digerleri iki yanda kuculup soluklasir.
     // Her satir ondekinden 0, 1, 2, 3, 4 adim uzaktaki deger; aradaki degerler egriyle bulunur
-    const PATH = [0, 1, 1.55, 1.5, 0], SIZE = [1, 0.7, 0.48, 0.34, 0.24], GLOW = [1, 0.6, 0.22, 0, 0];
+    const PATH = [0, 1.06, 1.5, 1.5, 0], SIZE = [1, 0.62, 0.42, 0.3, 0.24], GLOW = [1, 0.55, 0, 0, 0];
     const along = (list, d, odd) => { const n = Math.min(Math.floor(d), 3), k = d - n, at = (m) => (m < 0 ? (odd ? -list[1] : list[1]) : list[Math.min(m, 4)]), [a, b, c, e] = [at(n - 1), at(n), at(n + 1), at(n + 2)]; return b + 0.5 * k * (c - a + k * (2 * a - 5 * b + 4 * c - e + k * (3 * (b - c) + e - a))); };
     const place = () => {
       if (!W || drawn === turn) return;
       drawn = turn;
       const reach = Math.min(W * 0.36, 330);
-      orbs.forEach((orb, n) => {
+      team.forEach((who, n) => {
+        const orb = orbs[who];
         let d = (((n - turn) % count) + count) % count;
         if (d > count / 2) d -= count;
         const far = Math.min(Math.abs(d), 4), size = along(SIZE, far);
         orb.style.transform = `translate(${(Math.sign(d) * along(PATH, far, true) * reach).toFixed(1)}px, 0) scale(${size.toFixed(4)})`;
-        orb.style.opacity = clamp(along(GLOW, far)).toFixed(3);
+        orb.style.opacity = (clamp(along(GLOW, far)) * (count > 1 ? clamp((count / 2 - far) * 3) : 1)).toFixed(3); // az kisi varken kart yan degistirirken gorunmez
         orb.style.zIndex = Math.round((4 - far) * 10);
       });
     };
@@ -61,7 +86,7 @@ export function people({ i, w, lang, state, ops, visits, moving, log, refresh, p
       const h = hold; hold = null;
       if (!h.moved) return void (h.orb && e.type === "pointerup" && pick(Number(h.orb.dataset.orb)));
       goal = Math.round(turn + clamp(h.v * 0.16, -1, 1));
-      picked = ((goal % count) + count) % count;
+      picked = team[((goal % count) + count) % count];
       paint();
     };
     addEventListener("pointerup", release); addEventListener("pointercancel", release);
@@ -69,8 +94,9 @@ export function people({ i, w, lang, state, ops, visits, moving, log, refresh, p
     go.addEventListener("click", () => { const v = target(picked); if (v) press(v); });
 
     const paint = () => {
+      muster();
       orbs.forEach((orb, n) => { orb.classList.toggle("is-live", target(n)?.dataset.status === "busy"); orb.classList.toggle("is-away", onLeave(n)); orb.classList.toggle("is-front", n === picked); });
-      rows.forEach((row, n) => { row.classList.toggle("is-picked", n === picked); row.classList.toggle("is-live", target(n)?.dataset.status === "busy"); row.querySelector("button").setAttribute("aria-pressed", String(n === picked)); cards[n].classList.toggle("is-picked", n === picked); });
+      rows.forEach((row, n) => { row.classList.toggle("is-picked", n === picked); row.classList.toggle("is-live", target(n)?.dataset.status === "busy"); row.querySelector("button").setAttribute("aria-pressed", String(n === picked)); card(n).classList.toggle("is-picked", n === picked); });
       const list = mine(picked), key = picked + list.map((v) => nameOf(v) + timeOf(v) + v.dataset.status).join();
       if (key !== listed) {
         listed = key;
@@ -79,7 +105,7 @@ export function people({ i, w, lang, state, ops, visits, moving, log, refresh, p
       const v = target(picked);
       put(box.querySelector("[data-name]"), `${DOCTORS[picked][0]}, ${DOCTORS[picked][1][i].toLocaleLowerCase(lang)}`);
       go.hidden = !v;
-      if (v) { put(go, v.dataset.status === "busy" ? w.finish : w.start); go.disabled = locked(v); }
+      if (v) { put(go, v.querySelector(".btn").textContent); go.disabled = locked(v); }
       frame(0);
     };
     const frame = (dt) => {
@@ -110,19 +136,22 @@ export function people({ i, w, lang, state, ops, visits, moving, log, refresh, p
     const clockEl = box.querySelector("[data-clock]"), now = box.querySelector(".lv-shiftbar b"), C = { lamp: tone("--lamp"), ink: tone("--on-lamp"), text: tone("--text"), dark: tone("--surface") }, font = css.fontFamily;
     let picked = 0, W = 0, H = 0, t = 0, idle = 0;
     const crew = () => ops.view().staff;
-    // Kisi nerede: temizlik gorevi, suren muayene ya da havalandirma varsa oraya gider
-    const where = (n) => {
-      const p = crew()[n], home = STAFF[n][5];
-      if (p.off) return null;
-      const task = ops.view().tasks.find((x) => x.who === p);
-      if (task) return { f: task.f, r: task.r, why: "clean", task };
-      const nurses = STAFF.flatMap((s, k) => (s[2] === "nurse" && !crew()[k].off ? [k] : []));
-      const exam = state.busy[nurses.indexOf(n)];
-      if (p.kind === "nurse" && exam) return { f: exam[0], r: exam[1], why: "help" };
-      if (p.kind === "tech") { const at = state.rooms.flatMap((l, f) => l.map((room, r) => [room.vent > 0, f, r])).find((x) => x[0]); if (at) return { f: at[1], r: at[2], why: "vent" }; }
-      return { f: home[0], r: home[1], why: "home" };
+    const where = (n) => ops.place(n);
+    const absent = (n) => (crew()[n].off ? w.away : ops.shiftOf(n) < 0 ? w.starts(STAFF[n][3].slice(0, 5)) : w.ended);
+    const pin = ([name], n) => ({ n, tag: letters(name), name, show: 0, at: null, pos: null, from: null, to: null, k: 1, trail: [], hit: 9 });
+    const pins = STAFF.slice(0, rows.length).map(pin);
+    // Sonradan eklenen personel listeye ve kat planina katilir, ayrilan gizlenir
+    const muster = () => {
+      for (let n = pins.length; n < STAFF.length; n++) {
+        const row = make("button", { type: "button", className: "lv-who" }, face(STAFF[n][0], "face small"), make("span", {}, make("strong", { textContent: STAFF[n][0] }), make("small")));
+        row.dataset.person = n;
+        row.addEventListener("click", () => choose(n));
+        rows[0].closest("ul").append(make("li", {}, row));
+        rows.push(row); pins.push(pin(STAFF[n], n)); picked = n;
+      }
+      rows.forEach((row, n) => (row.parentElement.hidden = !!crew()[n].gone));
+      if (crew()[picked].gone) picked = crew().findIndex((p) => !p.gone);
     };
-    const pins = STAFF.map(([name], n) => ({ n, tag: name.split(" ").map((p) => p[0]).join(""), name, show: 0, at: null, pos: null, from: null, to: null, k: 1, trail: [], hit: 9 }));
     const seat = (at, k) => { const [x, z] = SPOTS[at.r], [dx, dz] = SEATS[k % SEATS.length]; return at.f === 0 && at.r < 2 ? [x + dx, 0, -1.95] : [x + dx, at.f * STOREY, z + dz]; };
 
     const draw = () => {
@@ -182,13 +211,14 @@ export function people({ i, w, lang, state, ops, visits, moving, log, refresh, p
       return busy;
     };
     const paint = () => {
+      muster();
       const groups = {}, spots = STAFF.map((_, n) => where(n));
       spots.forEach((at, n) => at && (groups[`${at.f}-${at.r}`] ??= []).push(n));
       pins.forEach((p, n) => {
         const at = spots[n];
         p.gone = !at;
         rows[n].classList.toggle("is-away", !at); rows[n].classList.toggle("is-busy", !!at && at.why !== "home"); rows[n].setAttribute("aria-pressed", String(n === picked));
-        put(rows[n].querySelector("small"), at ? `${roomName(at.f, at.r)}, ${w.tasks[at.why]}` : w.away);
+        put(rows[n].querySelector("small"), at ? `${roomName(at.f, at.r)}, ${w.tasks[at.why]}` : absent(n));
         if (!at) return;
         const to = seat(at, groups[`${at.f}-${at.r}`].indexOf(n));
         p.at = at;
@@ -205,10 +235,10 @@ export function people({ i, w, lang, state, ops, visits, moving, log, refresh, p
       });
       const at = spots[picked], p = crew()[picked], [, role, , shift] = STAFF[picked], [a, b] = shift.split("–").map(mins);
       put(box.querySelector("[data-name]"), `${p.name}, ${role[i].toLocaleLowerCase(lang)}`);
-      put(box.querySelector("[data-line]"), at ? `${w.at}: ${roomName(at.f, at.r)}, ${w.tasks[at.why]}` : w.away);
+      put(box.querySelector("[data-line]"), at ? `${w.at}: ${roomName(at.f, at.r)}, ${w.tasks[at.why]}` : absent(picked));
       put(box.querySelector("[data-shift]"), shift);
       box.querySelector("[data-span]").style.cssText = `left:${((a - 420) / 780) * 100}%;width:${((b - a) / 780) * 100}%`;
-      go.hidden = p.kind !== "clean" || p.off;
+      go.hidden = p.kind !== "clean" || !at;
       put(go, at?.task ? w.finishTask : go.dataset.send);
       dial(); draw();
     };
@@ -310,7 +340,7 @@ vec3 m=mix(body,vec3(1.),g*.55);m=mix(m,lamp*vec3(1.,.86,.72),min(h*1.5,1.));m=m
   }
 
   function patients(box) {
-    const picks = all("[data-pick]", box), cards = all("[data-patient]").filter((c) => c.querySelector("details")), big = box.querySelector(".lv-screen canvas"), holo = hologram(box.querySelector(".lv-holo"));
+    const picks = all("[data-pick]", box), cards = all("[data-patient]:not([data-fresh])"), big = box.querySelector(".lv-screen canvas"), holo = hologram(box.querySelector(".lv-holo"));
     const tag = (n) => box.querySelector(`[data-tag="${n}"] strong`), bpmEl = box.querySelector("[data-bpm]"), bpEl = box.querySelector("[data-bp]");
     const colour = { line: tone("--ok"), grid: tone("--line"), bg: tone("--bg-deep") };
     const strip = make("div", { className: "lv-strip" }, make("canvas", { height: 72 }), make("p", { className: "hint", textContent: box.querySelector(".muted").textContent }));
@@ -364,6 +394,8 @@ vec3 m=mix(body,vec3(1.),g*.55);m=mix(m,lamp*vec3(1.,.86,.72),min(h*1.5,1.));m=m
     // Olcumler eski degerden yenisine akar
     const read = () => { const [p, s, d] = shown.map(Math.round); put(bpmEl, p); put(bpEl, `${s}/${d}`); put(tag(1), `${p} ${bpmEl.dataset.unit}`); put(tag(2), `${s}/${d}`); };
     const paint = () => {
+      if ("gone" in cards[picked].dataset) { const n = cards.findIndex((c) => !("gone" in c.dataset)); if (n >= 0) { picked = n; holo.show(n); } } // kaydi silinen hasta monitorden cikar
+      picks.forEach((b, n) => (b.hidden = "gone" in cards[n].dataset));
       const [name, age, , complaint, before, , , pulse, bp] = PATIENTS[picked], [sys, dia] = bp.split("/").map(Number);
       picks.forEach((b, n) => b.setAttribute("aria-pressed", String(n === picked)));
       cards.forEach((c, n) => c.classList.toggle("is-picked", n === picked));

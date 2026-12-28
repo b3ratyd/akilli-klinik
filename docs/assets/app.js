@@ -31,11 +31,14 @@ all("[data-section]").forEach((a) => a.addEventListener("click", () => setMenu(f
 // Klinigin durumu; 3D sahne yuklenince buradan beslenir
 const state = {
   rooms: ROOMS.map((list) => list.map(([on, level, temp, hum, co2]) => ({ on: !!on, level, temp, target: 22, hum, co2, vent: 0, blinds: 70, purifier: false, music: false, lock: false, clean: false, dirty: false, off: new Set() }))),
-  mode: "light", close: false, room: 0, floor: -1, door: false, paused: false, busy: [], waiting: 4,
+  mode: "light", close: false, room: 0, floor: -1, door: true, paused: false, clock: 540, waiting: 4,
+  busy: one("[data-panel]") ? [] : [[0, 1], [1, 0]], // ana sayfadaki binada iki muayene suruyor
 };
 const ops = createOps({ lang, state });
-// Oda dolu mu: muayene surer, bekleme alaninda hasta ya da acik kapida danisma gorevlisi vardir
-const used = (f, r) => state.busy.some(([a, b]) => a === f && b === r) || (f === 0 && r === 2 && state.waiting > 0) || (f === 0 && r === 0 && state.door);
+// Oda dolu mu: muayene surer ya da acik klinikte bekleyen hasta veya personel vardir
+const examIn = (f, r) => state.busy.some(([a, b]) => a === f && b === r);
+const crowded = (f, r) => examIn(f, r) || (f === 0 && r === 2 && state.door && state.waiting > 0);
+const used = (f, r) => crowded(f, r) || (state.door && ops.inside(f, r));
 const ledger = { doctors: DOCTORS.reduce((s, d) => s + d[4], 0) }; // doktor maaslari toplami
 // Panel varsa asagida daha genis bir guncelleme ve kapi kontrolu baglanir
 let refreshAll = null, lockDoor = null;
@@ -47,7 +50,7 @@ const sync = () => {
 };
 const syncPeople = () => {
   if (!clinic) return;
-  clinic.setPeople(DOCTORS.map((d) => [d[2], d[3]]).filter((a, n, list) => list.findIndex((b) => String(b) === String(a)) === n), state.busy, state.waiting);
+  clinic.setPeople(state.busy, state.busy, state.door ? state.waiting : 0); // doktor, muayenesi suren odada gorunur
   clinic.setDoor(state.door);
 };
 
@@ -114,6 +117,9 @@ function paintCosts() {
     box.querySelector(`[data-part="${id}"]`).style.flexGrow = value / total;
     row.querySelector("strong").textContent = money(value) + " · " + (value / total).toLocaleString(lang, { style: "percent", maximumFractionDigits: 1 });
   }
+  const month = one(".months li:last-child"); // icinde bulunulan ay da guncellenir
+  month.querySelector(".cols").style.setProperty("--b", (total / 2400000).toFixed(2));
+  month.querySelector(".sr").textContent = `${one(".k-in").textContent} ${money(INCOME)}, ${one(".k-out").textContent} ${money(total)}`;
   one("#money-total").textContent = money(total);
   one("#money-net").textContent = money(INCOME - total);
 }
@@ -207,7 +213,7 @@ if (panel) {
   const wakeLive = (id) => {
     openView = id;
     if (live) return live.open(id);
-    if (document.querySelector(`#${id} [data-lv]`)) wantLive ??= import("./panel-live.js").then((m) => { live = m.initLive({ lang, state, ops, visits, ledger, money, num, moving, log, panel, refresh: update }); live.open(openView); });
+    if (document.querySelector(`#${id} [data-lv]`)) wantLive ??= import("./panel-live.js").then((m) => { live = m.initLive({ lang, state, ops, visits, ledger, money, num, moving, log, panel, refresh: update, used, newDay: () => newDay() }); live.open(openView); });
   };
 
   // Sekmeler: tiklama, ok tuslari ve adres cubugundaki #bolum
@@ -283,6 +289,7 @@ if (panel) {
     ops.paint();
     charts.paint();
     paintRooms();
+    paintVisits();
     sync();
     live?.paint();
   };
@@ -369,8 +376,9 @@ if (panel) {
       room.temp += (room.target - room.temp) * 0.12;
       room.hum += Math.sin(Date.now() / 9000 + f * 3 + r) * 0.2;
       if (room.vent > 0) { room.co2 += (450 - room.co2) * 0.28; room.vent--; }
-      else room.co2 = Math.min(Math.max(room.co2 + (used(f, r) ? (r === 0 && f === 0 ? 1 : 9) : -4) - (room.purifier ? 14 : 0), 450), 1350);
+      else room.co2 = Math.min(Math.max(room.co2 + (crowded(f, r) ? 9 : used(f, r) ? 1 : -4) - (room.purifier ? 14 : 0), 450), 1350);
     }));
+    ops.tick(2.5);
     center.tick();
     update();
   }, 2500);
@@ -384,7 +392,7 @@ if (panel) {
   all("[data-scene]").forEach((button) => button.addEventListener("click", () => {
     const scene = scenes[button.dataset.scene];
     log(button.textContent);
-    state.rooms.forEach((list, f) => list.forEach((room, r) => { room.on = scene.lit(f, r); room.target = scene.temp; }));
+    state.rooms.forEach((list, f) => list.forEach((room, r) => { const exam = examIn(f, r); room.on = exam || scene.lit(f, r); if (!exam) room.target = scene.temp; }));
     setDoor(scene.open);
     all("[data-scene]").forEach((b) => b.classList.toggle("active", b === button));
     update();
@@ -396,25 +404,42 @@ if (panel) {
   const visits = all("[data-visit]");
   const startText = visits[0].querySelector("button").textContent;
   const waitText = visits[0].querySelector(".badge").textContent;
+  // Randevu neden baslatilamaz: izin, dolu oda, baslamamis vardiya, temizlik
+  const say = li ? { leave: "Doctor on leave", full: "Room occupied", other: "Patient in another exam", starts: (t) => `Doctor starts ${t}`, cleaning: "Room being cleaned", dirty: "Clean the room first", nobody: "No cleaner on duty", ended: "Shift ended", day: "A new day has started" } : { leave: "Doktor izinli", full: "Oda dolu", other: "Hasta başka muayenede", starts: (t) => `Doktor ${t} vardiyasında`, cleaning: "Oda temizleniyor", dirty: "Önce odayı temizlet", nobody: "Görevde temizlikçi yok", ended: "Vardiyası bitti", day: "Yeni gün başladı" };
+  const minutes = (s) => s.split(":").reduce((h, m) => h * 60 + Number(m), 0), timeOf = (v) => v.querySelector(".time").textContent, whoOf = (v) => v.querySelector("h3").textContent, roomOf = (v) => { const [f, r] = v.dataset.at.split("-").map(Number); return state.rooms[f][r]; };
+  const why = (v) => {
+    const active = visits.filter((x) => x.dataset.status === "busy"), start = DOCTORS[v.dataset.doc][5].slice(0, 5), room = roomOf(v);
+    if (one(`[data-doctor="${v.dataset.doc}"][data-leave]`)) return say.leave;
+    if (active.some((x) => x.dataset.at === v.dataset.at)) return say.full;
+    if (active.some((x) => whoOf(x) === whoOf(v))) return say.other;
+    if (state.clock < minutes(start) && visits.some((x) => x.dataset.status === "waiting" && timeOf(x) < timeOf(v))) return say.starts(start);
+    return room.clean ? (ops.view().tasks.some((t) => state.rooms[t.f][t.r] === room && t.who) ? say.cleaning : say.nobody) : room.dirty ? say.dirty : "";
+  };
+  const paintVisits = () => {
+    visits.filter((v) => v.dataset.status === "waiting").forEach((v) => {
+      const reason = why(v), b = v.querySelector("button");
+      if (v.dataset.why !== reason) { v.dataset.why = reason; b.textContent = reason || startText; }
+      b.disabled = !!reason && reason !== say.dirty;
+    });
+    all("[data-doctor]").forEach((d) => {
+      const on = visits.some((v) => v.dataset.status === "busy" && v.dataset.doc === d.dataset.doctor), [a, b] = DOCTORS[d.dataset.doctor][5].split("–"), off = !on && !d.hasAttribute("data-leave") && (state.clock < minutes(a) || state.clock >= minutes(b));
+      const text = on ? panel.dataset.busy : d.hasAttribute("data-leave") ? d.dataset.leaveText : off ? (state.clock < minutes(a) ? (li ? `Shift from ${a}` : `Vardiya ${a}`) : say.ended) : panel.dataset.free;
+      if (d.textContent !== text) d.textContent = text;
+      d.classList.toggle("is-busy", on); d.classList.toggle("is-off", off);
+    });
+  };
   const refresh = () => {
     const active = visits.filter((v) => v.dataset.status === "busy");
     state.busy = active.map((v) => v.dataset.at.split("-").map(Number));
     state.waiting = visits.filter((v) => v.dataset.status === "waiting").length;
     set("stat-wait", state.waiting);
     set("stat-exam", active.length);
-    all("[data-doctor]").forEach((d) => {
-      const on = active.some((v) => v.dataset.doc === d.dataset.doctor);
-      d.textContent = on ? panel.dataset.busy : d.hasAttribute("data-leave") ? d.dataset.leaveText : panel.dataset.free;
-      d.classList.toggle("is-busy", on);
-    });
-    // Dolu odada ikinci muayene baslatilamaz
-    visits.filter((v) => v.dataset.status === "waiting").forEach((v) => {
-      v.querySelector("button").disabled = active.some((a) => a.dataset.at === v.dataset.at) || !!one(`[data-doctor="${v.dataset.doc}"][data-leave]`);
-    });
+    paintVisits();
     live?.paint();
   };
   const move = (visit, status) => {
     visit.dataset.status = status;
+    visit.dataset.why = "";
     const badge = visit.querySelector(".badge");
     const button = visit.querySelector("button");
     badge.textContent = { waiting: waitText, busy: panel.dataset.busy, done: panel.dataset.done }[status];
@@ -440,11 +465,13 @@ if (panel) {
     syncPeople();
   };
   const bindVisit = (v) => v.querySelector("button").addEventListener("click", () => {
+    // Oda once temizlenir, sonra yeni hasta alinir
+    if (v.dataset.status === "waiting" && roomOf(v).dirty) { const [f, r] = v.dataset.at.split("-").map(Number), who = ops.clean(f, r); log(FLOORS[f].rooms[r][li] + ": " + (who ? `${say.cleaning} (${who})` : say.nobody)); return update(); }
     move(v, v.dataset.status === "waiting" ? "busy" : "done");
     load3d();
   });
   visits.forEach(bindVisit);
-  initManage({ lang, money, log, visits, bindVisit, refresh, update, ledger });
+  initManage({ lang, money, log, visits, bindVisit, refresh, update, ledger, ops, state, syncPeople });
   ops.bind({ log, money, update });
 
   // "Gunu canlandir": acilis, muayeneler (kat kat), kapanis
@@ -455,18 +482,29 @@ if (panel) {
     timers = [];
     play.textContent = play.dataset.start;
   };
+  // Temsili gun 18:30'da biter: randevular yeni gun icin sifirlanir, ayrilanlarin kayitlari listeden cikar
+  const newDay = () => {
+    if (timers.length) return;
+    visits.filter((v) => "past" in v.dataset).forEach((v) => { visits.splice(visits.indexOf(v), 1); v.remove(); });
+    state.rooms.forEach((l, f) => l.forEach((_, r) => ops.tidy(f, r)));
+    set("stat-total", visits.length);
+    visits.forEach((v) => move(v, "waiting"));
+    log(say.day);
+  };
   play.addEventListener("click", () => {
     if (timers.length) return stop();
     if (![0, 2, 3, 5].some((n) => tabs[n].getAttribute("aria-selected") === "true")) show(clinicTab); // canli sahnesi olan bolumler yerinde oynar
-    visits.forEach((v) => move(v, "waiting"));
+    const list = visits.filter((v) => !("past" in v.dataset) && !one(`[data-doctor="${v.dataset.doc}"][data-leave]`)); // ayrilan ve izinli doktorlarin muayeneleri baslamaz
+    state.rooms.forEach((l, f) => l.forEach((_, r) => ops.tidy(f, r)));
+    list.forEach((v) => move(v, "waiting"));
     const [open, noon, close] = all("[data-scene]");
     const steps = [() => { selectFloor(-1); open.click(); }];
-    const day = [...visits], last = day.pop();
+    const day = [...list], last = day.pop();
     day.forEach((v) => steps.push(
-      () => { selectFloor(Number(v.dataset.at[0])); move(v, "busy"); },
+      () => { const [f, r] = v.dataset.at.split("-").map(Number); selectFloor(f); ops.tidy(f, r); move(v, "busy"); },
       () => move(v, "done")));
     steps.push(() => noon.click());
-    if (last) steps.push(() => move(last, "busy"), () => move(last, "done"));
+    if (last) steps.push(() => { ops.tidy(...last.dataset.at.split("-").map(Number)); move(last, "busy"); }, () => move(last, "done"));
     steps.push(() => { selectFloor(-1); close.click(); }, stop);
     play.textContent = play.dataset.stop;
     load3d();
@@ -488,7 +526,7 @@ if (panel) {
   // Hasta arama
   document.getElementById("search").addEventListener("input", (e) => {
     const q = e.target.value.trim().toLocaleLowerCase("tr");
-    const rows = all("[data-patient]");
+    const rows = all("[data-patient]:not([data-gone])");
     rows.forEach((r) => (r.hidden = !r.querySelector("h3").textContent.toLocaleLowerCase("tr").includes(q)));
     document.getElementById("none").hidden = rows.some((r) => !r.hidden);
   });
