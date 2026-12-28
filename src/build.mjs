@@ -75,8 +75,8 @@ const pages = {
       `<div class="field"><label for="${id}">${label}</label>${control}<p class="error" id="${id}-error"></p></div>`;
     const attrs = (id) => `id="${id}" name="${id}" required data-error="${t.errors[id]}" aria-describedby="${id}-error"`;
     const pills = (name, legend, list) => `<fieldset class="pills"><legend>${legend}</legend><div>${list.map((v, n) => `<label><input type="radio" name="${name}" value="${v}"${n ? "" : " checked"}><span>${v}</span></label>`).join("")}</div></fieldset>`;
-    // Sayilan alanlar; her biri cizime bir sey ekler
-    const words = { to: FORM_TO,  fields: ["topic", "rooms", "name", "email", "time", "message", "consent"], draw: t.draw, send: t.send, sending: t.sending, missing: t.missing, failed: t.failed, success: FORM_TO ? t.delivered : t.success, subject: t.subject, inactive: t.inactive };
+    // Sayilan alanlar: ziyaretcinin dolduracaklari (konu, oda ve saat secili gelir)
+    const words = { to: FORM_TO,  fields: ["name", "email", "message", "consent"], draw: t.draw, send: t.send, sending: t.sending, missing: t.missing, failed: t.failed, success: FORM_TO ? t.delivered : t.success, subject: t.subject, inactive: t.inactive };
     const label = t.draw.label.replace("{n}", 8).replace("{sign}", t.draw.sign);
     const to = { demo: root + path(lang, "demo"), tech: root + path(lang, "tech"), code: "https://github.com/b3ratyd/akilli-klinik" };
     return `<section class="contact"><div class="wrap">
@@ -84,7 +84,7 @@ const pages = {
 <div class="clinic" data-time="0"><div class="cd-frame-box">${[0, 1, 2].map((n) => `<div class="cd-sky cd-sky-${n}" aria-hidden="true"></div>`).join("")}
 ${clinicSvg({ rooms: 8, sign: t.draw.sign, label, dir: root + "assets/bina/" })}</div>
 <p class="cd-note" aria-hidden="true">${t.draw.start}</p></div></div>
-<form class="form" data-contact='${JSON.stringify(words).replace(/'/g, "&#39;")}' novalidate aria-labelledby="form-title"><div class="form-head"><h2 id="form-title">${t.formTitle}</h2><p><strong id="done">3/7</strong> ${t.ready}</p><div class="lamps" aria-hidden="true">${"<i></i>".repeat(7)}</div><p class="muted">${t.required}</p></div>
+<form class="form" data-contact='${JSON.stringify(words).replace(/'/g, "&#39;")}' novalidate aria-labelledby="form-title"><div class="form-head"><h2 id="form-title">${t.formTitle}</h2><p><strong id="done">0/4</strong> ${t.ready}</p><div class="lamps" aria-hidden="true">${"<i></i>".repeat(4)}</div><p class="muted">${t.required}</p></div>
 ${pills("topic", t.topic, t.topics)}
 <div class="counter"><label for="rooms-count">${t.count}</label><output id="rooms-out" for="rooms-count">8</output><input id="rooms-count" name="rooms" type="range" min="1" max="24" value="8"><div class="windows" aria-hidden="true">${"<i></i>".repeat(24)}</div></div>
 <div class="pair">${field("name", t.name, `<input ${attrs("name")} autocomplete="name">`)}

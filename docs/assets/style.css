@@ -280,7 +280,7 @@ summary::after { content: "+"; font-size: 1.5rem; font-weight: 300; color: var(-
 .form-head { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: var(--s1) var(--s2); font: var(--small); }
 .form-head strong { font: var(--h3); color: var(--lamp); font-variant-numeric: tabular-nums; }
 .form-head .muted { grid-column: 1 / -1; }
-.lamps { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.lamps { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; }
 .lamps i { height: 8px; border-radius: 2px; background: var(--well-hover); transition: background .3s, box-shadow .3s; }
 .lamps .lit { background: var(--lamp); box-shadow: var(--shadow-lamp); }
 [aria-disabled="true"] { opacity: .6; cursor: progress; }

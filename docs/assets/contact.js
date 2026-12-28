@@ -24,9 +24,8 @@ function tell(text) {
 // Sayac, lambalar, cizim ve altindaki satir
 let before = null;
 function paint(event) {
-  const done = T.fields.map((name) => { const el = form.elements[name]; return el instanceof RadioNodeList ? el.value !== "" : good(el); });
-  done.forEach((d, n) => bars[n].classList.toggle("lit", d));
-  const total = done.filter(Boolean).length;
+  const done = T.fields.map((name) => good(form.elements[name])), total = done.filter(Boolean).length;
+  bars.forEach((bar, n) => bar.classList.toggle("lit", n < total));
   document.getElementById("done").textContent = `${total}/${done.length}`;
   const f = form.elements, rooms = Number(count.value), sign = signText(f.name.value, T.draw.sign, T.draw.suffix);
   const now = { rooms, sign, topic: choice("topic"), time: choice("time"), email: good(f.email), message: f.message.value.trim() !== "", consent: f.consent.checked, label: T.draw.label.replace("{n}", rooms).replace("{sign}", () => sign) };
@@ -34,6 +33,7 @@ function paint(event) {
   if (event && before) {
     const key = ["rooms", "topic", "time", "sign", "email", "message", "consent"].find((k) => now[k] !== before[k]);
     if (total === done.length && before.total < total) tell(T.draw.all);
+    else if (before.total === done.length && total < done.length) tell(T.draw.start);
     else if (key === "topic" || key === "time") tell(T.draw[key][now[key]]);
     else if (key === "rooms") tell(T.draw.rooms.replace("{n}", rooms));
     else if (key === "sign") { if (sign !== T.draw.sign) tell(T.draw.name); }
