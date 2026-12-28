@@ -37,26 +37,17 @@
 .lv-agenda .time { font: var(--label); color: var(--lamp); }
 .lv-agenda [data-status="busy"] small { color: var(--lamp); } .lv-agenda [data-status="done"] small { color: var(--ok); }
 
-/* Doktor halkasi */
-.lv-ring { position: relative; display: grid; place-items: center; height: 340px; overflow: hidden; border-radius: var(--r2); background: radial-gradient(46% 20% at 50% 88%, var(--lamp-soft), transparent), var(--bg-deep); touch-action: pan-y; cursor: grab; user-select: none; }
+/* Doktor kartlari */
+.lv-ring { position: relative; height: 340px; overflow: hidden; border-radius: var(--r2); border: 1px solid var(--line); background: var(--bg-deep); touch-action: pan-y; cursor: grab; user-select: none; }
 .lv-ring:active { cursor: grabbing; }
-.lv-ring::before { content: ""; position: absolute; left: 14%; right: 14%; bottom: 5%; height: 22%; border: 1px solid var(--line); border-radius: 50%; }
-.lv-orb { --orb: 272px; position: absolute; top: calc(50% - var(--orb) / 2 + 12px); left: calc(50% - var(--orb) / 2); width: var(--orb); height: var(--orb); will-change: transform, opacity; }
-.lv-orb > * { position: absolute; pointer-events: none; }
-.lv-orb::before { content: ""; position: absolute; inset: 3%; border-radius: 50%; background: var(--surface); }
-.lv-orb svg { inset: 0; width: 100%; height: 100%; }
-.lv-orb path { fill: none; stroke-width: 15; stroke: var(--well-hover); }
-.lv-orb .shift { stroke: var(--lamp-soft); }
-.lv-orb .visit { stroke: var(--data-2); }
-.lv-orb .visit[data-status="busy"] { stroke: var(--lamp); stroke-opacity: .42; } .lv-orb .visit[data-status="done"] { stroke: var(--ok); }
-.lv-orb .visit.run { stroke: var(--lamp); stroke-opacity: 1; opacity: 0; }
-.lv-orb text { fill: var(--muted); font: 600 15px var(--font); text-anchor: middle; }
-.lv-face { inset: 21%; width: 58%; height: 58%; border-radius: 50%; object-fit: cover; }
-.lv-orb::after { content: ""; position: absolute; inset: 19.5%; border-radius: 50%; border: 2px solid var(--line-strong); transition: border-color .4s; }
-.lv-orb.is-live::after { border-color: var(--lamp); }
+.lv-orb { --orb: 218px; position: absolute; top: 50%; left: 50%; width: var(--orb); margin: calc(var(--orb) * -.5 - 40px) 0 0 calc(var(--orb) * -.5); overflow: hidden; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); will-change: transform, opacity; }
+.lv-orb > * { pointer-events: none; }
+.lv-face { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.lv-orb > div { display: grid; align-content: center; gap: 2px; height: 80px; padding-inline: 20px; }
+.lv-orb strong { font: var(--h3); white-space: nowrap; }
+.lv-orb.is-live { border-color: var(--lamp); }
 .lv-orb.is-away .lv-face { opacity: .35; }
-.lv-hand { inset: 0; }
-.lv-hand::before { content: ""; position: absolute; left: calc(50% - 7px); top: calc(6% - 7px); width: 14px; height: 14px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 5px var(--lamp-soft), var(--shadow-lamp); }
+.lv-run { position: absolute; inset: auto 0 0; height: 4px; background: var(--lamp); transform: scaleX(0); transform-origin: left; }
 
 /* Personel: bina kesiti */
 .lv-twin { position: relative; aspect-ratio: 1040 / 840; overflow: hidden; border-radius: var(--r2); background: var(--bg-deep); cursor: pointer; }
@@ -263,7 +254,7 @@
 }
 @media (min-width: 768px) {
   .lv-ring { height: 460px; }
-  .lv-orb { --orb: 370px; }
+  .lv-orb { --orb: 320px; }
   .lv-holo { height: 520px; }
 }
 @media (max-width: 767px) { .lv-crew { grid-template-columns: minmax(0, 1fr); } }
@@ -283,5 +274,5 @@
 }
 @media (min-width: 1280px) {
   .lv-pick { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .lv-orb { --orb: 430px; }
+  .lv-orb { --orb: 350px; }
 }

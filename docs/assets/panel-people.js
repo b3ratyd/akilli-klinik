@@ -1,18 +1,18 @@
-// Panelin insan bolumleri: donen doktor halkasi, bina kesitinde personel, nokta bulutundan hasta figuru.
+// Panelin insan bolumleri: yana kayan doktor kartlari, bina kesitinde personel, nokta bulutundan hasta figuru.
 // panel-live.js kurar ve calistirir; hareket kisitliysa ya da duraklatildiysa sahneler son halinde durur.
 import { FLOORS, DOCTORS, PATIENTS, STAFF } from "./data.js";
 
 export function people({ i, w, lang, state, ops, visits, moving, log, refresh, panel, time, tools }) {
-  const { all, put, make, svg, clamp, mins, hm, nameOf, timeOf, press, locked, spent, onLeave, roomName, OPEN, SHUT, EXAM } = tools;
+  const { all, put, make, clamp, mins, hm, nameOf, timeOf, press, locked, spent, onLeave, roomName, EXAM } = tools;
   const css = getComputedStyle(panel), tone = (n) => css.getPropertyValue(n).trim();
   const still = () => !moving || state.paused;
   const ease = (k) => k * k * (3 - 2 * k);
   const ratio = (max) => Math.min(devicePixelRatio || 1, max);
 
-  /* ---------- Doktorlar: donen halka, her portrenin cevresinde gunun kadrani ---------- */
+  /* ---------- Doktorlar: yana kayan portre kartlari; suren muayene kartin altinda cizgiyle dolar ---------- */
   function doctors(box) {
-    const ring = box.querySelector(".lv-ring"), orbs = all("[data-orb]", ring), hands = all(".lv-hand", ring), rows = all("[data-lane]", box), agenda = box.querySelector(".lv-agenda");
-    const cards = all("[data-doctor]").map((b) => b.closest("li")), clockEl = box.querySelector("[data-clock]"), go = box.querySelector("[data-go]"), arcs = new Map();
+    const ring = box.querySelector(".lv-ring"), orbs = all("[data-orb]", ring), runs = all(".lv-run", ring), rows = all("[data-lane]", box), agenda = box.querySelector(".lv-agenda");
+    const cards = all("[data-doctor]").map((b) => b.closest("li")), clockEl = box.querySelector("[data-clock]"), go = box.querySelector("[data-go]");
     const count = orbs.length;
     let picked = 0, turn = moving ? -1.6 : 0, goal = 0, speed = 0, W = 0, drawn = null, hold = null, listed = "";
     const mine = (n) => visits.filter((v) => Number(v.dataset.doc) === n);
@@ -28,9 +28,9 @@ export function people({ i, w, lang, state, ops, visits, moving, log, refresh, p
     const near = (n) => { let d = (n - goal) % count; if (d > count / 2) d -= count; if (d < -count / 2) d += count; return goal + d; }; // en kisa yon
     const pick = (n) => { picked = n; goal = near(n); paint(); };
 
-    // Halkadaki yer: one gelen buyur ve parlar, digerleri iki yanda uzaklastikca yukselip kuculur.
+    // Siradaki yer: secilen kart onde ve tam boy, digerleri iki yanda kuculup soluklasir.
     // Her satir ondekinden 0, 1, 2, 3, 4 adim uzaktaki deger; aradaki degerler egriyle bulunur
-    const PATH = [0, 0.88, 1.27, 1.16, 0], SIZE = [1, 0.55, 0.33, 0.22, 0.16], GLOW = [1, 0.74, 0.44, 0.14, 0];
+    const PATH = [0, 1, 1.55, 1.5, 0], SIZE = [1, 0.7, 0.48, 0.34, 0.24], GLOW = [1, 0.6, 0.22, 0, 0];
     const along = (list, d, odd) => { const n = Math.min(Math.floor(d), 3), k = d - n, at = (m) => (m < 0 ? (odd ? -list[1] : list[1]) : list[Math.min(m, 4)]), [a, b, c, e] = [at(n - 1), at(n), at(n + 1), at(n + 2)]; return b + 0.5 * k * (c - a + k * (2 * a - 5 * b + 4 * c - e + k * (3 * (b - c) + e - a))); };
     const place = () => {
       if (!W || drawn === turn) return;
@@ -40,7 +40,7 @@ export function people({ i, w, lang, state, ops, visits, moving, log, refresh, p
         let d = (((n - turn) % count) + count) % count;
         if (d > count / 2) d -= count;
         const far = Math.min(Math.abs(d), 4), size = along(SIZE, far);
-        orb.style.transform = `translate(${(Math.sign(d) * along(PATH, far, true) * reach).toFixed(1)}px, ${((size - 1) * W * 0.085).toFixed(1)}px) scale(${size.toFixed(4)})`;
+        orb.style.transform = `translate(${(Math.sign(d) * along(PATH, far, true) * reach).toFixed(1)}px, 0) scale(${size.toFixed(4)})`;
         orb.style.opacity = clamp(along(GLOW, far)).toFixed(3);
         orb.style.zIndex = Math.round((4 - far) * 10);
       });
@@ -68,21 +68,8 @@ export function people({ i, w, lang, state, ops, visits, moving, log, refresh, p
     rows.forEach((row, n) => row.addEventListener("click", () => pick(n)));
     go.addEventListener("click", () => { const v = target(picked); if (v) press(v); });
 
-    const arc = (orb, cls) => { const p = svg("path", { class: cls, d: orb.querySelector(".track").getAttribute("d"), pathLength: SHUT - OPEN }); orb.querySelector(".visits").append(p); return p; };
     const paint = () => {
-      for (const [v, a] of arcs) if (!visits.includes(v)) { a.base.remove(); a.run.remove(); arcs.delete(v); }
-      visits.forEach((v) => {
-        let a = arcs.get(v);
-        if (!a) {
-          const orb = orbs[v.dataset.doc], from = clamp(mins(timeOf(v)), OPEN, SHUT - EXAM) - OPEN;
-          a = { base: arc(orb, "visit"), run: arc(orb, "visit run") };
-          for (const p of [a.base, a.run]) p.style.strokeDashoffset = -from;
-          a.base.style.strokeDasharray = `${EXAM - 3} 2000`;
-          arcs.set(v, a);
-        }
-        a.base.dataset.status = a.run.dataset.status = v.dataset.status;
-      });
-      orbs.forEach((orb, n) => { orb.classList.toggle("is-live", target(n)?.dataset.status === "busy"); orb.classList.toggle("is-away", onLeave(n)); });
+      orbs.forEach((orb, n) => { orb.classList.toggle("is-live", target(n)?.dataset.status === "busy"); orb.classList.toggle("is-away", onLeave(n)); orb.classList.toggle("is-front", n === picked); });
       rows.forEach((row, n) => { row.classList.toggle("is-picked", n === picked); row.classList.toggle("is-live", target(n)?.dataset.status === "busy"); row.querySelector("button").setAttribute("aria-pressed", String(n === picked)); cards[n].classList.toggle("is-picked", n === picked); });
       const list = mine(picked), key = picked + list.map((v) => nameOf(v) + timeOf(v) + v.dataset.status).join();
       if (key !== listed) {
@@ -102,13 +89,8 @@ export function people({ i, w, lang, state, ops, visits, moving, log, refresh, p
         if (Math.abs(goal - turn) < 0.0006 && Math.abs(speed) < 0.004) { turn = goal; speed = 0; }
       }
       place();
-      const angle = -135 + ((time.clock - OPEN) / (SHUT - OPEN)) * 270;
-      hands.forEach((h) => (h.style.transform = `rotate(${angle.toFixed(2)}deg)`));
       put(clockEl, hm(time.clock));
-      for (const [v, a] of arcs) {
-        const k = v.dataset.status === "busy" ? Math.max(Math.min(time.spent(v), EXAM - 3), 1).toFixed(1) : 0;
-        if (a.k !== k) { a.k = k; a.run.style.strokeDasharray = `${k} 2000`; a.run.style.opacity = k ? 1 : 0; }
-      }
+      runs.forEach((run, n) => { const v = target(n), k = v?.dataset.status === "busy" ? clamp(time.spent(v) / EXAM).toFixed(3) : "0"; if (run.k !== k) { run.k = k; run.style.transform = `scaleX(${k})`; } });
       rows.forEach((row, n) => put(row.querySelector("small"), line(n)));
       put(box.querySelector("[data-line]"), line(picked));
     };

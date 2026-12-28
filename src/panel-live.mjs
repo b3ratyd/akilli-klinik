@@ -6,7 +6,7 @@ import { ZONES } from "./command.mjs";
 
 const text = {
   tr: {
-    day: "Bugünün akışı", dayLead: "Halkayı çevirin ya da listeden seçin. Kadran doktorun gününü gösterir.", agenda: "Bugünkü randevular", clock: "Temsili saat",
+    day: "Bugünün akışı", dayLead: "Kartları kaydırın ya da listeden bir doktor seçin.", agenda: "Bugünkü randevular", clock: "Temsili saat",
     plan: "Kim nerede?", planLead: "Bir kişi seçin. Görev verilince işareti binanın içinden o odaya gider.", planAlt: "Kliniğin iki katının gece kesiti; personelin bulunduğu odalar işaretli", pickStaff: "Personel seçin", shift: "Vardiya", hall: "Koridor", send: "Temizliğe gönder",
     monitor: "Hasta monitörü", monitorNote: "Son ziyarette ölçülen değerlerle çizilen temsili bir canlandırmadır.", sore: "Şikâyet", heart: "Kalp", cuff: "Tansiyon", pick: "Hasta seçin", pulse: "Nabız", unit: "atım/dk", pressure: "Tansiyon", typical: "Açık renkli alan: 80–120", openFile: "Hasta dosyasını aç",
     flow: "Hasta akışı", flowLead: "Bekleyen hastaya dokunun, odasına geçsin. Yeniden dokununca muayenesi biter.", stages: ["Bekliyor", "Muayenede", "Tamamlandı"], none: ["Bekleyen hasta yok.", "Henüz biten muayene yok."],
@@ -18,7 +18,7 @@ const text = {
     rules: [["air", "purifier", "Hava sensörü", "Fanlar"], ["empty", "light", "Hareket sensörü", "Oda ışıkları"], ["stock", "supplies", "Raf sayacı", "Sipariş"], ["clean", "exams", "Muayene kaydı", "Temizlik görevi"]],
   },
   en: {
-    day: "Today's flow", dayLead: "Spin the ring or choose from the list. The dial shows the doctor’s day.", agenda: "Today’s appointments", clock: "Simulated time",
+    day: "Today's flow", dayLead: "Swipe the cards or choose a doctor from the list.", agenda: "Today’s appointments", clock: "Simulated time",
     plan: "Who is where?", planLead: "Choose a person. When they get a task, their marker travels through the building to that room.", planAlt: "Night-time cutaway of both clinic floors with staff locations marked", pickStaff: "Choose a staff member", shift: "Shift", hall: "Corridor", send: "Send to clean",
     monitor: "Patient monitor", monitorNote: "An illustration drawn from the values measured at the last visit.", sore: "Complaint", heart: "Heart", cuff: "Pressure", pick: "Choose a patient", pulse: "Pulse", unit: "bpm", pressure: "Blood pressure", typical: "Lighter area: 80–120", openFile: "Open patient file",
     flow: "Patient flow", flowLead: "Tap a waiting patient to send them to their room. Tap again to finish.", stages: ["Waiting", "In exam", "Completed"], none: ["No one is waiting.", "No finished examinations yet."],
@@ -31,9 +31,7 @@ const text = {
   },
 };
 export const DAY = [510, 1110]; // 08:30 - 18:30
-const ARC = "M75.6 324.4A176 176 0 1 1 324.4 324.4"; // 270 derecelik kadran
 const NOTE = { "1-0": [28, 7], "1-1": [71, 7], "1-2": [16, 27], "1-3": [84, 27], "0-0": [28, 60.5], "0-1": [72, 60.5], "0-2": [28, 94], "0-3": [72, 94] }; // oda durum yazisinin yeri
-const mins = (s) => s.split(":").reduce((h, m) => h * 60 + Number(m));
 const initials = (name) => name.split(" ").map((p) => p[0]).join("");
 
 export function live(lang, root, id) {
@@ -42,7 +40,7 @@ export function live(lang, root, id) {
   const clock = `<p class="lv-clock"><span>${t.clock}</span><strong data-clock>08:55</strong></p>`;
 
   const views = {
-    doctors: () => box(t.day, t.dayLead, `<div class="lv-duo"><div class="lv-ring" aria-hidden="true">${DOCTORS.map(([name, , , , , shift], n) => { const [a, b] = shift.split("–").map(mins); return `<div class="lv-orb" data-orb="${n}"><svg viewBox="0 0 400 400"><path class="track" d="${ARC}" pathLength="600"/><path class="shift" d="${ARC}" pathLength="600" style="stroke-dasharray:${b - a} 2000;stroke-dashoffset:${DAY[0] - a}"/><g class="visits"></g>${[9, 12, 15, 18].map((h) => { const g = ((-135 + ((h * 60 - DAY[0]) / 600) * 270) * Math.PI) / 180; return `<text x="${(200 + 141 * Math.sin(g)).toFixed(1)}" y="${(206 - 141 * Math.cos(g)).toFixed(1)}">${String(h).padStart(2, "0")}</text>`; }).join("")}</svg>${portrait(root, "d", n, "", "lv-face")}<i class="lv-hand"></i></div>`; }).join("")}</div>
+    doctors: () => box(t.day, t.dayLead, `<div class="lv-duo"><div class="lv-ring" aria-hidden="true">${DOCTORS.map(([name, field], n) => `<div class="lv-orb" data-orb="${n}">${portrait(root, "d", n, "", "lv-face")}<div><strong>${name}</strong><small>${field[i]}</small></div><i class="lv-run"></i></div>`).join("")}</div>
 <div class="lv-side"><ul class="lv-crew">${DOCTORS.map(([name], n) => `<li data-lane="${n}"><button type="button" class="lv-who" aria-pressed="${n === 0}">${portrait(root, "d", n, "", "face small")}<span><strong>${name}</strong><small></small></span></button></li>`).join("")}</ul>
 <h4>${t.agenda}</h4><ol class="lv-agenda"></ol></div></div>
 <div class="lv-foot"><p aria-live="polite"><strong data-name></strong><span class="muted" data-line></span></p><button class="btn" type="button" data-go></button></div>`, clock),
