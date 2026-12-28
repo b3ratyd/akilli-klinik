@@ -177,7 +177,8 @@ html:not(.scrub) .beat:not(.on) { display: none; }
 /* Ekip ve sevkiyat */
 .tile { position: relative; border-radius: var(--r3); overflow: hidden; }
 .tile > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-.tile--photo { padding: 220px var(--s1) var(--s1); }
+.tile--photo { padding: 220px var(--s1) var(--s1); background: var(--surface); }
+.tile--photo > img { height: 260px; }
 .tile--photo .glass { position: relative; border-radius: 26px; background: var(--glass-strong); }
 .tile--ship { background: var(--surface); padding: var(--s3); display: grid; gap: var(--s2); align-content: space-between; justify-items: start; }
 .tile--ship .route, .lows { width: 100%; }
@@ -265,6 +266,8 @@ summary::after { content: "+"; font-size: 1.5rem; font-weight: 300; color: var(-
 .pulse [data-state="alert"], .pulse [data-state="act"] { background: var(--alert-soft); }
 .pulse [data-state="alert"] .p-now strong, .pulse [data-state="act"] .p-now strong { color: var(--alert); }
 .pulse [data-state="act"] .p-act strong { color: var(--ok); }
+.safe-side { display: grid; align-content: start; gap: var(--s3); }
+.safe-side img { width: 100%; height: auto; aspect-ratio: 6 / 5; object-fit: cover; border-radius: var(--r3); }
 .safe div { padding-block: var(--s3); border-top: 1px solid var(--line); }
 .safe dt { font: var(--h3); }
 .safe dd { color: var(--muted); max-width: 60ch; }
@@ -742,7 +745,7 @@ dialog p { margin-block: var(--s2); font: var(--label); }
   .live-side .card { padding: 0; border: 0; background: none; }
   .tile--photo { padding: 0; display: grid; justify-items: end; }
   .tile--photo .glass { width: 62%; margin: var(--s2); }
-  .tile--photo > img { object-position: 82% 50%; }
+  .tile--photo > img { height: 100%; object-position: 0 50%; }
   .rule { grid-template-columns: 4fr 8fr; align-items: center; padding: var(--s4); }
   .cta { min-height: 760px; }
   .cta::before { background: var(--veil-side); }

@@ -34,7 +34,7 @@ export const techText = {
     tableTitle: "Neyi, ne sıklıkta ölçüyoruz?", tableLead: "Her nokta bir ölçüm. Bir sensörü deneyin, sınır aşılınca binanın ne yaptığını izleyin.", tableNote: "Şerit gerçek zamandan 10 kat hızlı akar. Değerler ve görseller bu ders projesi için temsilidir.",
     past: "Sınır aşılınca", now: "Şu an", tryIt: "Dene", tryLabel: "sensörünü dene", stop: "Akışı durdur", go: "Akışı başlat", pieces: "adet", words: { 2: ["Boş", "Dolu"], 4: ["Kilitli", "Açık"] },
     rows: [["İklim", "Sıcaklık ve nem", "30 saniyede bir", "Klima hedefe döner"], ["Hava", "CO₂", "30 saniyede bir", "Fan açılır"], ["Hareket", "Doluluk", "Anlık", "Işık yanar"], ["Soğuk zincir", "Aşı dolabı ısısı", "10 saniyede bir", "Size ve hemşireye bildirim"], ["Kapı", "Mesai dışı giriş", "Anlık", "Uyarı gelir"], ["Stok", "Ürün adedi", "Her kullanımda", "Sipariş önerisi"]],
-    safeTitle: "Kontrol sizde kalır",
+    safeTitle: "Kontrol sizde kalır", safeAlt: "Klinik odasında masadaki ekranda açık yönetim paneli",
     safe: [["İnternet kesilirse", "Kurallar binadaki merkezde çalışır. Işık, kilit ve havalandırma bağlantı olmadan da görevini yapar."], ["Kim neyi görür?", "Maaş ve finans yalnızca klinik sahibine açıktır. Temizlik görevlisi kendi listesini görür."], ["Kamera yok", "Doluluk hareket sensöründen anlaşılır; muayene odasında görüntü ya da ses kaydı yapılmaz."]],
     bandTitle: "Şimdi sıra sizde.", bandText: "Aynı bina panelde sizi bekliyor. Işığını kapatın, odasına girin, siparişini verin.", demo: "Paneli dene", talk: "Görüşme iste",
   },
@@ -57,7 +57,7 @@ export const techText = {
     tableTitle: "What we measure and how often", tableLead: "Every dot is a reading. Try a sensor and watch what the building does once a limit is passed.", tableNote: "The strip runs 10 times faster than real time. Readings and images are illustrative, prepared for this course project.",
     past: "Past the limit", now: "Now", tryIt: "Try", tryLabel: "sensor: try it", stop: "Pause", go: "Resume", pieces: "items", words: { 2: ["Empty", "In use"], 4: ["Locked", "Open"] },
     rows: [["Climate", "Temperature, humidity", "Every 30 seconds", "AC returns to target"], ["Air", "CO₂", "Every 30 seconds", "Fan starts"], ["Motion", "Occupancy", "Instant", "Light goes on"], ["Cold chain", "Vaccine fridge", "Every 10 seconds", "You and the nurse are notified"], ["Door", "After-hours entry", "Instant", "You get an alert"], ["Stock", "Item count", "On every use", "Order suggestion"]],
-    safeTitle: "You stay in control",
+    safeTitle: "You stay in control", safeAlt: "Dashboard open on a desk screen in a clinic room",
     safe: [["If the internet drops", "Rules run on the hub inside the building. Light, lock and ventilation keep working without a connection."], ["Who sees what?", "Salaries and finance are for the owner only. A cleaner sees their own list."], ["No cameras", "Occupancy comes from motion sensors; nothing is filmed or recorded in an examination room."]],
     bandTitle: "Your turn.", bandText: "The same building is waiting in the dashboard. Turn off its lights, step into a room, place an order.", demo: "Try the dashboard", talk: "Request a call",
   },
@@ -81,6 +81,6 @@ ${ZONES.map(([at, shape, , , x, y]) => `<div data-lit="${at}" data-mid="${x} ${y
 <ul class="pulse">${t.rows.map(([name, what, often, action], n) => { const s = { ...SENSORS[n], name, action, words: t.words[n], unit: SENSORS[n].unit || t.pieces }; const first = s.words ? s.words[0] : s.base.toLocaleString(lang, { minimumFractionDigits: s.digits }) + " " + s.unit; return `<li data-pulse='${JSON.stringify(s)}'><div class="p-name"><h3>${name}</h3><span>${what}</span></div><canvas aria-hidden="true"></canvas><p class="p-now"><span class="sr">${t.now}: </span><strong>${first}</strong><span>${often}</span></p><p class="p-act"><span>${t.past}</span><strong>${action}</strong></p><button class="btn btn--ghost" type="button" aria-label="${name} ${t.tryLabel}">${t.tryIt}</button></li>`; }).join("")}</ul>
 <p class="sr" id="pulse-say" role="status"></p><p class="muted note">${t.tableNote}</p></div></section>
 
-<section class="section clean clean--join" aria-labelledby="safe"><div class="wrap grid grid--12"><h2 id="safe" class="col-5">${t.safeTitle}</h2><dl class="col-7 safe">${t.safe.map(([h, p]) => `<div><dt>${h}</dt><dd>${p}</dd></div>`).join("")}</dl></div></section>
+<section class="section clean clean--join" aria-labelledby="safe"><div class="wrap grid grid--12"><div class="col-5 safe-side"><h2 id="safe">${t.safeTitle}</h2><img src="${root}assets/masa.webp" alt="${t.safeAlt}" width="1200" height="1000" loading="lazy" decoding="async"></div><dl class="col-7 safe">${t.safe.map(([h, p]) => `<div><dt>${h}</dt><dd>${p}</dd></div>`).join("")}</dl></div></section>
 ${band(root, t.bandTitle, t.bandText, button(links.demo, t.demo) + button(links.contact, t.talk, true))}`;
 }

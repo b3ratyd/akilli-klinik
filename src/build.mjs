@@ -97,7 +97,7 @@ ${field("message", t.message, `<textarea ${attrs("message")} rows="4" placeholde
   },
   notFound(lang, root) {
     const t = content[lang].notFound;
-    return `<section class="lost"><img src="${root}assets/rooms/0-0.webp" alt="" width="960" height="640"><div class="wrap"><h1>${t.h1}</h1><p>${t.lead}</p><div class="actions"><button class="btn" type="button" data-lamp aria-pressed="false" data-on="${t.lampOn}" data-off="${t.lampOff}">${t.lampOn}</button>${button(root + path(lang, "home"), t.back, true)}</div>${lang === "tr" ? englishNote(root) : ""}</div></section>`;
+    return `<section class="lost"><img src="${root}assets/rooms/0-0.webp" alt="" width="1440" height="960"><div class="wrap"><h1>${t.h1}</h1><p>${t.lead}</p><div class="actions"><button class="btn" type="button" data-lamp aria-pressed="false" data-on="${t.lampOn}" data-off="${t.lampOff}">${t.lampOn}</button>${button(root + path(lang, "home"), t.back, true)}</div>${lang === "tr" ? englishNote(root) : ""}</div></section>`;
   },
 };
 

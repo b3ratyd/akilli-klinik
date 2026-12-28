@@ -92,7 +92,7 @@ ${split(lang)}</section>
 ${stage(lang, root)}
 <p class="legend" id="legend" data-mode="light"><span>${t.legend[0][0]}</span><i></i><span>${t.legend[0][1]}</span></p></div>
 <section class="roomcard" aria-labelledby="room-name" data-good="${t.airGood}" data-mid="${t.airMid}" data-bad="${t.airBad}" data-empty="${t.empty2}" data-used="${t.inUse}" data-alt="${t.photoAlt}">
-<div class="card c-photo"><button type="button" class="zoom" data-zoom aria-label="${t.zoom}"><img id="room-img" src="${root}assets/rooms/0-0.webp" alt="${FLOORS[0].rooms[0][i]} ${t.photoAlt}" width="960" height="640" loading="lazy"></button>
+<div class="card c-photo"><button type="button" class="zoom" data-zoom aria-label="${t.zoom}"><img id="room-img" src="${root}assets/rooms/0-0.webp" alt="${FLOORS[0].rooms[0][i]} ${t.photoAlt}" width="1440" height="960" loading="lazy"></button>
 <div class="roomhead"><h3 id="room-name">${FLOORS[0].rooms[0][i]}</h3><p class="badge" id="room-use">${t.empty2}</p></div><button class="btn" type="button" data-enter>${t.enter}</button></div>
 <div class="card c-temp"><div class="cardhead"><label for="target">${t.target}</label><p class="muted">${t.now} <strong id="s-temp"></strong></p></div><output class="readout" id="target-out" for="target"></output>
 <div class="ruler"><input id="target" type="range" min="17" max="28" step="0.5" value="22"><i aria-hidden="true"></i><p aria-hidden="true"><span>17°</span><span>20°</span><span>23°</span><span>28°</span></p></div></div>

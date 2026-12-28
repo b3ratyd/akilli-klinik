@@ -33,7 +33,7 @@ export function journey(lang, links) {
     const [, level, temp, , co2] = ROOMS[f][r];
     const facts = [[t.light, i ? level + "%" : "%" + level], [t.temp, temp.toLocaleString(lang, { minimumFractionDigits: 1 }) + " °C"], [t.air, Math.min(co2, 940).toLocaleString(lang) + " ppm"]];
     return `<li class="file" style="--n:${n}"><p class="file-tab"><time>${time}</time><strong>${step}</strong></p>
-<article class="file-body"><img src="${links.root}assets/rooms/${f}-${r}.webp" alt="${FLOORS[f].rooms[r][i]}" width="960" height="640" loading="lazy" decoding="async">
+<article class="file-body"><img src="${links.root}assets/rooms/${f}-${r}.webp" alt="${FLOORS[f].rooms[r][i]}" width="1440" height="960" loading="lazy" decoding="async">
 <div class="file-text"><h3>${h}</h3><p class="muted">${p}</p>
 <div class="does"><h4>${t.does}</h4><ul>${acts.map((a) => `<li>${a}</li>`).join("")}</ul></div>
 <dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
