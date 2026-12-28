@@ -13,6 +13,8 @@ for (const lang of ["tr", "en"]) {
   content[lang].tech = techText[lang];
 }
 
+// Gorusme formu: FormSubmit takma kodu (e-posta adresi acik yazilmaz). Bos ise form yalnizca ornek calisir, hicbir sey iletilmez.
+const FORM_TO = "";
 const SITE = "https://b3ratyd.github.io/akilli-klinik/";
 const out = new URL("../docs/", import.meta.url);
 const files = { home: "index.html", tech: "akilli-sistemler.html", demo: "demo.html", contact: "iletisim.html", notFound: "404.html" };
@@ -74,13 +76,13 @@ const pages = {
     const attrs = (id) => `id="${id}" name="${id}" required data-error="${t.errors[id]}" aria-describedby="${id}-error"`;
     const pills = (name, legend, list) => `<fieldset class="pills"><legend>${legend}</legend><div>${list.map((v, n) => `<label><input type="radio" name="${name}" value="${v}"${n ? "" : " checked"}><span>${v}</span></label>`).join("")}</div></fieldset>`;
     // Sayilan alanlar; her biri cizime bir sey ekler
-    const words = { fields: ["topic", "rooms", "name", "email", "time", "message", "consent"], draw: t.draw, send: t.send, sending: t.sending, missing: t.missing, failed: t.failed, success: t.success };
+    const words = { to: FORM_TO,  fields: ["topic", "rooms", "name", "email", "time", "message", "consent"], draw: t.draw, send: t.send, sending: t.sending, missing: t.missing, failed: t.failed, success: FORM_TO ? t.delivered : t.success, subject: t.subject, inactive: t.inactive };
     const label = t.draw.label.replace("{n}", 8).replace("{sign}", t.draw.sign);
     const to = { demo: root + path(lang, "demo"), tech: root + path(lang, "tech"), code: "https://github.com/b3ratyd/akilli-klinik" };
     return `<section class="contact"><div class="wrap">
 <div class="contact-side"><h1>${t.h1}</h1><p class="muted">${t.lead}</p>
 <div class="clinic" data-time="0"><div class="cd-frame-box">${[0, 1, 2].map((n) => `<div class="cd-sky cd-sky-${n}" aria-hidden="true"></div>`).join("")}
-${clinicSvg({ rooms: 8, sign: t.draw.sign, label })}</div>
+${clinicSvg({ rooms: 8, sign: t.draw.sign, label, dir: root + "assets/bina/" })}</div>
 <p class="cd-note" aria-hidden="true">${t.draw.start}</p></div></div>
 <form class="form" data-contact='${JSON.stringify(words).replace(/'/g, "&#39;")}' novalidate aria-labelledby="form-title"><div class="form-head"><h2 id="form-title">${t.formTitle}</h2><p><strong id="done">3/7</strong> ${t.ready}</p><div class="lamps" aria-hidden="true">${"<i></i>".repeat(7)}</div><p class="muted">${t.required}</p></div>
 ${pills("topic", t.topic, t.topics)}
@@ -90,7 +92,7 @@ ${field("email", t.email, `<input ${attrs("email")} type="email" autocomplete="e
 ${pills("time", t.when, t.times)}
 ${field("message", t.message, `<textarea ${attrs("message")} rows="4" placeholder="${t.hint}"></textarea>`)}
 <div class="field"><label class="check"><input type="checkbox" ${attrs("consent")}><span>${t.consent}</span></label><p class="error" id="consent-error"></p></div>
-<button class="btn" type="submit">${t.send}</button><p id="status" role="status"></p></form>
+${FORM_TO ? `<p class="muted">${t.service}</p>` : ""}<button class="btn" type="submit">${t.send}</button><p id="status" role="status"></p></form>
 </div></section>
 <section class="section more clean sheet" aria-labelledby="more"><div class="wrap"><img src="${root}assets/giris.webp" alt="${t.photoAlt}" width="1400" height="1120" loading="lazy"><div><h2 id="more">${t.moreTitle}</h2><ul>${t.more.map(([k, h, p]) => `<li><a href="${to[k]}"><strong>${h}</strong><span>${p}</span></a></li>`).join("")}</ul></div></div></section>`;
   },

@@ -57,6 +57,18 @@ need.forEach((el) => {
 form.addEventListener("input", (e) => { if (status.textContent) say("", ""); clinic.release(); paint(e); });
 count.addEventListener("input", paintCount);
 
+// Talep FormSubmit ile e-postaya iletilir
+const deliver = async () => {
+  const f = Object.fromEntries(new FormData(form));
+  delete f.consent;
+  const r = await fetch("https://formsubmit.co/ajax/" + T.to, {
+    method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, signal: AbortSignal.timeout(15000),
+    body: JSON.stringify({ ...f, _replyto: f.email, _subject: `${T.subject}: ${f.name}`, _template: "table", _captcha: "false" }),
+  });
+  const { success, message = "" } = await r.json();
+  if (String(success) === "true") return r;
+  throw new Error(/activat/i.test(message) ? T.inactive : r.status);
+};
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   if (send.getAttribute("aria-disabled") === "true") return;
@@ -64,13 +76,13 @@ form.addEventListener("submit", async (e) => {
   if (wrong.length) { status.dataset.kind = "bad"; status.textContent = T.missing.replace("{n}", wrong.length); wrong[0].focus(); return; }
   send.setAttribute("aria-disabled", "true"); send.textContent = T.sending; say("", "");
   try {
-    // Baglanti denetimi: form bilgisi istege eklenmez
-    const [r] = await Promise.all([fetch(location.pathname, { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(8000) }), new Promise((ok) => setTimeout(ok, calm ? 0 : 700))]);
+    // Alici tanimliysa talep iletilir; yoksa yalnizca baglanti denetlenir, form bilgisi istege eklenmez
+    const [r] = await Promise.all([T.to ? deliver() : fetch(location.pathname, { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(8000) }), new Promise((ok) => setTimeout(ok, calm ? 0 : 700))]);
     if (!r.ok) throw new Error(r.status);
     say("ok", T.success);
     clinic.celebrate(); tell(T.draw.sent);
     form.reset(); need.forEach((el) => el.removeAttribute("aria-invalid")); paintCount(); paint();
-  } catch { say("bad", T.failed); }
+  } catch (err) { say("bad", err.message === T.inactive ? T.inactive : T.failed); }
   send.removeAttribute("aria-disabled"); send.textContent = T.send;
 });
 
