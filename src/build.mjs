@@ -83,7 +83,7 @@ const pages = {
 <div class="contact-side"><h1>${t.h1}</h1><p class="muted">${t.lead}</p>
 <div class="clinic"><div class="cd-stage">${clinicSvg({ rooms: 8, sign: t.draw.sign, label, dir: root + "assets/bina/" })}</div>
 <p class="cd-note" aria-hidden="true">${t.draw.start}</p></div></div>
-<form class="form" data-contact='${JSON.stringify(words).replace(/'/g, "&#39;")}' novalidate aria-labelledby="form-title"><div class="form-head"><h2 id="form-title">${t.formTitle}</h2><p><strong id="done">0/4</strong> ${t.ready}</p><div class="lamps" aria-hidden="true">${"<i></i>".repeat(4)}</div><p class="muted">${t.required}</p></div>
+<form class="form" data-contact='${JSON.stringify(words).replace(/'/g, "&#39;")}'${FORM_TO ? ` action="https://formsubmit.co/${FORM_TO}" method="post"` : ""} aria-labelledby="form-title"><div class="form-head"><h2 id="form-title">${t.formTitle}</h2><p><strong id="done">0/4</strong> ${t.ready}</p><div class="lamps" aria-hidden="true">${"<i></i>".repeat(4)}</div><p class="muted">${t.required}</p></div>
 ${pills("topic", t.topic, t.topics)}
 <div class="counter"><label for="rooms-count">${t.count}</label><output id="rooms-out" for="rooms-count">8</output><input id="rooms-count" name="rooms" type="range" min="1" max="24" value="8"><div class="windows" aria-hidden="true">${"<i></i>".repeat(24)}</div></div>
 <div class="pair">${field("name", t.name, `<input ${attrs("name")} autocomplete="name">`)}
@@ -121,12 +121,17 @@ function layout(lang, key) {
 <meta name="description" content="${t.description}">
 ${key === "notFound" ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="tr" href="${SITE + path("tr", key)}">
-<link rel="alternate" hreflang="en" href="${SITE + path("en", key)}">`}
+<link rel="alternate" hreflang="en" href="${SITE + path("en", key)}">
+<link rel="alternate" hreflang="x-default" href="${SITE + path("tr", key)}">`}
 <meta property="og:type" content="website">
 <meta property="og:title" content="${t.title}">
 <meta property="og:description" content="${t.description}">
 <meta property="og:url" content="${url}">
+<meta property="og:site_name" content="Klinpilot">
+<meta property="og:locale" content="${lang === "tr" ? "tr_TR" : "en_US"}">
 <meta property="og:image" content="${SITE}assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M3 30V8l13-6 13 6v22z' fill='%23241c2c'/><path d='M17 11h6v7h-6z' fill='%23ffc27a'/><path d='M9 11h6v7H9zM9 20h6v6H9zM17 20h6v6h-6z' fill='%236d6076'/></svg>">
 <meta name="theme-color" content="#17121c">

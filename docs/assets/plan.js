@@ -16,7 +16,7 @@ export function createPlan(root, { lang, onPick }) {
   const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
   let rooms = null, mode = "light", inside = null, picked = parts[0], busy = [], waiting = 0, open = true, pan = 0;
 
-  const value = (it) => (mode === "air" ? Math.round(it.co2) + " ppm" : mode === "temp" ? degree(it.temp) : it.on ? percent(it.level, lang) : offWord);
+  const value = (it) => (mode === "air" ? number(it.co2, lang) + " ppm" : mode === "temp" ? degree(it.temp) : it.on ? percent(it.level, lang) : offWord);
   const examIn = (p) => busy.some(([f, r]) => f === p.f && r === p.r);
   // Lejanttaki renk gecisi: maviden kirmiziya
   const hue = (it) => 209 - Math.min(Math.max(mode === "temp" ? (it.temp - 17) / 11 : (it.co2 - 450) / 900, 0), 1) * 202;

@@ -53,7 +53,7 @@ ${ZONES.map(([at, shape]) => `<div class="zone" data-zone="${at}" style="clip-pa
 ${ZONES.map(([at, , side, y, px, py]) => `<i class="node" data-node="${at}" style="left:${px}%;top:${py}%" aria-hidden="true"></i><button class="spot spot--${side}" type="button" data-spot="${at}" aria-pressed="false" style="--y:${y}%;--px:${px}%;--py:${py}%"><span>${name(at)}</span><strong></strong><small></small></button>`).join("")}</div></div>
 <div class="dock"><div class="dock-name"><strong id="dock-name"></strong><span class="badge" id="dock-use"></span></div>
 <dl><div><dt>${t.temp}</dt><dd id="dock-temp"></dd></div><div><dt>${t.co2}</dt><dd id="dock-co2"></dd></div><div><dt>${t.hum}</dt><dd id="dock-hum"></dd></div></dl>
-<div class="dock-acts"><button class="btn btn--ghost" type="button" data-dock="light" data-on="${t.dark}" data-off="${t.light}"></button><button class="btn btn--ghost" type="button" data-dock="vent" data-idle="${t.vent}" data-run="${t.venting}">${t.vent}</button><button class="btn" type="button" data-dock="open">${t.open}</button></div></div></section>`;
+<div class="dock-acts"><button class="btn btn--ghost" type="button" data-dock="light" data-on="${t.dark}" data-off="${t.light}">${t.light}</button><button class="btn btn--ghost" type="button" data-dock="vent" data-idle="${t.vent}" data-run="${t.venting}">${t.vent}</button><button class="btn" type="button" data-dock="open">${t.open}</button></div></div></section>`;
 }
 
 export function split(lang) {

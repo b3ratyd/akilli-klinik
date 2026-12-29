@@ -5,7 +5,7 @@ import { smart } from "./smart.mjs";
 import { command, score, split, rules } from "./command.mjs";
 import { live } from "./panel-live.mjs";
 import { portrait } from "./portraits.mjs";
-import { icon } from "./ui.mjs";
+import { icon, BLANK } from "./ui.mjs";
 import { FLOORS, ROOMS, DOCTORS, PATIENTS, VISITS, INCOME, COSTS, STAFF, STOCK, SUPPLIES_SPENT, roomCost } from "../docs/assets/data.js";
 
 const ICONS = ["overview", "clinic", "doctors", "staff", "patients", "exams", "supplies", "finance", "systems"];
@@ -80,7 +80,7 @@ export function panel(lang, root, head) {
 
   const views = [
     // Genel bakis
-    `<div class="overhead"><div><h2 class="big-title">${t.tabs[0]}</h2><p class="live-line" data-live-status>${i ? "Now 5/8 rooms lit · Stuffiest: Waiting Area, 1080 ppm" : "Şu an 5/8 oda aydınlık · En ağır hava: Bekleme Alanı, 1080 ppm"}</p>
+    `<div class="overhead"><div><h2 class="big-title">${t.tabs[0]}</h2><p class="live-line" data-live-status>${i ? "Now 5/8 rooms lit · Stuffiest: Waiting Area, 1,080 ppm" : "Şu an 5/8 oda aydınlık · En ağır hava: Bekleme Alanı, 1.080 ppm"}</p>
 <button class="live-btn" type="button" data-live data-pause="${t.pause}" data-resume="${t.resume}"><i aria-hidden="true"></i><span>${t.pause}</span></button></div>
 <ul class="stats">${score(lang)}${kpi("stat-lit", "0/8", t.stats[0])}${kpi("stat-wait", VISITS.length, t.stats[1])}${kpi("stat-exam", 0, t.stats[2])}${kpi("stat-total", VISITS.length, t.stats[3])}</ul></div>
 <div class="bento">${command(lang, root)}
@@ -156,5 +156,5 @@ ${info([[t.salary, money(salary)], [t.shift, shift], [t.exp, `${years} ${t.years
 ${sw(t.door, t.unlocked, t.locked, "data-door", "lock")}<button class="btn" type="button" data-play data-start="${t.play}" data-stop="${t.stop}">${t.play}</button></div>
 ${views.map((html, n) => `<div class="view" role="tabpanel" id="${t.ids[n]}" aria-labelledby="tab-${t.ids[n]}" tabindex="0"${n ? " hidden" : ""}>${html}</div>`).join("\n")}
 <p class="muted note">${t.sample}</p></div>
-<dialog id="zoom" aria-labelledby="zoom-title"><img alt="" width="960" height="640"><p id="zoom-title"></p><form method="dialog"><button class="btn">${t.close}</button></form></dialog></div>`;
+<dialog id="zoom" aria-labelledby="zoom-title"><img src="${BLANK}" alt="" width="960" height="640"><p id="zoom-title">${t.zoom}</p><form method="dialog"><button class="btn" type="submit">${t.close}</button></form></dialog></div>`;
 }

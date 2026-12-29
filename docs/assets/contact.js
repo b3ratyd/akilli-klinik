@@ -2,6 +2,7 @@
 import { liveClinic, signText } from "./clinic-draw.js";
 
 const form = document.querySelector("form[data-contact]");
+form.noValidate = true; // uyarilari asagidaki denetim yazar; bu betik yuklenene kadar tarayicinin kendi denetimi calisir
 const T = JSON.parse(form.dataset.contact);
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const KEY = "klinik-form"; // dil degisince yazilanlar kaybolmasin

@@ -196,7 +196,7 @@ export function initManage({ lang, money, log, visits, bindVisit, refresh, updat
     };
     const button = (text, label, run) => {
       const b = el("button", { className: "btn btn--ghost", type: "button", textContent: text });
-      if (label) b.setAttribute("aria-label", `${label}: ${name}`);
+      if (label) b.setAttribute("aria-label", `${text} ${label}: ${name}`);
       b.addEventListener("click", run);
       return b;
     };

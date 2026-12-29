@@ -30,7 +30,7 @@
 .lv-who[aria-pressed="true"] { background: var(--lamp-soft); border-color: var(--lamp); }
 .is-live > .lv-who small, .lv-who.is-busy small { color: var(--lamp); }
 .lv-who.is-busy .face { background: var(--lamp); color: var(--on-lamp); }
-.lv-who.is-away { opacity: .55; }
+.lv-who.is-away { opacity: .72; }
 .lv-agenda { display: grid; }
 .lv-agenda li { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: baseline; padding-block: 10px; border-top: 1px solid var(--line); font: var(--small); }
 .lv-agenda li.muted { display: block; }

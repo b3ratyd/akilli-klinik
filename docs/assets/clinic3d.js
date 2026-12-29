@@ -875,7 +875,7 @@ export async function createClinic(host, names, { lang = "tr", calm = false, onP
         g.tones = [new THREE.Color(0x8e949c).lerp(new THREE.Color(0xf6f8ff), room.on ? 0.55 + room.level / 220 : 0).multiplyScalar(room.on ? 1.7 : 1), new THREE.Color(0)];
         g.map = mode === "light" ? g.tones : [new THREE.Color().setHSL(hue(room), 0.7, 0.55), new THREE.Color().setHSL(hue(room), 0.85, 0.3)];
         g.power = mode === "light" ? 9 * power : 5;
-        g.label(mode === "air" ? Math.round(room.co2) + " ppm" : mode === "temp" ? room.temp.toLocaleString(lang, { maximumFractionDigits: 1 }) + "°" : room.on ? (room.level / 100).toLocaleString(lang, { style: "percent" }) : "—", active && active[0] === f && active[1] === r);
+        g.label(mode === "air" ? Math.round(room.co2).toLocaleString(lang) + " ppm" : mode === "temp" ? room.temp.toLocaleString(lang, { maximumFractionDigits: 1 }) + "°" : room.on ? (room.level / 100).toLocaleString(lang, { style: "percent" }) : "—", active && active[0] === f && active[1] === r);
         floors[f].cozy[r].emissiveIntensity = 0.85 * power;
         floors[f].lights[r].emissiveIntensity = 5 * power;
         floors[f].glass[r].opacity = room.on ? 0.26 : 0.4;

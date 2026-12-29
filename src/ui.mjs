@@ -1,4 +1,6 @@
 // Ortak bilesenler: buton, ikon ve cagri bandi bir kez burada tanimlanir
+// Gorseli betikle secilen resimlerin bos baslangici: 1x1 saydam, istek yapmaz
+export const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 export const button = (href, label, ghost = false) => `<a class="btn${ghost ? " btn--ghost" : ""}" href="${href}">${label}</a>`;
 
 const paths = {

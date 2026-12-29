@@ -165,7 +165,7 @@ function paintRooms() {
     b.setAttribute("aria-pressed", String(bf === f && n === r));
     b.classList.toggle("lit", it.on);
     b.classList.toggle("stuffy", airLevel(it.co2) === "bad");
-    b.querySelector("span").textContent = num(it.temp) + "°, " + Math.round(it.co2) + " ppm";
+    b.querySelector("span").textContent = num(it.temp) + "°, " + number(it.co2, lang) + " ppm";
   });
   text("room-name", name);
   const src = one("#room-img").getAttribute("src").replace(/\d-\d\.webp$/, f + "-" + r + ".webp");
@@ -181,7 +181,7 @@ function paintRooms() {
   one(".airbar").dataset.air = airLevel(room.co2);
   one("#level").value = room.level; one("#level").disabled = !room.on; text("level-out", percent(room.level));
   one("#target").value = room.target; text("target-out", num(room.target) + "°");
-  text("s-temp", num(room.temp) + " °C"); text("s-hum", percent(room.hum)); text("s-co2", Math.round(room.co2) + " ppm");
+  text("s-temp", num(room.temp) + " °C"); text("s-hum", percent(room.hum)); text("s-co2", number(room.co2, lang) + " ppm");
   const air = airLevel(room.co2);
   text("s-air", card.dataset[air]);
   one("#s-air").classList.toggle("is-busy", air !== "good");
@@ -605,3 +605,5 @@ one("[data-lamp]")?.addEventListener("click", (e) => {
 });
 
 if (one("form[data-contact]")) import("./contact.js");
+// Betigi sonradan yuklenen bir form erken gonderilirse sayfa yenilenmesin
+document.addEventListener("submit", (e) => { if (!e.target.hasAttribute("action") && e.target.getAttribute("method") !== "dialog") e.preventDefault(); });
