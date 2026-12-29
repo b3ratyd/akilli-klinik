@@ -245,8 +245,17 @@ if (panel) {
   const show = (tab) => {
     const same = tab.getAttribute("aria-selected") === "true" && !document.getElementById(tab.getAttribute("aria-controls")).hidden;
     if (!same) paintTabs(tab); // bolumler CSS ile sirayla belirir
-    wakeLive(tab.getAttribute("aria-controls"));
+    // Once bolum gorunur, canli sahnesi hemen ardindan kurulur: basisa aninda tepki verilir
+    requestAnimationFrame(() => setTimeout(() => { if (tab.getAttribute("aria-selected") === "true") wakeLive(tab.getAttribute("aria-controls")); }));
     tab.scrollIntoView({ block: "nearest", inline: "center" });
+  };
+  // Asagi kaydirilmisken bolum degisince yeni bolum basligindan baslar
+  const toTop = (tab) => {
+    const view = document.getElementById(tab.getAttribute("aria-controls"));
+    const bar = tab.parentElement.getBoundingClientRect();
+    const sticky = bar.width > innerWidth / 2 ? bar.height + 88 : 104; // telefonda sekmeler ustte, genis ekranda yandadir
+    const top = view.getBoundingClientRect().top + scrollY - sticky;
+    if (scrollY > top) scrollTo({ top, behavior: "instant" });
   };
   const paintTabs = (tab) => tabs.forEach((t) => {
     if (t === tab) langLink.href = langPage + "#" + t.dataset.other; // dil degisince ayni bolum acilir
@@ -257,14 +266,15 @@ if (panel) {
     one(`[data-section="${id}"]`)?.toggleAttribute("data-current", t === tab);
   });
   tabs.forEach((tab, i) => {
-    tab.addEventListener("click", () => { show(tab); history.replaceState(null, "", location.pathname + "#" + tab.getAttribute("aria-controls")); });
+    tab.addEventListener("click", () => { show(tab); toTop(tab); history.replaceState(null, "", location.pathname + "#" + tab.getAttribute("aria-controls")); });
     tab.addEventListener("keydown", (e) => {
       const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
       if (!step) return;
       e.preventDefault();
       const next = tabs[(i + step + tabs.length) % tabs.length];
       show(next);
-      next.focus();
+      toTop(next);
+      next.focus({ preventScroll: true });
     });
   });
   const fromHash = () => tabs.find((t) => t.getAttribute("aria-controls") === location.hash.slice(1));

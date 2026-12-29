@@ -603,6 +603,10 @@ dialog p { margin-block: var(--s2); font: var(--label); }
 .row h3 { margin: 0; }
 .row > .muted, .row .badge, .row .btn { grid-column: 1 / -1; justify-self: start; }
 .row > .muted { font: var(--small); }
+@media (min-width: 22.5em) and (max-width: 767px) { /* telefonda baslat ve iptal yan yana */
+  .row[data-visit] .btn { grid-row: 4; padding-inline: 18px; }
+  .row[data-visit] .cancel { justify-self: end; }
+}
 
 /* Stok ve sevkiyat */
 .stock li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; padding-block: var(--s2); border-top: 1px solid var(--line); }
