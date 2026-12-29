@@ -23,7 +23,7 @@
 .guard-stage { position: relative; aspect-ratio: 1530 / 1245; min-width: 0; }
 .guard-stage > img, .guard-stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .chips li { position: absolute; translate: -50% -50%; display: grid; gap: 1px; padding: 6px 12px; border-radius: var(--r1); background: var(--surface); border: 1px solid var(--line); text-align: center; white-space: nowrap; transition: opacity .3s; }
-.chips span { font: var(--small); font-size: .8125rem; color: var(--muted); }
+.chips span { font: var(--small); font-size: var(--size-note); color: var(--muted); }
 .chips strong { min-height: 1.3em; font: var(--label); font-variant-numeric: tabular-nums; color: var(--lamp); }
 .chips [data-kind="wait"] { opacity: 0; }
 .chips [data-kind="run"] { background: var(--lamp); }
@@ -33,7 +33,7 @@
 .cold-card { position: absolute; left: 50%; bottom: 9%; width: min(460px, 78%); translate: -50% 16px; padding: var(--s2) var(--s3); border-radius: var(--r2); background: var(--surface); opacity: 0; visibility: hidden; transition: opacity .4s, translate .6s var(--ease), visibility .4s; }
 [data-layer="2"] .cold-card { opacity: 1; visibility: visible; translate: -50% 0; }
 .cold-card p { display: flex; justify-content: space-between; align-items: baseline; font: var(--small); color: var(--muted); }
-.cold-card strong { font: var(--h2); font-size: 1.75rem; font-variant-numeric: tabular-nums; color: var(--lamp); }
+.cold-card strong { font: var(--h2); font-size: var(--size-2); font-variant-numeric: tabular-nums; color: var(--lamp); }
 .cold-card canvas { width: 100%; height: 96px; margin-block: var(--s1); }
 
 @media (max-width: 767px) {
@@ -50,5 +50,5 @@
 }
 @media (min-width: 1024px) {
   .guard .wrap { grid-template-columns: minmax(0, 5fr) minmax(0, 9fr); gap: var(--s4); align-items: center; }
-  .guard-side h2 { font-size: 2.75rem; }
+  .guard-side h2 { font-size: var(--size-5); }
 }

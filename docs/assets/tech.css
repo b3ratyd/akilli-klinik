@@ -3,7 +3,7 @@
 .probes li { position: absolute; translate: -50% -50%; }
 .probes button { display: grid; justify-items: center; align-content: center; gap: 1px; min-width: 76px; min-height: 44px; padding: 5px 12px; border: 1px solid var(--line-strong); border-radius: var(--r1); background: var(--bar-bg); color: var(--text); white-space: nowrap; pointer-events: auto; cursor: pointer; transition: border-color .3s, background .3s, scale .4s var(--ease); }
 .probes button:hover { border-color: var(--lamp); }
-.probes span:not(.sr) { font: var(--small); font-size: .8125rem; color: var(--muted); }
+.probes span:not(.sr) { font: var(--small); font-size: var(--size-note); color: var(--muted); }
 .probes strong { font: var(--label); font-variant-numeric: tabular-nums; }
 .probes .focus { scale: 1.14; border-color: var(--lamp); background: var(--surface); }
 .probes .focus strong { color: var(--lamp); }

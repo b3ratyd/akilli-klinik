@@ -18,7 +18,7 @@
 .cd-sky-2::before { --sun: var(--lamp); --x: 86%; --y: 370px; }
 [data-time="0"] > .cd-sky-0, [data-time="1"] > .cd-sky-1, [data-time="2"] > .cd-sky-2, .party > .cd-sky-2 { opacity: 1; }
 .cd-note { display: flex; align-items: center; gap: var(--s1); min-height: 2.9em; margin-top: var(--s1); font: var(--small); color: var(--text); }
-.cd-note::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 2px; background: var(--lamp); }
+.cd-note::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: var(--r0); background: var(--lamp); }
 .cd-note.fresh { animation: cd-in .35s var(--ease); }
 @keyframes cd-in { from { opacity: 0; transform: translateY(6px); } }
 

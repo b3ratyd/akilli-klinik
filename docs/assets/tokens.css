@@ -66,14 +66,28 @@
   --readout: 300 3rem/1 var(--font);
   --clock: 260 5.5rem/.9 var(--font);
 
+  /* Sayi ve ekran yazisi boylari */
+  --size-note: .8125rem;
+  --size-small: .875rem;
+  --size-1: 1.5rem;
+  --size-2: 1.75rem;
+  --size-3: 2.125rem;
+  --size-4: 2.5rem;
+  --size-5: 2.75rem;
+  --size-6: 4.5rem;
+  --size-mark: clamp(3rem, 21.5vw, 19.5rem);
+
   --s1: 8px;
   --s2: 16px;
   --s3: 24px;
   --s4: 40px;
   --s5: 64px;
   --s6: 112px;
+  --r0: 4px;
   --r1: 12px;
+  --r-mid: 16px;
   --r2: 20px;
+  --r-big: 26px;
   --r3: 32px;
   --pill: 99px;
   --content: 1280px;

@@ -91,7 +91,7 @@ ${field("email", t.email, `<input ${attrs("email")} type="email" autocomplete="e
 ${pills("time", t.when, t.times)}
 ${field("message", t.message, `<textarea ${attrs("message")} rows="4" placeholder="${t.hint}"></textarea>`)}
 <div class="field"><label class="check"><input type="checkbox" ${attrs("consent")}><span>${t.consent}</span></label><p class="error" id="consent-error"></p></div>
-<input type="text" name="_honey" hidden tabindex="-1" autocomplete="off">${FORM_TO ? `<p class="muted">${t.service}</p>` : ""}<button class="btn" type="submit">${t.send}</button><p id="status" role="status"></p></form>
+<input type="text" name="_honey" aria-label="${t.honey}" hidden tabindex="-1" autocomplete="off">${FORM_TO ? `<p class="muted">${t.service}</p>` : ""}<button class="btn" type="submit">${t.send}</button><p id="status" role="status"></p></form>
 </div></section>
 <section class="section more clean sheet" aria-labelledby="more"><div class="wrap"><img src="${root}assets/giris.webp" alt="${t.photoAlt}" width="1400" height="1120" loading="lazy"><div><h2 id="more">${t.moreTitle}</h2><ul>${t.more.map(([k, h, p]) => `<li><a href="${to[k]}"><strong>${h}</strong><span>${p}</span></a></li>`).join("")}</ul></div></div></section>`;
   },
@@ -127,6 +127,7 @@ ${key === "notFound" ? '<meta name="robots" content="noindex">' : `<link rel="ca
 <meta property="og:description" content="${t.description}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${SITE}assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M3 30V8l13-6 13 6v22z' fill='%23241c2c'/><path d='M17 11h6v7h-6z' fill='%23ffc27a'/><path d='M9 11h6v7H9zM9 20h6v6H9zM17 20h6v6h-6z' fill='%236d6076'/></svg>">
 <meta name="theme-color" content="#17121c">
 <link rel="preload" href="${root}assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
@@ -161,7 +162,7 @@ ${urls.map((u) => `<url><loc>${u}</loc></url>`).join("\n")}
 </urlset>
 `);
 writeFileSync(new URL("robots.txt", out), `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
-const about = { tr: { home: "ana sayfa: hastanın yolculuğu, canlı 3D klinik ve asistan, Klinikte bir gün, güvenlik katmanları", tech: "sekiz odada sensörler ve otomatik tepkiler", demo: "örnek yönetim paneli: odalar, doktorlar, personel, hastalar, muayeneler, stok, finans, otomasyon", contact: "görüşme talebi formu" }, en: { home: "home: patient journey, live 3D clinic and assistant, a day in the clinic, safety layers", tech: "sensors and automatic responses in eight rooms", demo: "sample dashboard: rooms, doctors, staff, patients, exams, stock, finance, automation", contact: "meeting request form" } };
+const about = { tr: { home: "ana sayfa: hastanın yolculuğu, kat planı ve asistan, Klinikte bir gün, güvenlik katmanları", tech: "sekiz odada sensörler ve otomatik tepkiler", demo: "örnek yönetim paneli: odalar, doktorlar, personel, hastalar, muayeneler, stok, finans, otomasyon", contact: "görüşme talebi formu" }, en: { home: "home: patient journey, floor plan and assistant, a day in the clinic, safety layers", tech: "sensors and automatic responses in eight rooms", demo: "sample dashboard: rooms, doctors, staff, patients, exams, stock, finance, automation", contact: "meeting request form" } };
 const topics = [...Object.values(about.tr), ...Object.values(about.en)];
 writeFileSync(new URL("llms.txt", out), `# Klinpilot\n\n> ${content.en.home.description} Course project with a fictional company; names, prices and health data are illustrative.\n\nLanguages: Turkish (root) and English (/en/).\n\n## Pages\n${urls.map((u, n) => `- [${u}](${u}): ${topics[n]}`).join("\n")}\n`);
 console.log("Tamam:", urls.length + 2, "sayfa");

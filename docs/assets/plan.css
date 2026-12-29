@@ -16,7 +16,7 @@
 .plan:not([data-mode="light"]) polygon { fill: hsl(var(--h, 120) 75% 55% / .42); }
 .pl-chip { display: grid; justify-items: center; align-content: center; min-width: 60px; min-height: 44px; max-width: 24%; padding: 4px 10px; translate: -50% -50%; border: 1px solid var(--line-strong); border-radius: var(--r1); background: var(--bar-bg); cursor: pointer; transition: opacity .4s, border-color .3s; }
 .pl-chip strong { font: var(--label); white-space: nowrap; }
-.pl-chip span { display: none; font: var(--small); font-size: .8125rem; line-height: 1.25; color: var(--muted); }
+.pl-chip span { display: none; font: var(--small); font-size: var(--size-note); line-height: 1.25; color: var(--muted); }
 .pl-chip.is-busy strong::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--lamp); }
 .pl-chip:hover { border-color: var(--lamp); }
 .pl-chip[aria-pressed="true"] { border-color: var(--lamp); box-shadow: 0 0 0 1px var(--lamp); }
