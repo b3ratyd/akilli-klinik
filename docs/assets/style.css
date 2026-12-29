@@ -835,6 +835,9 @@ dialog p { margin-block: var(--s2); font: var(--label); }
   @keyframes wire { to { stroke-dashoffset: 20; } }
   .twin .hit polygon { animation: hit 1.4s var(--ease); }
   @keyframes hit { from { fill: var(--lamp); fill-opacity: .6; stroke: var(--text); stroke-width: 5; } }
+  /* Isi ve hava gorunumunde dolgu oklab: rgb renkle karisinca Chrome sari/kirmizi parliyor, dolgu oynatilmaz */
+  .twin:not([data-view="light"]) .hit polygon { animation-name: hit-map; }
+  @keyframes hit-map { from { fill-opacity: .8; stroke: var(--text); stroke-width: 5; } }
   .node.is-bad::after { animation: ring 2.4s ease-out infinite; }
   .node.hit::after { animation: ring .9s ease-out 2; }
   .node.read::after { animation: ring 1.4s ease-out; }
